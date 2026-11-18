@@ -20,7 +20,11 @@ export async function updateSession(request: NextRequest) {
 
   // API integrasi memakai Bearer token sendiri (CKP App), bukan cookie sesi.
   // Jangan redirect ke /login dan jangan sentuh cookie sesi browser.
-  if (request.nextUrl.pathname.startsWith('/api/integrations/')) {
+  // Keep-alive dipanggil cron (tanpa sesi) dan punya otorisasi sendiri.
+  if (
+    request.nextUrl.pathname.startsWith('/api/integrations/') ||
+    request.nextUrl.pathname === '/api/keep-alive'
+  ) {
     return NextResponse.next({ request });
   }
 

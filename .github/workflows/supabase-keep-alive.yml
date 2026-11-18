@@ -1,0 +1,49 @@
+name: Supabase keep-alive
+
+# Cadangan untuk Vercel Cron: Supabase paket gratis mem-pause proyek yang
+# tidak aktif ±7 hari. Workflow ini mengirim query ringan dua kali seminggu.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL       — sama dengan NEXT_PUBLIC_SUPABASE_URL
+#   SUPABASE_ANON_KEY  — sama dengan NEXT_PUBLIC_SUPABASE_ANON_KEY
+# Opsional (sekalian mengecek endpoint aplikasi):
+#   KEEP_ALIVE_URL     — mis. https://<domain>/api/keep-alive
+#   CRON_SECRET        — sama dengan env CRON_SECRET di Vercel
+
+on:
+  schedule:
+    - cron: '0 2 * * 1,4' # Senin & Kamis 02:00 UTC (09:00 WIB)
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase REST
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Secret SUPABASE_URL / SUPABASE_ANON_KEY belum diset — langkah dilewati."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/users?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Supabase REST HTTP $status"
+          if [ "$status" -ge 500 ]; then exit 1; fi
+
+      - name: Ping endpoint aplikasi
+        env:
+          KEEP_ALIVE_URL: ${{ secrets.KEEP_ALIVE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$KEEP_ALIVE_URL" ]; then
+            echo "KEEP_ALIVE_URL belum diset — langkah dilewati."
+            exit 0
+          fi
+          curl -fsS --retry 3 --retry-delay 10 \
+            -H "Authorization: Bearer $CRON_SECRET" "$KEEP_ALIVE_URL"
