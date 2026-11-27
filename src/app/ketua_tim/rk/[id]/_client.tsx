@@ -468,6 +468,10 @@ export default function RkDetailClient({ rkId }: { rkId: string }) {
   const loading = authLoading || (!data && queryPending);
   const rk = data?.rk || null;
   const entries: CKPEntry[] = data?.entries || [];
+  const pimpinanOnlyUserIds = useMemo<string[]>(
+    () => (data as { pimpinanOnlyUserIds?: string[] } | undefined)?.pimpinanOnlyUserIds || [],
+    [data]
+  );
   const uploads: (CKPUpload & { user?: User })[] = data?.uploads || [];
   const error = queryError ? queryError.message : null;
 
@@ -587,7 +591,9 @@ export default function RkDetailClient({ rkId }: { rkId: string }) {
         const isApproved = rkUploads.some(u => u.status === 'approved');
         // Ketua tim tidak boleh menilai dirinya sendiri — grup milik sendiri
         // selalu read-only (dinilai pimpinan), walau tampil di daftar.
-        const isOwnGroup = currentUser?.role === 'ketua_tim' && user.id === currentUser?.id;
+        // Begitu juga pegawai Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan.
+        const isOwnGroup = currentUser?.role === 'ketua_tim' &&
+          (user.id === currentUser?.id || pimpinanOnlyUserIds.includes(user.id));
         const canReview = !isTriwulan && !isApproved && !isOwnGroup && rkUploads.some(u => u.status !== 'draft');
 
         return { rkName, entries: rkEntries, defaultScore, canReview, isOwnGroup };
@@ -640,7 +646,7 @@ export default function RkDetailClient({ rkId }: { rkId: string }) {
     );
 
     return { filteredPegawaiSections: sections, totalDisplayedUsers: sections.length, totalRkAnggota, totalRkAnggotaAll, rows };
-  }, [uploads, entries, searchQuery, bulan]);
+  }, [uploads, entries, searchQuery, bulan, pimpinanOnlyUserIds]);
 
   // ─── Sasaran nilai massal ───────────────────────────────────────────────
   // Hanya baris yang boleh dinilai (bukan CKP sendiri / sudah approved) dan

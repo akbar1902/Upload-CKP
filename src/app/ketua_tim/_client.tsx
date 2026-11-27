@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { KPICard } from '@/components/dashboard/kpi-card';
 import { FetchingBar, FetchingOverlay } from '@/components/dashboard/filter-loading';
 import { usePeriodParams } from '@/hooks/use-period-params';
+import { getAllDinilaiPimpinanUserIds } from '@/lib/penilai';
 
 export default function KetuaTimDashboardClient() {
   const { user, loading: authLoading } = useAuth();
@@ -96,9 +97,11 @@ export default function KetuaTimDashboardClient() {
           uploadsQuery = uploadsQuery.eq('bulan', qBulan);
         }
 
-        const [mappingRes, uploadsRes] = await Promise.all([
+        const [mappingRes, uploadsRes, pimpinanOnlyUserIds] = await Promise.all([
           mappingQuery.abortSignal(signal),
           uploadsQuery.abortSignal(signal),
+          // Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan.
+          getAllDinilaiPimpinanUserIds(supabase, signal),
         ]);
 
         if (mappingRes.error) throw mappingRes.error;
@@ -106,7 +109,7 @@ export default function KetuaTimDashboardClient() {
 
         const mappingData = mappingRes.data;
         if (!mappingData || mappingData.length === 0) {
-          return { rks: [], uploads: [], entries: [], users: [], assignments: [] };
+          return { rks: [], uploads: [], entries: [], users: [], assignments: [], pimpinanOnlyUserIds };
         }
 
         const rkIds = mappingData.map((m: any) => m.id);
@@ -143,7 +146,7 @@ export default function KetuaTimDashboardClient() {
 
         if (uploadIds.length === 0) {
           const assignmentsData = await assignmentsPromise;
-          return { rks: mappingData, uploads: [], entries: [], users: [], assignments: assignmentsData };
+          return { rks: mappingData, uploads: [], entries: [], users: [], assignments: assignmentsData, pimpinanOnlyUserIds };
         }
 
         // 3. Ambil entri untuk upload tersebut, difilter di sisi DB ke RK yang
@@ -220,6 +223,7 @@ export default function KetuaTimDashboardClient() {
           entries: filteredEntriesData,
           users: usersData,
           assignments: assignmentsData || [],
+          pimpinanOnlyUserIds,
         };
       });
     },
@@ -245,6 +249,10 @@ export default function KetuaTimDashboardClient() {
   const rks = data?.rks || [];
   const entries = data?.entries || [];
   const uploads = data?.uploads || [];
+  const pimpinanOnlySet = useMemo(
+    () => new Set<string>((data as { pimpinanOnlyUserIds?: string[] } | undefined)?.pimpinanOnlyUserIds || []),
+    [data]
+  );
   const error = queryError ? queryError.message : null;
 
   // Process data for RK Cards
@@ -273,15 +281,17 @@ export default function KetuaTimDashboardClient() {
          if (user?.role === 'pimpinan' || user?.role === 'admin') {
             if (rk.ketua_tim_id && rk.ketua_tim_id !== user.id) {
                // For RKs of other teams, Pimpinan only evaluates the Ketua Tim themselves
-               return upload.user_id === rk.ketua_tim_id;
+               // + pegawai Statistisi Ahli Madya (seluruh RK-nya dinilai pimpinan)
+               return upload.user_id === rk.ketua_tim_id || pimpinanOnlySet.has(upload.user_id);
             }
             // Jika RK tidak memiliki ketua tim, atau Pimpinan adalah ketua timnya, Pimpinan menilai semua
             return true;
          }
          
          // Untuk Ketua Tim biasa, tampilkan semua entri yang masuk ke RK mereka, 
-         // meskipun pegawai tidak secara resmi di-assign ke RK tersebut
-         return true;
+         // meskipun pegawai tidak secara resmi di-assign ke RK tersebut —
+         // KECUALI pegawai Statistisi Ahli Madya (dinilai pimpinan).
+         return !pimpinanOnlySet.has(upload.user_id);
       });
       
       // Filter out the logged-in user themselves (Pimpinan cannot evaluate themselves, Radina cannot evaluate themselves)
@@ -336,7 +346,7 @@ export default function KetuaTimDashboardClient() {
         entries: rkEntries
       };
     }).filter(Boolean);
-  }, [rks, entries, uploads, user]);
+  }, [rks, entries, uploads, user, pimpinanOnlySet]);
 
   const applyFilters = (list: any[]) => {
     let result = list;

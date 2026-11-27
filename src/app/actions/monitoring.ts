@@ -3,6 +3,7 @@
 import { createServerSupabaseClient, createAdminClient } from '@/lib/supabase/server';
 import { fetchAllRows } from '@/lib/supabase/read';
 import { rkGroupKey } from '@/lib/rk-scoring';
+import { getDinilaiPimpinanUserIds } from '@/lib/penilai';
 import { fetchMonitoringRekap, canViewMonitoringScores, stripMonitoringScores, type MonitoringRekapData } from '@/lib/monitoring-rekap';
 import { fetchPenilaianDetail, type PenilaianDetailData } from '@/lib/penilaian-detail';
 
@@ -205,6 +206,12 @@ export async function getPendingScoringKetuaTim(
     const uploadToUser = new Map<string, MonitoringUploadRow['user']>();
     uploads.forEach((u) => uploadToUser.set(u.id, u.user));
 
+    // Pegawai Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan.
+    const pimpinanOnlyIds = await getDinilaiPimpinanUserIds(
+      admin,
+      uploads.map((u) => u.user_id)
+    );
+
     // Grouping pending per rkGroupKey: satu Sub-RK (id parent + nama sub-RK)
     // untuk data baru, nama ternormalisasi untuk data lama.
     const resultGroup = new Map<string, PendingScoringKetuaTim>();
@@ -220,8 +227,9 @@ export async function getPendingScoringKetuaTim(
 
       let finalKtUser;
 
-      if (!ktId || pegawai.id === ktId) {
-        // RK tanpa ketua tim ATAU RK milik Ketua Tim sendiri -> Pimpinan yg menilai
+      if (!ktId || pegawai.id === ktId || pimpinanOnlyIds.has(pegawai.id)) {
+        // RK tanpa ketua tim, RK milik Ketua Tim sendiri, ATAU pegawai
+        // Statistisi Ahli Madya -> Pimpinan yg menilai
         if (!pimpinanUser) return;
         finalKtUser = pimpinanUser;
       } else {

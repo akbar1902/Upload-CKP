@@ -29,6 +29,7 @@ import { gradeRencanaKinerjaAction, approveAction } from '@/app/actions/penilaia
 import { getMonitoringCkpDetail } from '@/app/actions/monitoring';
 import { rkGroupKey, isRkGroupScored, rkGroupAvg, rkGroupAvgInt, formatScore0, formatScore1, normalizeRkName, filterEntriesByOwnRk, rkMappingOwnerFilter } from '@/lib/rk-scoring';
 import { moveEntriesAction } from '@/app/actions/ckp';
+import { getJabatan, isDinilaiPimpinan } from '@/lib/penilai';
 import type { CKPUpload, CKPEntry, Approval, User, ApprovalAction } from '@/types/database';
 import { toast } from 'sonner';
 import { toastSuccessMoment } from '@/components/ui/success-moment';
@@ -458,10 +459,12 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
         bulan: uploadMonthMap.get(e.upload_id) ?? uploadData.bulan,
       }));
       let entriesData = rawEntries;
-      const employeeData = employeeRes.data as User;
+      const employeeJabatan = await getJabatan(supabase, uploadData.user_id, signal);
+      const employeeData = { ...(employeeRes.data as User), jabatan: employeeJabatan } as User;
       const reviewerRole = currentUser?.role;
 
-      if (source === 'ketua_tim' && reviewerRole === 'pimpinan' && employeeData.role === 'ketua_tim') {
+      // Statistisi Ahli Madya: SEMUA RK-nya dinilai pimpinan (tanpa filter RK sendiri).
+      if (source === 'ketua_tim' && reviewerRole === 'pimpinan' && employeeData.role === 'ketua_tim' && !isDinilaiPimpinan(employeeJabatan)) {
         const { data: rkMapping } = await supabase
           .from('rk_ketua_tim_mapping')
           .select('id, rencana_kinerja')
@@ -830,7 +833,9 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
   // Pimpinan harus menekan tombol 'Buka Kembali' terlebih dahulu untuk membuka kunci nilai dan menilai ulang.
   // Ketua tim tidak boleh menilai CKP miliknya sendiri (dinilai pimpinan).
   const isOwnUpload = !!currentUser && !!upload && currentUser.id === (upload as any).user_id;
-  const canReview = isKetuaTim && !readOnlyView && !isOwnUpload && (upload.status === 'submitted' || upload.status === 'scored');
+  // Statistisi Ahli Madya: hanya pimpinan (bukan ketua tim) yang menilai.
+  const isPimpinanOnlyEmployee = currentUser?.role === 'ketua_tim' && isDinilaiPimpinan(employee?.jabatan);
+  const canReview = isKetuaTim && !readOnlyView && !isOwnUpload && !isPimpinanOnlyEmployee && (upload.status === 'submitted' || upload.status === 'scored');
 
   const canReopen = isPimpinan && !readOnlyView && upload.status === 'approved';
   // Ketua tim/anggota yang membuka detail dari Monitoring CKP: nilai/skor

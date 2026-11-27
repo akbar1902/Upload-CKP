@@ -25,6 +25,7 @@ import { StatusLabel } from '@/components/dashboard/status-badge';
 import { PegawaiCard, PegawaiCardSkeleton, type PegawaiRow } from '@/components/dashboard/pegawai-card';
 import { FetchingBar, FetchingOverlay } from '@/components/dashboard/filter-loading';
 import { usePeriodParams } from '@/hooks/use-period-params';
+import { getAllDinilaiPimpinanUserIds } from '@/lib/penilai';
 // ─── Completion Rate Widget ────────────────────────────────
 function CompletionWidget({ uploaded, total, loading }: { uploaded: number; total: number; loading: boolean }) {
   return (
@@ -97,12 +98,18 @@ export default function PimpinanKetuaTimDashboardClient() {
           uploadsQuery = uploadsQuery.eq('bulan', bulan);
         }
 
+        // Roster penilaian pimpinan: semua ketua tim + pegawai Statistisi Ahli Madya
+        // (seluruh RK-nya dinilai pimpinan, baik tim sendiri maupun tim lain).
+        const pimpinanOnlyIds = await getAllDinilaiPimpinanUserIds(supabase, signal);
+        const rosterFilter = pimpinanOnlyIds.length > 0
+          ? `role.eq.ketua_tim,id.in.(${pimpinanOnlyIds.join(',')})`
+          : 'role.eq.ketua_tim';
         const [uploadsRes, usersRes] = await Promise.all([
           uploadsQuery.abortSignal(signal),
           supabase
             .from('users')
             .select('*, rk_ketua_tim_mapping!rk_ketua_tim_mapping_ketua_tim_id_fkey(tim_kerja)')
-            .eq('role', 'ketua_tim')
+            .or(rosterFilter)
             .eq('is_active', true)
             .order('full_name')
             .abortSignal(signal),

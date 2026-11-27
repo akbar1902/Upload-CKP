@@ -6,6 +6,7 @@ import type { CKPUpload, User } from '@/types/database';
 import KetuaTimDashboardClient from './_client';
 import { getDefaultPeriod } from '@/lib/utils';
 import PimpinanKetuaTimDashboardClient from './_pimpinan_client';
+import { getAllDinilaiPimpinanUserIds } from '@/lib/penilai';
 
 export default async function KetuaTimPage({
   searchParams,
@@ -72,12 +73,18 @@ export default async function KetuaTimPage({
           pimpinanBulanFilter.mode === 'in'
             ? uploadsQuery.in('bulan', pimpinanBulanFilter.values)
             : uploadsQuery.eq('bulan', pimpinanBulanFilter.values[0]);
+        // Roster penilaian pimpinan: semua ketua tim + pegawai Statistisi Ahli Madya
+        // (seluruh RK-nya dinilai pimpinan, baik tim sendiri maupun tim lain).
+        const pimpinanOnlyIds = await getAllDinilaiPimpinanUserIds(supabase);
+        const rosterFilter = pimpinanOnlyIds.length > 0
+          ? `role.eq.ketua_tim,id.in.(${pimpinanOnlyIds.join(',')})`
+          : 'role.eq.ketua_tim';
         const [uploadsRes, usersRes] = await Promise.all([
           uploadsQuery,
           supabase
             .from('users')
             .select('*, rk_ketua_tim_mapping!rk_ketua_tim_mapping_ketua_tim_id_fkey(tim_kerja)')
-            .eq('role', 'ketua_tim')
+            .or(rosterFilter)
             .eq('is_active', true)
             .order('full_name'),
         ]);
@@ -111,17 +118,21 @@ export default async function KetuaTimPage({
       // KEY must match exactly what _client.tsx uses: ['ketua-tim-uploads', bulan, tahun]
       queryKey: ['ketua-tim-uploads', bulan, tahun],
       queryFn: async () => {
-        // 1. Get RKs for this ketua tim
-        const { data: mappingData, error: mapError } = await supabase
-          .from('rk_ketua_tim_mapping')
-          .select('*')
-          .eq('is_active', true)
-          .eq('ketua_tim_id', user.id);
+        // 1. Get RKs for this ketua tim (+ daftar pegawai Statistisi Ahli Madya
+        //    yang seluruh RK-nya dinilai pimpinan — harus sama dengan _client.tsx)
+        const [{ data: mappingData, error: mapError }, pimpinanOnlyUserIds] = await Promise.all([
+          supabase
+            .from('rk_ketua_tim_mapping')
+            .select('*')
+            .eq('is_active', true)
+            .eq('ketua_tim_id', user.id),
+          getAllDinilaiPimpinanUserIds(supabase),
+        ]);
         
         if (mapError) throw mapError;
         
         if (!mappingData || mappingData.length === 0) {
-          return { rks: [], uploads: [], entries: [], users: [], assignments: [] };
+          return { rks: [], uploads: [], entries: [], users: [], assignments: [], pimpinanOnlyUserIds };
         }
         
         const rkNames = mappingData.map((m: any) => m.rencana_kinerja);
@@ -157,7 +168,7 @@ export default async function KetuaTimPage({
         const uploadIds = uploadsRes.data?.map((u: any) => u.id) || [];
         
         if (uploadIds.length === 0) {
-          return { rks: mappingData, uploads: [], entries: [], users: [], assignments: assignmentsRes.data || [] };
+          return { rks: mappingData, uploads: [], entries: [], users: [], assignments: assignmentsRes.data || [], pimpinanOnlyUserIds };
         }
         
         // 3. Get entries for these uploads with dual strategy (pola getRkDetailAction di actions/penilaian.ts):
@@ -222,6 +233,7 @@ export default async function KetuaTimPage({
           entries: entriesData || [],
           users: usersData,
           assignments: assignmentsRes.data || [],
+          pimpinanOnlyUserIds,
         };
       },
       staleTime: 1000 * 60 * 2,

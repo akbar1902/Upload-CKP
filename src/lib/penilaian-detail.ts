@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllRows } from '@/lib/supabase/read';
 import { filterEntriesByOwnRk, rkMappingOwnerFilter } from '@/lib/rk-scoring';
 import type { CKPUpload, CKPEntry, Approval, User } from '@/types/database';
+import { getJabatan, isDinilaiPimpinan } from '@/lib/penilai';
 
 /**
  * Data halaman detail/penilaian CKP.
@@ -114,12 +115,14 @@ export async function fetchPenilaianDetail(
     ...e,
     bulan: uploadMonthMap.get(e.upload_id) ?? uploadData.bulan,
   })) as CKPEntry[];
-  const employeeData = employeeRes.data as User;
+  const employeeJabatan = await getJabatan(supabase, uploadData.user_id);
+  const employeeData = { ...(employeeRes.data as User), jabatan: employeeJabatan } as User;
 
   // Pimpinan yang membuka CKP ketua tim dari dashboard ketua tim hanya
   // menilai RK miliknya sendiri (perilaku lama, tidak berlaku di monitoring).
+  // Pengecualian: Statistisi Ahli Madya — SEMUA RK-nya dinilai pimpinan.
   let entriesData = rawEntries;
-  if (source === 'ketua_tim' && viewer?.role === 'pimpinan' && employeeData?.role === 'ketua_tim') {
+  if (source === 'ketua_tim' && viewer?.role === 'pimpinan' && employeeData?.role === 'ketua_tim' && !isDinilaiPimpinan(employeeJabatan)) {
     const { data: rkMapping } = await supabase
       .from('rk_ketua_tim_mapping')
       .select('id, rencana_kinerja')

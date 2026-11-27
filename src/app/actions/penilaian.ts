@@ -5,6 +5,7 @@ import { fetchAllRows } from '@/lib/supabase/read';
 import { revalidatePath } from 'next/cache';
 import { notify, getUploadOwnerId, getUploadPeriodLabel } from '@/lib/notifications';
 import { rkGroupKey, isRkGroupScored, normalizeRkName, parseRkGroupKey } from '@/lib/rk-scoring';
+import { getDinilaiPimpinanUserIds, PESAN_DINILAI_PIMPINAN } from '@/lib/penilai';
 
 const APPROVE_COPY: Record<string, { type: 'approved' | 'rejected' | 'revision_required' | 'reopened'; title: string }> = {
   approved: { type: 'approved', title: 'CKP disetujui' },
@@ -68,6 +69,14 @@ export async function gradeRencanaKinerjaAction(
         .in('id', ids);
       if ((targetUploads || []).some((u: any) => u.user_id === user.id)) {
         return { success: false, error: 'Ketua tim tidak dapat menilai CKP milik sendiri — harus dinilai pimpinan' };
+      }
+      // Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan.
+      const pimpinanOnly = await getDinilaiPimpinanUserIds(
+        adminClient,
+        (targetUploads || []).map((u: any) => u.user_id)
+      );
+      if (pimpinanOnly.size > 0) {
+        return { success: false, error: PESAN_DINILAI_PIMPINAN };
       }
     }
 
@@ -385,6 +394,14 @@ export async function gradeRkGroupsBulkAction(
         .in('id', allUploadIds);
       if ((targetUploads || []).some((u: { user_id: string }) => u.user_id === user.id)) {
         return { success: false, error: 'Ketua tim tidak dapat menilai CKP milik sendiri — harus dinilai pimpinan' };
+      }
+      // Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan.
+      const pimpinanOnly = await getDinilaiPimpinanUserIds(
+        adminClient,
+        (targetUploads || []).map((u: { user_id: string }) => u.user_id)
+      );
+      if (pimpinanOnly.size > 0) {
+        return { success: false, error: PESAN_DINILAI_PIMPINAN };
       }
     }
 
@@ -770,7 +787,7 @@ export async function getRkDetailAction(rkId: string, bulan: string | number, ta
 
     const allUploadIds = uploadsData.map((u: any) => u.id);
     if (allUploadIds.length === 0) {
-      return { success: true, data: { rk: mappingData, entries: [], uploads: [] } };
+      return { success: true, data: { rk: mappingData, entries: [], uploads: [], pimpinanOnlyUserIds: [] as string[] } };
     }
 
     // 4. Fetch entries with dual strategy (paginasi penuh per batch)
@@ -815,12 +832,19 @@ export async function getRkDetailAction(rkId: string, bulan: string | number, ta
       .filter((u: any) => entryUploadIds.has(u.id))
       .map((u: any) => ({ ...u, user: u.user })) as any[];
 
+    // Pegawai Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan —
+    // halaman detail menandai grup mereka read-only untuk ketua tim.
+    const pimpinanOnlyUserIds = Array.from(
+      await getDinilaiPimpinanUserIds(adminClient, relevantUploads.map((u: any) => u.user_id))
+    );
+
     return {
       success: true,
       data: {
         rk: mappingData,
         entries: finalEntries,
         uploads: relevantUploads,
+        pimpinanOnlyUserIds,
       },
     };
   } catch (err: any) {

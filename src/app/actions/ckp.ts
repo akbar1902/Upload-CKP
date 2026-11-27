@@ -4,6 +4,7 @@ import { createServerSupabaseClient, createAdminClient } from '@/lib/supabase/se
 import { fetchAllRows } from '@/lib/supabase/read';
 import { revalidatePath } from 'next/cache';
 import { normalizeRkName } from '@/lib/rk-scoring';
+import { getDinilaiPimpinanUserIds, PESAN_DINILAI_PIMPINAN } from '@/lib/penilai';
 import { submitCkpUploadCore } from '@/lib/ckp/submit-upload';
 
 interface MasterKegiatanRow {
@@ -398,6 +399,16 @@ export async function moveEntriesAction(entryIds: string[], targetMoveRk: string
     if (callerRole === 'ketua_tim' && (uploads || []).some((u: any) => u.user_id === user.id)) {
       throw new Error('Ketua tim tidak dapat memindah kegiatan milik sendiri — harus dinilai pimpinan.');
     }
+    // Statistisi Ahli Madya: seluruh RK-nya dinilai pimpinan.
+    if (callerRole === 'ketua_tim') {
+      const pimpinanOnly = await getDinilaiPimpinanUserIds(
+        supabaseAdmin,
+        (uploads || []).map((u: any) => u.user_id)
+      );
+      if (pimpinanOnly.size > 0) {
+        throw new Error(`${PESAN_DINILAI_PIMPINAN}.`);
+      }
+    }
 
     // Ketua tim hanya boleh memindah kegiatan dari RK timnya (ownership ASAL).
     if (callerRole === 'ketua_tim') {
@@ -497,6 +508,9 @@ export async function markEntryAction(entryId: string, catatanKoreksi: string | 
       // Ketua tim tidak boleh memberi catatan koreksi ke CKP miliknya sendiri.
       if (ownerId === user.id) {
         throw new Error('Ketua tim tidak dapat memberi catatan ke CKP milik sendiri — harus dinilai pimpinan.');
+      }
+      if (ownerId && (await getDinilaiPimpinanUserIds(supabaseAdmin, [ownerId])).size > 0) {
+        throw new Error(`${PESAN_DINILAI_PIMPINAN}.`);
       }
 
       // Entry harus milik RK yang di-mapping ke ketua tim ini.
