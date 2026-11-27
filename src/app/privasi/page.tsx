@@ -102,9 +102,9 @@ export default function PrivasiPage() {
           </p>
         </Bagian>
 
-        <Bagian judul="Extension CKP Companion">
+        <Bagian judul="SIKAP Extension (dulu CKP Companion)">
           <p>
-            Extension Chrome CKP Companion membaca CKP milik Anda dari SIKAP setelah Anda menyetujui sambungannya, lalu
+            SIKAP Extension (extension Chrome) membaca CKP milik Anda dari SIKAP setelah Anda menyetujui sambungannya, lalu
             mengisi form kegiatan di KipApp di browser Anda. Sambungan memakai token yang dapat dicabut kapan saja di SIKAP
             → All in CKP App.
           </p>

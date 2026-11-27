@@ -11,9 +11,10 @@ import {
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import { SectionHeading } from './_guide';
+import { EXTENSION_VERSION, EXTENSION_ZIP_PATH } from '@/lib/extension-release';
 
 /** Versi extension yang dibagikan dari /download/CKP-Companion.zip. */
-export const COMPANION_VERSION = '0.5.0';
+export const COMPANION_VERSION = EXTENSION_VERSION;
 
 type Step = { title: string; detail: ReactNode };
 
@@ -149,7 +150,7 @@ export function CompanionGuide() {
     <section id="companion" className="scroll-mt-28 space-y-4">
       <SectionHeading
         eyebrow="Langkah 2 · cukup sekali"
-        title="Pasang CKP Companion di Chrome"
+        title="Pasang SIKAP Extension di Chrome"
         description="Extension yang mengisi kegiatan CKP ke KipApp secara otomatis, langsung dari data SIKAP."
       />
 
@@ -167,7 +168,7 @@ export function CompanionGuide() {
                 Extension Chrome
               </p>
               <h3 className="text-[15px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
-                CKP Companion v{COMPANION_VERSION}
+                SIKAP Extension v{COMPANION_VERSION}
               </h3>
             </div>
           </div>
@@ -175,14 +176,14 @@ export function CompanionGuide() {
             Ambil CKP dari SIKAP, lalu isi dan simpan semua kegiatan di KipApp dengan satu tombol.
           </p>
           <a
-            href="/download/CKP-Companion.zip"
-            download={`CKP-Companion-${COMPANION_VERSION}.zip`}
+            href={EXTENSION_ZIP_PATH}
+            download={`SIKAP-Extension-${COMPANION_VERSION}.zip`}
             className={cn(buttonVariants({ variant: 'default', size: 'default' }), 'mt-5 w-full')}
           >
-            <Download size={16} /> Unduh CKP Companion
+            <Download size={16} /> Unduh SIKAP Extension
           </a>
           <p className="mt-2 text-center text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
-            ZIP ± 360 KB · Google Chrome
+            ZIP ± 400 KB · Google Chrome
           </p>
         </article>
 
@@ -218,15 +219,16 @@ export function CompanionGuide() {
             },
             {
               title: 'Sematkan ikonnya',
-              detail: 'Klik ikon puzzle di toolbar Chrome → pin CKP Companion agar mudah dibuka.',
+              detail: 'Klik ikon puzzle di toolbar Chrome → pin SIKAP Extension agar mudah dibuka.',
             },
           ]}
         />
       </div>
 
       <Tip title="Memperbarui ke versi baru">
-        Unduh ZIP terbaru, timpa isi folder <Kode>ckp-companion</Kode> yang lama, lalu klik <strong>Reload</strong> pada kartu
-        CKP Companion di <Kode>chrome://extensions</Kode>. Sambungan SIKAP dan progres pengisian tetap tersimpan.
+        Panel extension memberi tahu bila ada versi baru. Klik <strong>Unduh</strong>, timpa isi folder{' '}
+        <Kode>ckp-companion</Kode> yang lama dengan isi ZIP, lalu klik <strong>Muat ulang extension</strong> di panel yang
+        sama. Sambungan SIKAP dan progres pengisian tetap tersimpan.
       </Tip>
     </section>
   );
@@ -247,7 +249,7 @@ export function KipappGuide() {
             title: 'Hubungkan SIKAP (sekali)',
             detail: (
               <>
-                Klik ikon CKP Companion → <strong>Hubungkan SIKAP</strong>. Di tab SIKAP yang terbuka, klik{' '}
+                Klik ikon SIKAP Extension → <strong>Hubungkan SIKAP</strong>. Di tab SIKAP yang terbuka, klik{' '}
                 <strong>Setujui &amp; hubungkan</strong>.
               </>
             ),
@@ -332,7 +334,7 @@ const faqs: Array<{ q: string; a: ReactNode }> = [
   },
   {
     q: 'Apakah CKP App lama masih bisa dipakai?',
-    a: 'Masih, selama masa transisi. Panduannya ada di bagian “Cara lama” di bawah. Untuk pegawai baru, gunakan Buat CKP dan CKP Companion.',
+    a: 'Masih, selama masa transisi. Panduannya ada di bagian “Cara lama” di bawah. Untuk pegawai baru, gunakan Buat CKP dan SIKAP Extension.',
   },
 ];
 
@@ -372,6 +374,6 @@ export function PanduanFaq() {
 /** Alur bulanan ringkas untuk hero halaman. */
 export const alurBulanan = [
   { icon: FilePlus2, title: 'Buat CKP', detail: 'unggah foto, periksa, submit' },
-  { icon: Puzzle, title: 'CKP Companion', detail: 'pasang sekali di Chrome' },
+  { icon: Puzzle, title: 'SIKAP Extension', detail: 'pasang sekali di Chrome' },
   { icon: Send, title: 'Isi KipApp', detail: 'ambil dari SIKAP, satu klik' },
 ];

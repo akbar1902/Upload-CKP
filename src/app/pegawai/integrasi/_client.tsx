@@ -170,7 +170,7 @@ function Hero() {
             className="mt-3 max-w-xl text-[13px] leading-relaxed sm:text-[13.5px]"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Susun dan submit CKP langsung di SIKAP, lalu biarkan CKP Companion mengisi KipApp untuk Anda.
+            Susun dan submit CKP langsung di SIKAP, lalu biarkan SIKAP Extension mengisi KipApp untuk Anda.
             Cukup browser Chrome dan akun Google pribadi.
           </p>
 
@@ -179,7 +179,7 @@ function Hero() {
               <FilePlus2 size={16} /> Buat CKP sekarang
             </Link>
             <a href="#companion" className={buttonVariants({ variant: 'outline', size: 'default' })}>
-              <Puzzle size={15} /> Pasang CKP Companion
+              <Puzzle size={15} /> Pasang SIKAP Extension
             </a>
           </div>
 
@@ -353,7 +353,7 @@ export default function IntegrasiClient({
           <SectionHeading
             eyebrow="Keamanan"
             title="Aplikasi yang terhubung ke akun Anda"
-            description="CKP Companion dan CKP App memakai akses (token) atas nama Anda. Akses muncul di sini setelah Anda klik Setujui & hubungkan, dan bisa dicabut kapan saja."
+            description="SIKAP Extension dan CKP App memakai akses (token) atas nama Anda. Akses muncul di sini setelah Anda klik Setujui & hubungkan, dan bisa dicabut kapan saja."
           />
 
           {error && (
@@ -393,7 +393,7 @@ export default function IntegrasiClient({
                     >
                       {activeTokens.length > 0
                         ? `${activeTokens.length} perangkat aktif · terakhir dipakai ${lastUsedAt ? tanggal(lastUsedAt) : 'belum pernah'}`
-                        : 'Akses muncul otomatis di sini setelah Anda klik Hubungkan SIKAP di CKP Companion (Langkah 3) lalu menyetujuinya.'}
+                        : 'Akses muncul otomatis di sini setelah Anda klik Hubungkan SIKAP di SIKAP Extension (Langkah 3) lalu menyetujuinya.'}
                     </p>
                   </div>
                 </div>
@@ -714,7 +714,7 @@ export default function IntegrasiClient({
                   <ShieldCheck size={14} style={{ color: 'var(--primary)' }} /> Token mewakili akun Anda
                 </div>
                 <p className="mt-1.5">
-                  Jangan bagikan token. Jika laptop dipakai bergantian, putuskan sambungan SIKAP di CKP Companion
+                  Jangan bagikan token. Jika laptop dipakai bergantian, putuskan sambungan SIKAP di SIKAP Extension
                   setelah selesai. Cabut akses di sini jika laptop hilang atau token bocor.
                 </p>
               </div>

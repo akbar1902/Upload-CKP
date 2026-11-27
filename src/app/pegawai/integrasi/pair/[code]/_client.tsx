@@ -45,7 +45,7 @@ export default function PairClient({
       setStatus('approved');
       toast.success(`Aplikasi CKP terhubung sebagai ${res.nama || 'akun Anda'}.`);
       router.refresh();
-      // Tab ini biasanya dibuka oleh CKP App / CKP Companion; coba tutup otomatis.
+      // Tab ini biasanya dibuka oleh CKP App / SIKAP Extension; coba tutup otomatis.
       setTimeout(() => {
         try { window.close(); } catch { /* abaikan */ }
       }, 1200);
@@ -69,7 +69,7 @@ export default function PairClient({
                   Hubungkan aplikasi CKP
                 </h1>
                 <p className="mt-2 text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  CKP App atau extension CKP Companion meminta izin membaca dan mengirim CKP akun SIKAP Anda. Setujui hanya jika Anda
+                  CKP App atau SIKAP Extension meminta izin membaca dan mengirim CKP akun SIKAP Anda. Setujui hanya jika Anda
                   baru saja menekan <strong>Hubungkan SIKAP</strong> di salah satu aplikasi itu.
                 </p>
                 <div className="mx-auto mt-5 w-fit rounded-xl px-5 py-3" style={{ background: 'var(--sand-subtle)' }}>
@@ -93,7 +93,7 @@ export default function PairClient({
                 </Button>
                 <p className="mt-3 flex items-start justify-center gap-1.5 text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  Jangan setujui kode ini jika Anda tidak merasa memulai koneksi dari CKP App atau CKP Companion.
+                  Jangan setujui kode ini jika Anda tidak merasa memulai koneksi dari CKP App atau SIKAP Extension.
                 </p>
               </>
             )}
@@ -107,7 +107,7 @@ export default function PairClient({
                   Aplikasi CKP sudah terhubung
                 </h1>
                 <p className="mt-2 text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Kembali ke CKP App atau panel CKP Companion. Koneksi akan selesai otomatis dalam beberapa detik.
+                  Kembali ke CKP App atau panel SIKAP Extension. Koneksi akan selesai otomatis dalam beberapa detik.
                 </p>
                 <Button className="mt-5" variant="outline" onClick={() => { try { window.close(); } catch { /* abaikan */ } }}>
                   Tutup tab ini
