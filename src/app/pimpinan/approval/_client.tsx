@@ -93,7 +93,7 @@ export default function PimpinanQuickApprovalClient() {
         // We only need to check if there are any unscored entries per upload.
         // But because entries are grouped by rencana_kinerja, we can just fetch distinct rk with their nilais.
         // Fetching all entries' nilais for these uploads is safer than a huge join if done separately.
-        let entriesData: any[] = [];
+        const entriesData: any[] = [];
         const batchSize = 50;
         for (let i = 0; i < uploadIds.length; i += batchSize) {
           const batchIds = uploadIds.slice(i, i + batchSize);

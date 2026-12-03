@@ -52,7 +52,7 @@ export default function GlobalError({
           <p style={{ fontSize: 14, color: '#6E6759', margin: '0 0 20px', lineHeight: 1.6 }}>
             Terjadi kesalahan pada aplikasi. Silakan muat ulang halaman.
           </p>
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+          { }
           <button
             onClick={reset}
             style={{

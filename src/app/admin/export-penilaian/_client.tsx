@@ -66,7 +66,7 @@ export default function ExportPenilaianClient({
   const [bulan, setBulan] = useState<number>(initialBulan);
   const [tahun, setTahun] = useState<number>(initialTahun);
   const [data, setData] = useState(initialData);
-  const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [pickedUserId, setSelectedUserId] = useState<string>('');
   const [tanggalCetak, setTanggalCetak] = useState<string>(getIndonesianDate());
   const [entries, setEntries] = useState<any[]>([]);
   const [loadingEntries, setLoadingEntries] = useState<boolean>(false);
@@ -74,16 +74,10 @@ export default function ExportPenilaianClient({
   const [downloadingAllZip, setDownloadingAllZip] = useState<boolean>(false);
   const [bulkProgress, setBulkProgress] = useState<string>('');
 
-  // Set default selected user (first user with upload or first active user)
-  useEffect(() => {
-    if (!selectedUserId) {
-      if (data.uploads.length > 0) {
-        setSelectedUserId(data.uploads[0].user_id);
-      } else if (data.allUsers.length > 0) {
-        setSelectedUserId(data.allUsers[0].id);
-      }
-    }
-  }, [data, selectedUserId]);
+  // Default selected user (first user with upload or first active user) —
+  // diturunkan saat render, bukan disetel lewat efek.
+  const selectedUserId =
+    pickedUserId || data.uploads[0]?.user_id || data.allUsers[0]?.id || '';
 
   // Find current selected upload (if exists)
   const currentUpload = useMemo(() => {
@@ -116,6 +110,7 @@ export default function ExportPenilaianClient({
   // Load entries when selectedUpload changes
   useEffect(() => {
     if (currentUpload) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO: pindah ke useQuery
       setLoadingEntries(true);
       withTimeoutRetry(
         () => getExportEntriesForUpload(currentUpload.id),
@@ -151,6 +146,7 @@ export default function ExportPenilaianClient({
       (entries || []).map((e: any) => e?.rk_ketua_tim_id).filter((v: any) => typeof v === 'string' && v.length > 0),
     )) as string[];
     if (ids.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO: pindah ke useQuery
       setRkParentMap({});
       return;
     }

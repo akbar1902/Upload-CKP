@@ -81,7 +81,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
     // Sengaja hanya bergantung pada pathname: `pending` dibaca lewat ref
     // supaya efek ini tidak ikut berjalan saat overlay baru muncul.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [pathname]);
 
   // Deteksi klik link internal → tampilkan blur + pill.

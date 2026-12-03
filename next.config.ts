@@ -60,8 +60,9 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '10mb',
     },
-    // View Transitions bawaan browser untuk perpindahan halaman.
-    viewTransition: true,
+    // Catatan: flag `viewTransition` dihapus — sejak Next 16.4 view
+    // transitions aktif tanpa konfigurasi (butuh React 19.3 untuk
+    // komponen <ViewTransition>).
     // Cache navigasi client (App Router). Default Next 15/16 untuk halaman
     // dinamis = 0 detik, sehingga SETIAP pindah menu memicu render server ulang
     // (terasa "loading"). Dengan nilai ini, RSC payload yang sudah pernah

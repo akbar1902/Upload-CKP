@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIKAP — Pratinjau Login (Full Redesign)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EBDA;
+    --cream-soft:#F7F2E6;
+    --ink:#0A2A22;          /* hijau hutan pekat */
+    --ink-2:#0E362C;
+    --terracotta:#C96F4F;
+    --terracotta-deep:#8E3A1C;
+    --teal:#0F766E;
+    --cream-60:rgba(242,235,218,.62);
+    --cream-28:rgba(242,235,218,.26);
+    --cream-12:rgba(242,235,218,.12);
+    --ink-60:rgba(10,42,34,.62);
+    --sans:'Poppins',ui-sans-serif,system-ui,sans-serif;
+    --serif:'Lora',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);
+    background:var(--ink);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .shell{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(380px, 470px);
+    height:100dvh;
+    min-height:640px;
+  }
+
+  /* ─────────────────────────── Sisi Kiri — Kanvas Krem ──────────────────── */
+  .main{
+    position:relative;
+    background:var(--cream-soft);
+    display:flex;
+    flex-direction:column;
+    padding:clamp(32px,4.5vw,56px) clamp(32px,5vw,72px);
+    overflow:hidden;
+  }
+  /* garis rambut vertikal, seperti margin naskah editorial */
+  .main::before{
+    content:"";
+    position:absolute; inset:0;
+    left:min(9vw,120px);
+    width:1px;
+    background:rgba(10,42,34,.10);
+    pointer-events:none;
+  }
+
+  .brand-row{display:flex; align-items:center; justify-content:space-between; gap:24px; position:relative; z-index:2;}
+  .brand{height:34px; width:auto; display:block}
+  .brand-note{font-size:11px; letter-spacing:.18em; text-transform:uppercase; font-weight:600; color:var(--ink-60)}
+
+  .hero{position:relative; z-index:2; margin-top:auto; margin-bottom:auto; max-width:640px;}
+  .hero .eyebrow{
+    font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    font-weight:600; color:var(--terracotta-deep);
+    display:flex; align-items:center; gap:14px;
+  }
+
+  .hero h1{
+    margin-top:18px;
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(34px,3.6vw,56px);
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--terracotta-deep);
+  }
+  .hero p{
+    margin-top:16px;
+    font-size:14px; line-height:1.7;
+    color:var(--ink-60);
+    max-width:46ch;
+  }
+
+  /* daftar isi bergaya editorial */
+  .toc{
+    position:relative; z-index:2;
+    list-style:none;
+    max-width:520px;
+    margin-bottom:clamp(20px,3vh,36px);
+  }
+  .toc li{
+    display:flex; align-items:baseline; gap:18px;
+    padding:13px 0;
+    border-top:1px solid rgba(10,42,34,.16);
+  }
+  .toc li:last-child{border-bottom:1px solid rgba(10,42,34,.16)}
+  .toc .no{font-family:var(--serif); font-size:14px; color:var(--terracotta-deep); min-width:2ch}
+  .toc .label{font-size:13px; font-weight:600; letter-spacing:.01em}
+  .toc .desc{margin-left:auto; font-size:12px; color:var(--ink-60); text-align:right}
+  @media (max-width:1100px){ .toc .desc{display:none} }
+
+  /* siluet figur — sama seperti implementasi asli, dimask ke warna ink */
+  .figure{
+    position:absolute; z-index:1;
+    bottom:-2px; right:clamp(24px,4vw,72px);
+    height:min(58vh,560px);
+    aspect-ratio:1358/1920;
+    background:var(--ink);
+    -webkit-mask-image:url(../public/login-figure.png);
+    mask-image:url(../public/login-figure.png);
+    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+    -webkit-mask-size:contain; mask-size:contain;
+    -webkit-mask-position:bottom center; mask-position:bottom center;
+    opacity:.92;
+    pointer-events:none;
+    animation:rise .9s ease-out both;
+  }
+  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:.92}}
+
+  .foot{position:relative; z-index:2; display:flex; gap:22px; align-items:baseline; padding-top:20px; border-top:1px solid rgba(10,42,34,.14)}
+  .foot span{font-size:11px; font-weight:500; letter-spacing:.06em; color:var(--ink-60)}
+
+  /* ─────────────────────────── Sisi Kanan — Panel Hijau ─────────────────── */
+  .panel{
+    position:relative;
+    background:
+      radial-gradient(120% 90% at 80% 0%, var(--ink-2) 0%, var(--ink) 55%);
+    color:var(--cream);
+    display:flex; flex-direction:column;
+    padding:clamp(28px,3vw,44px) clamp(30px,3.2vw,52px);
+    overflow-y:auto;
+  }
+  .panel::after{ /* tekstur titik halus biar tidak datar total */
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(242,235,218,.05) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .panel > *{position:relative; z-index:1}
+
+  .panel-brand{
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:11px; letter-spacing:.24em; text-transform:uppercase; font-weight:600;
+  }
+  .panel-brand .dot{width:7px;height:7px;border-radius:50%;background:var(--terracotta);display:inline-block;margin-right:10px;transform:translateY(-1px)}
+
+  .panel-head{margin-top:clamp(20px,4vh,40px)}
+  .panel-head h2{font-family:var(--serif); font-size:30px; font-weight:500; letter-spacing:.005em}
+  .panel-head p{margin-top:10px; font-size:13px; line-height:1.65; color:var(--cream-60)}
+
+  /* pesan galat (contoh pratinjau) */
+  .alert{
+    display:none; align-items:flex-start; gap:10px;
+    margin-top:22px; padding:12px 14px;
+    background:rgba(201,111,79,.12);
+    border:1px solid rgba(201,111,79,.45);
+    border-radius:10px;
+  }
+  .alert.show{display:flex; animation:shake .4s ease}
+  .alert svg{flex:none; margin-top:1px}
+  .alert p{font-size:12.5px; line-height:1.5; color:#F0C9B8; font-weight:500}
+  @keyframes shake{
+    20%{transform:translateX(-5px)} 40%{transform:translateX(4px)}
+    60%{transform:translateX(-3px)} 80%{transform:translateX(2px)}
+  }
+
+  form{margin-top:clamp(18px,3vh,30px); display:flex; flex-direction:column; gap:22px}
+
+  .field label{
+    display:block; font-size:12px; font-weight:600;
+    letter-spacing:.06em; text-transform:uppercase;
+    color:var(--cream-60); margin-bottom:4px;
+  }
+  .control{position:relative; display:flex; align-items:center}
+  .control svg.lead{position:absolute; left:2px; color:var(--cream-60)}
+  .control input{
+    width:100%; height:48px;
+    background:transparent;
+    border:0; border-bottom:1px solid var(--cream-28);
+    color:var(--cream);
+    font-family:var(--sans); font-size:15px; font-weight:500;
+    padding:0 38px 0 34px;
+    outline:none;
+    transition:border-color .2s;
+    border-radius:0;
+    caret-color:var(--terracotta);
+  }
+  .control input::placeholder{color:rgba(242,235,218,.34); font-weight:400}
+  .control input:focus{border-bottom-color:var(--terracotta)}
+  .control .eye{
+    position:absolute; right:0;
+    background:none; border:0; cursor:pointer;
+    color:var(--cream-60); padding:6px; display:flex;
+    transition:color .15s;
+  }
+  .control .eye:hover{color:var(--cream)}
+  .hint{margin-top:8px; font-size:12px; line-height:1.5; color:var(--cream-60)}
+  .hint a{color:var(--cream); text-decoration:none; border-bottom:1px solid var(--terracotta)}
+  .hint a:hover{color:var(--terracotta)}
+
+  .btn{
+    margin-top:6px; height:52px; width:100%;
+    background:var(--cream);
+    color:var(--ink);
+    border:0; border-radius:12px;
+    font-family:var(--sans); font-size:15px; font-weight:700;
+    letter-spacing:.02em;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 12px 28px -14px rgba(0,0,0,.5);
+    transition:transform .12s ease, background .15s;
+  }
+  .btn:hover{background:#FFFDF5; transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.75; cursor:default; transform:none}
+  .btn svg{transition:transform .2s}
+  .btn:hover:not(:disabled) svg{transform:translateX(3px)}
+  .spinner{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(10,42,34,.25); border-top-color:var(--ink);
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .panel-foot{
+    margin-top:auto; padding-top:26px;
+    display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+    border-top:1px solid var(--cream-12);
+    font-size:11px; color:var(--cream-60); letter-spacing:.04em;
+  }
+
+  /* rentang menengah (masih split): figur menyusut biar tidak
+     menimpa teks hero */
+  @media (max-width:1150px) and (min-width:900px){
+    .hero p{max-width:36ch}
+    .figure{height:min(48vh,440px)}
+  }
+
+  /* satu kolom: hero di atas, form di bawah —
+     figur menjadi diskret di sudut kanan bawah area krem */
+  @media (max-width:899px){
+    .shell{grid-template-columns:1fr; grid-template-rows:minmax(280px,42vh) 1fr}
+    .main{padding:26px 26px 0}
+    .main::before{display:none}
+    .hero{margin:22px 0 0}
+    .hero h1{font-size:clamp(26px,6vw,36px)}
+    .hero p{margin-top:10px; max-width:40ch}
+    .toc,
+    .foot,
+    .panel-foot{display:none}
+    .figure{height:132px; right:16px; bottom:14px}
+    .panel{padding:24px 24px 20px}
+    .panel-head{margin-top:14px}
+    .panel-head h2{font-size:26px}
+    form{gap:16px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ══════════ Kiri: kanvas editorial ══════════ -->
+  <main class="main">
+    <div class="brand-row">
+      <img class="brand" src="../public/SIKAP-text-and-tagline.svg" alt="SIKAP — Capaian Kinerja Pegawai">
+      <span class="brand-note">Pratinjau desain</span>
+    </div>
+
+    <div class="hero">
+      <div class="eyebrow">Portal Kinerja Pegawai</div>
+      <h1>CKP sudah diunggah,<br>Hati <em>Tenang</em>.</h1>
+      <p>Satu tempat untuk rencana kinerja, unggahan CKP,
+        dan penilaian di BPS Kabupaten Belitung.</p>
+    </div>
+
+    <ul class="toc">
+      <li><span class="no">01</span><span class="label">Unggah CKP</span><span class="desc">Seret file, pantau status verifikasi</span></li>
+      <li><span class="no">02</span><span class="label">Penilaian</span><span class="desc">Mulai dari Ketua Tim sampai Pimpinan</span></li>
+      <li><span class="no">03</span><span class="label">Rencana Kinerja</span><span class="desc">Tertaut dengan RK Pegawai Anda</span></li>
+    </ul>
+
+    <div class="foot">
+      <span>© 2026 BPS Kabupaten Belitung</span>
+    </div>
+
+    <div class="figure" aria-hidden="true"></div>
+  </main>
+
+  <!-- ══════════ Kanan: formulir ══════════ -->
+  <section class="panel">
+    <div class="panel-brand"><span><i class="dot"></i>BPS Kabupaten Belitung</span></div>
+
+    <div class="panel-head">
+      <h2>Masuk ke SIKAP</h2>
+      <p>Gunakan email dan kata sandi akun BPS Anda untuk melanjutkan.</p>
+    </div>
+
+    <div class="alert" id="alert" role="alert">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C96F4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>Email atau kata sandi salah. Silakan coba lagi.</p>
+    </div>
+
+    <form id="login-form" autocomplete="off">
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="control">
+          <svg class="lead" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          <input id="email" type="email" placeholder="nama@bps.go.id" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">Kata Sandi</label>
+        <div class="control">
+          <svg class="lead" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="password" type="password" placeholder="••••••••" required>
+          <button class="eye" type="button" id="toggle" aria-label="Tampilkan kata sandi">
+            <svg id="eye-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="eye-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 8 10 8a13 13 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+        <p class="hint">Lupa kata sandi? <a href="#">Hubungi Admin Kepegawaian</a> untuk direset.</p>
+      </div>
+
+      <button class="btn" id="submit" type="submit">
+        <span id="btn-label">Masuk</span>
+      </button>
+    </form>
+
+    <div class="panel-foot">
+      <span>Sistem Informasi Capaian Kinerja Pegawai</span>
+      <span>Pratinjau statis</span>
+    </div>
+  </section>
+</div>
+
+<script>
+  // interaksi ringan untuk merasakan state — bukan implementasi nyata
+  var form = document.getElementById('login-form');
+  var btn = document.getElementById('submit');
+  var label = document.getElementById('btn-label');
+  var alertBox = document.getElementById('alert');
+
+  document.getElementById('toggle').addEventListener('click', function(){
+    var inp = document.getElementById('password');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    document.getElementById('eye-open').style.display = show ? 'none' : 'block';
+    document.getElementById('eye-off').style.display = show ? 'block' : 'none';
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (btn.disabled) return;
+    alertBox.classList.remove('show');
+    btn.disabled = true;
+    label.innerHTML = '<span class="spinner"></span>Memeriksa…';
+    setTimeout(function(){
+      btn.disabled = false;
+      label.textContent = 'Masuk';
+      alertBox.classList.add('show');  // contoh tampilan galat
+    }, 1400);
+  });
+</script>
+</body>
+</html>
