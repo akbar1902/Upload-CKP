@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, Search, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, Plus, Search, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -12,6 +12,8 @@ type Props = {
   extraOptions?: string[];
   usulan?: string[];
   onChange: (rk: string) => void;
+  /** Dipanggil saat user ingin menulis/menambahkan Sub-RK baru yang belum ada di daftar. */
+  onAddNew?: (initialQuery: string) => void;
   placeholder?: string;
   invalid?: boolean;
   disabled?: boolean;
@@ -27,7 +29,7 @@ function norm(s: string) {
  * Pemilih Sub-RK dengan kotak cari. Daftar dirender di portal (posisi fixed)
  * agar tidak terpotong oleh tabel yang bisa digulir.
  */
-export function RkPicker({ value, options, extraOptions = [], usulan = [], onChange, placeholder = 'Pilih RK…', invalid, disabled, className }: Props) {
+export function RkPicker({ value, options, extraOptions = [], usulan = [], onChange, onAddNew, placeholder = 'Pilih RK…', invalid, disabled, className }: Props) {
   const [open, setOpen] = useState(false);
   const [showExtra, setShowExtra] = useState(false);
   const [query, setQuery] = useState('');
@@ -202,10 +204,32 @@ export function RkPicker({ value, options, extraOptions = [], usulan = [], onCha
               )}
               {list.semua.length === 0 && (
                 <div className="px-3 py-6 text-center text-sm text-[var(--text-secondary)]">
-                  Tidak ada Sub-RK yang cocok. Sub-RK baru ditambahkan di menu Rencana Kinerja.
+                  {onAddNew
+                    ? 'Tidak ada Sub-RK yang cocok. Gunakan tombol di bawah untuk menulis RK baru dari KipApp.'
+                    : 'Tidak ada Sub-RK yang cocok. Sub-RK baru ditambahkan di menu Rencana Kinerja.'}
                 </div>
               )}
             </div>
+            {onAddNew && (
+              <div className="border-t border-[var(--sand-border)] bg-[var(--card-bg)] p-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const initial = query.trim();
+                    setOpen(false);
+                    onAddNew(initial);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-[var(--primary)] hover:bg-[var(--sand-subtle)]"
+                >
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <span className="truncate">
+                    {query.trim() && !options.some((o) => o.toLowerCase() === query.trim().toLowerCase())
+                      ? `Tambah "${query.trim()}" sebagai RK baru`
+                      : 'Tulis RK baru (belum ada di daftar)'}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>,
           document.body,
         )}

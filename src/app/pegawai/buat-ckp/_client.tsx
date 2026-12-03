@@ -35,6 +35,7 @@ import {
   type AturanKunci,
   type BuatCkpContext,
   type KamusEntry,
+  type SubRkPilihan,
 } from '@/app/actions/buat-ckp';
 import { hitungUlangRk, masalahBaris, susunBaris, urutkanBaris, type DraftRow } from '@/lib/ckp-builder/draft.mjs';
 import { BULAN } from '@/lib/ckp-builder/parser.mjs';
@@ -52,6 +53,7 @@ import {
 import { PRESETS, type Preset, baseName, prepareFile } from '@/lib/buat-ckp/compress';
 import { collectItems, type CollectResult, type SourceItem } from '@/lib/buat-ckp/source';
 import { RkPicker } from './_rk-picker';
+import { AddRkDialog } from './_add-rk-dialog';
 import { SettingsDialog } from './_settings-dialog';
 
 const NAMA_BULAN = Object.values(BULAN).map((b) => b.nama);
@@ -362,6 +364,26 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
     setSelected(new Set());
   }
 
+  const [addRkTarget, setAddRkTarget] = useState<
+    { mode: 'row'; rowId: string; initialName: string } | { mode: 'bulk'; initialName: string } | null
+  >(null);
+
+  function handleSubRkCreated(subRk: SubRkPilihan) {
+    setCtx((prev) => {
+      if (!prev) return prev;
+      const sudahAda = prev.subRks.some((s) => s.kegiatan_nama === subRk.kegiatan_nama && s.rk_id === subRk.rk_id);
+      if (sudahAda) return prev;
+      const nextSubRks = [...prev.subRks, subRk].sort((a, b) => a.kegiatan_nama.localeCompare(b.kegiatan_nama));
+      return { ...prev, subRks: nextSubRks };
+    });
+    if (addRkTarget?.mode === 'row') {
+      ubahBaris(addRkTarget.rowId, { rk: subRk.kegiatan_nama, rkManual: true });
+    } else if (addRkTarget?.mode === 'bulk') {
+      terapkanRk(subRk.kegiatan_nama);
+    }
+    setAddRkTarget(null);
+  }
+
   function hitungUlang() {
     ubahRows((prev) => hitungUlangRk(prev, { rkList, aturanKustom: rkKeywords }));
     toast.success('Usulan RK disusun ulang (pilihan manual tidak diubah).');
@@ -638,7 +660,14 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                       <div className="ml-auto flex flex-wrap items-center gap-2">
                         <span className="text-[var(--text-secondary)]">{selected.size} dipilih:</span>
                         <div className="w-full sm:w-96">
-                          <RkPicker value="" options={rkList} extraOptions={rkLain} onChange={terapkanRk} placeholder="Terapkan RK ke baris terpilih…" />
+                          <RkPicker
+                            value=""
+                            options={rkList}
+                            extraOptions={rkLain}
+                            onChange={terapkanRk}
+                            onAddNew={(initialName) => setAddRkTarget({ mode: 'bulk', initialName })}
+                            placeholder="Terapkan RK ke baris terpilih…"
+                          />
                         </div>
                         <Button size="sm" variant="ghost" onClick={() => hapusBaris([...selected])}>
                           <Trash2 className="h-4 w-4" /> Hapus
@@ -751,6 +780,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                                     usulan={row.usulan}
                                     invalid={m.some((x) => x.startsWith('RK'))}
                                     onChange={(rk) => ubahBaris(row.id, { rk, rkManual: true })}
+                                    onAddNew={(initialName) => setAddRkTarget({ mode: 'row', rowId: row.id, initialName })}
                                   />
                                 </div>
                               </td>
@@ -762,6 +792,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                                   usulan={row.usulan}
                                   invalid={m.some((x) => x.startsWith('RK'))}
                                   onChange={(rk) => ubahBaris(row.id, { rk, rkManual: true })}
+                                  onAddNew={(initialName) => setAddRkTarget({ mode: 'row', rowId: row.id, initialName })}
                                 />
                               </td>
                               <td className="px-1 py-2">
@@ -802,6 +833,17 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
           </>
         )}
       </div>
+
+      {addRkTarget && ctx && (
+        <AddRkDialog
+          open
+          onClose={() => setAddRkTarget(null)}
+          initialName={addRkTarget.initialName}
+          parentRks={ctx.rks}
+          tahun={tahun}
+          onCreated={handleSubRkCreated}
+        />
+      )}
 
       {showSettings && (
         <SettingsDialog

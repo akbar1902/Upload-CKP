@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createAdminClient, createServerSupabaseClient } from '@/lib/supabase/server';
 import { getPeriodRange } from '@/lib/excel/parser';
-import { loadSubRkContext, submitExcelForUser, type SubRkContext } from '@/lib/ckp/sub-rk-submit';
+import { loadSubRkContext, submitExcelForUser, type RkRow, type SubRkContext } from '@/lib/ckp/sub-rk-submit';
 import { masalahBaris, type DraftRow } from '@/lib/ckp-builder/draft.mjs';
 import { buildCkpWorkbook } from '@/lib/ckp-builder/excel.mjs';
 import { BULAN } from '@/lib/ckp-builder/parser.mjs';
@@ -16,12 +16,14 @@ export type KamusEntry = { singkatan: string; ekspansi: string };
 export type AturanKunci = { rk: string; kunci: string[] };
 
 export type SubRkPilihan = SubRkContext['subRks'][number] & { resmi: boolean };
+export type ParentRkPilihan = RkRow;
 
 export interface BuatCkpContext {
   user: { id: string; fullName: string; nip: string; unitKerja: string };
   bulan: number;
   tahun: number;
   periode: { mulai: string; selesai: string; locked: boolean };
+  rks: ParentRkPilihan[];
   subRks: SubRkPilihan[];
   lastUpload: SubRkContext['lastUpload'];
   draft: { rows: DraftRow[]; driveFolderId: string | null; updatedAt: string | null };
@@ -141,6 +143,7 @@ export async function getBuatCkpContextAction(bulan: number, tahun: number): Pro
         bulan,
         tahun,
         periode: { mulai: isoUtc(range.start), selesai: isoUtc(range.end), locked: ctx.locked },
+        rks: ctx.rks,
         subRks,
         lastUpload: ctx.lastUpload,
         draft: {
@@ -218,6 +221,80 @@ export async function saveBuatCkpSettingsAction(input: { kamus: unknown; rkKeywo
     return { ok: false, error: 'Pengaturan gagal disimpan.' };
   }
   return { ok: true, kamus, rkKeywords };
+}
+
+/** Tambahkan Sub-RK baru milik pegawai ke master_kegiatan_anggota di bawah satu RK Ketua Tim aktif. */
+export async function addBuatCkpSubRkAction(input: {
+  rkId: string;
+  kegiatanNama: string;
+  tahun: number;
+}): Promise<ActionResult<{ subRk: SubRkPilihan; alreadyExists: boolean }>> {
+  const user = await requireUser();
+  if (!user) return { ok: false, error: 'Sesi berakhir. Silakan login ulang.' };
+
+  const rkId = teks(input.rkId, 100).trim();
+  const kegiatanNama = teks(input.kegiatanNama, 500).replace(/\s+/g, ' ').trim();
+  const tahun = Number(input.tahun);
+  if (!rkId) return { ok: false, error: 'Pilih RK Ketua Tim (induk) terlebih dahulu.' };
+  if (!kegiatanNama) return { ok: false, error: 'Nama Rencana Kinerja (Sub-RK) tidak boleh kosong.' };
+  if (!Number.isInteger(tahun) || tahun < 2020 || tahun > 2100) return { ok: false, error: 'Tahun tidak valid.' };
+
+  try {
+    const admin = createAdminClient();
+    const { data: parent, error: parentErr } = await admin
+      .from('rk_ketua_tim_mapping')
+      .select('id, rencana_kinerja, tahun, is_active')
+      .eq('id', rkId)
+      .maybeSingle();
+    if (parentErr) throw parentErr;
+    if (!parent || !parent.is_active || (parent.tahun != null && parent.tahun !== tahun)) {
+      return { ok: false, error: 'RK Ketua Tim tidak ditemukan atau tidak aktif untuk tahun ini.' };
+    }
+
+    const { data: existingRows, error: existErr } = await admin
+      .from('master_kegiatan_anggota')
+      .select('kegiatan_nama')
+      .eq('rk_id', rkId)
+      .eq('user_id', user.id);
+    if (existErr) throw existErr;
+
+    const lower = kegiatanNama.toLowerCase();
+    const existing = (existingRows ?? []).find((r) => String(r.kegiatan_nama || '').trim().toLowerCase() === lower);
+    if (existing?.kegiatan_nama) {
+      return {
+        ok: true,
+        alreadyExists: true,
+        subRk: {
+          kegiatan_nama: existing.kegiatan_nama.trim(),
+          rk_id: String(parent.id),
+          rencana_kinerja: parent.rencana_kinerja,
+          resmi: true,
+        },
+      };
+    }
+
+    const { error: insertErr } = await admin.from('master_kegiatan_anggota').insert({
+      rk_id: rkId,
+      user_id: user.id,
+      kegiatan_nama: kegiatanNama,
+    });
+    if (insertErr) throw insertErr;
+
+    revalidatePath('/pegawai/buat-ckp');
+    return {
+      ok: true,
+      alreadyExists: false,
+      subRk: {
+        kegiatan_nama: kegiatanNama,
+        rk_id: String(parent.id),
+        rencana_kinerja: parent.rencana_kinerja,
+        resmi: true,
+      },
+    };
+  } catch (error) {
+    console.error('[buat-ckp] tambah sub-rk:', error);
+    return { ok: false, error: 'Gagal menyimpan Sub-RK baru.' };
+  }
 }
 
 export async function submitBuatCkpAction(input: {
