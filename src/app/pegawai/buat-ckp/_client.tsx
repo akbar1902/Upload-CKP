@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   CalendarDays,
+  Check,
   CheckCircle2,
   ExternalLink,
   FileText,
@@ -24,8 +27,8 @@ import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CalendarPreview } from '@/components/ckp/calendar-preview';
+import { calculateCalendarCoverage } from '@/lib/ckp-calendar-utils';
 import { cn } from '@/lib/utils';
 import {
   deleteBuatCkpDraftAction,
@@ -53,8 +56,42 @@ import {
 import { PRESETS, type Preset, baseName, prepareFile } from '@/lib/buat-ckp/compress';
 import { collectItems, type CollectResult, type SourceItem } from '@/lib/buat-ckp/source';
 import { RkPicker } from './_rk-picker';
+import { DateRangePicker, PeriodPicker } from './_date-picker';
 import { AddRkDialog } from './_add-rk-dialog';
 import { SettingsDialog } from './_settings-dialog';
+
+function AutoTextarea({
+  value,
+  onChange,
+  ...props
+}: Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> & {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const resize = () => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      {...props}
+    />
+  );
+}
 
 const NAMA_BULAN = Object.values(BULAN).map((b) => b.nama);
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -190,6 +227,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
 
   async function gantiPeriode(nextBulan: number, nextTahun: number) {
     await simpanSekarang();
+    setWizardStep(1);
     setBulan(nextBulan);
     setTahun(nextTahun);
   }
@@ -327,7 +365,6 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
   // ── Draft ────────────────────────────────────────────────────
   const [filter, setFilter] = useState<'semua' | 'masalah'>('semua');
   const [showSettings, setShowSettings] = useState(false);
-  const [showCalendar, setShowCalendar] = useState(false);
   const [serverIssues, setServerIssues] = useState<Record<string, string[]>>({});
 
   const issues = useMemo(() => {
@@ -402,8 +439,9 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
     toast.success('Draft dihapus.');
   }
 
-  // ── Submit ───────────────────────────────────────────────────
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  // ── Wizard & Submit ──────────────────────────────────────────
+  // Step 1 = Unggah & Draft, Step 2 = Konfirmasi Kalender & Submit
+  const [wizardStep, setWizardStep] = useState<1 | 2>(1);
   const [submitting, setSubmitting] = useState(false);
   const clientUploadId = useRef('');
 
@@ -415,15 +453,32 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
 
   const bisaSubmit = Boolean(ctx && rows.length > 0 && issues.size === 0 && !ctx.periode.locked && !uploading);
 
+  function lanjutKonfirmasi() {
+    if (!bisaSubmit) return;
+    clientUploadId.current = crypto.randomUUID();
+    void simpanSekarang();
+    setWizardStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function kembaliKeDraft() {
+    if (submitting) return;
+    setWizardStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   async function submit() {
     if (!ctx) return;
+    if (!clientUploadId.current) clientUploadId.current = crypto.randomUUID();
     setSubmitting(true);
     await simpanSekarang();
     const result = await submitBuatCkpAction({ bulan, tahun, rows, clientUploadId: clientUploadId.current });
     setSubmitting(false);
     if (!result.ok) {
-      setConfirmOpen(false);
-      if (result.rowIssues) setServerIssues(Object.fromEntries(result.rowIssues.map((r) => [r.id, r.masalah])));
+      if (result.rowIssues) {
+        setServerIssues(Object.fromEntries(result.rowIssues.map((r) => [r.id, r.masalah])));
+        setWizardStep(1);
+      }
       toast.error(result.unmatchedRks?.length ? `${result.error} (${result.unmatchedRks.join('; ')})` : result.error);
       return;
     }
@@ -433,40 +488,82 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
   }
 
   // ── Tampilan ─────────────────────────────────────────────────
-  const opsiBulan = [tahun - 1, tahun, tahun + 1].flatMap((th) =>
-    NAMA_BULAN.map((nama, i) => ({ value: `${th}-${i + 1}`, label: `${nama} ${th}` })),
-  );
   const masalahCount = issues.size;
-  const calendarEntries = rows.map((r) => ({
-    tanggal_mulai: r.tanggalMulai || null,
-    tanggal_selesai: r.tanggalSelesai || r.tanggalMulai || null,
-    kegiatan: r.kegiatan,
-    rencana_kinerja: r.rk,
-    data_dukung: r.link,
-  }));
+  const calendarEntries = useMemo(
+    () =>
+      rows.map((r) => ({
+        tanggal_mulai: r.tanggalMulai || null,
+        tanggal_selesai: r.tanggalSelesai || r.tanggalMulai || null,
+        kegiatan: r.kegiatan,
+        rencana_kinerja: r.rk,
+        data_dukung: r.link,
+      })),
+    [rows],
+  );
+  const calendarCoverage = useMemo(() => {
+    if (rows.length === 0) return null;
+    return calculateCalendarCoverage(bulan, tahun, calendarEntries);
+  }, [bulan, tahun, calendarEntries, rows.length]);
 
   return (
     <>
       <Header />
-      <div className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-6 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+      <div className="mx-auto w-full max-w-[1600px] space-y-5 px-4 py-6 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-3">
             <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Buat CKP</h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Unggah bukti dukung, periksa draft, lalu submit. Foto tersimpan di Google Drive Anda.
-            </p>
+            {/* ── Stepper: Unggah & Draft → Konfirmasi & Submit ── */}
+            <ol className="flex items-center gap-0" aria-label="Langkah buat CKP">
+              {[
+                { n: 1 as const, label: 'Unggah & Draft' },
+                { n: 2 as const, label: 'Konfirmasi & Submit' },
+              ].map((s, i, arr) => (
+                <React.Fragment key={s.n}>
+                  {i > 0 && (
+                    <div
+                      className="mx-2 h-0.5 w-10 rounded-full transition-colors sm:mx-3 sm:w-14"
+                      style={{ background: wizardStep > s.n - 1 ? 'var(--primary)' : 'var(--border)' }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <li className="flex items-center gap-2">
+                    <span
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors"
+                      style={
+                        wizardStep === s.n
+                          ? { background: 'var(--primary)', color: 'var(--on-primary)' }
+                          : wizardStep > s.n
+                            ? { background: 'var(--success-soft)', color: 'var(--success)' }
+                            : { background: 'var(--sand-subtle)', color: 'var(--text-tertiary)' }
+                      }
+                      aria-current={wizardStep === s.n ? 'step' : undefined}
+                    >
+                      {wizardStep > s.n ? <Check className="h-3.5 w-3.5" /> : s.n}
+                    </span>
+                    <span
+                      className="text-[13px] font-medium"
+                      style={{ color: wizardStep === s.n ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
+                    >
+                      {s.label}
+                    </span>
+                  </li>
+                  {i < arr.length - 1 && <span className="sr-only">lalu</span>}
+                </React.Fragment>
+              ))}
+            </ol>
           </div>
-          <div className="w-56">
-            <Select
-              aria-label="Periode CKP"
-              value={`${tahun}-${bulan}`}
+          <div className="w-52">
+            <PeriodPicker
+              bulan={bulan}
+              tahun={tahun}
               disabled={uploading || submitting}
-              onChange={(event) => {
-                const [th, bl] = event.target.value.split('-').map(Number);
-                void gantiPeriode(bl, th);
-              }}
-              options={opsiBulan}
+              onChange={(bl, th) => void gantiPeriode(bl, th)}
             />
+            {ctx && (
+              <p className="mt-1 text-right text-xs text-[var(--text-tertiary)]">
+                {tanggalPendek(ctx.periode.mulai)} – {tanggalPendek(ctx.periode.selesai)}
+              </p>
+            )}
           </div>
         </div>
 
@@ -480,18 +577,6 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--text-secondary)]">
-              <span>
-                Periode {NAMA_BULAN[bulan - 1]}: <strong className="text-[var(--text-primary)]">{tanggalPendek(ctx.periode.mulai)} – {tanggalPendek(ctx.periode.selesai)}</strong>
-              </span>
-              <span>{rkList.length} Sub-RK milik Anda</span>
-              {ctx.lastUpload && (
-                <span>
-                  Sudah ada CKP versi {ctx.lastUpload.version} ({ctx.lastUpload.status}); submit akan membuat versi baru.
-                </span>
-              )}
-            </div>
-
             {ctx.periode.locked && (
               <div className="flex gap-3 rounded-xl border border-[var(--warning)] p-4 text-sm text-[var(--text-primary)]">
                 <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--warning)]" /> Periode ini dikunci admin. Draft tetap bisa
@@ -505,37 +590,44 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
               </div>
             )}
 
+            {wizardStep === 1 && (
+            <>
             {/* 1. Unggah */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UploadCloud className="h-5 w-5" /> Unggah bukti dukung
-                </CardTitle>
-                <CardDescription>
-                  Nama file dibaca jadi tanggal dan kegiatan, contoh <code>21 Oktober_Melakukan pelayanan PST.jpg</code>.
-                </CardDescription>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <UploadCloud className="h-4 w-4 text-[var(--primary)]" /> Bukti Dukung
+                    </CardTitle>
+                    <CardDescription>
+                      Format nama file: <code>21 Oktober_Nama kegiatan.jpg</code>
+                    </CardDescription>
+                  </div>
+                  {!googleClientId ? (
+                    <span className="text-xs text-[var(--warning)]">Google Client ID belum diatur admin</span>
+                  ) : token ? (
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+                      <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--secondary-strong)]" /> {driveEmail}
+                      </span>
+                      {driveFolderId && (
+                        <a href={folderLink(driveFolderId)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--primary)] hover:underline">
+                          <ExternalLink className="h-3.5 w-3.5" /> Folder
+                        </a>
+                      )}
+                      <Button size="sm" variant="ghost" onClick={hubungkanDrive} loading={connecting} disabled={uploading}>
+                        Ganti
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button size="sm" onClick={hubungkanDrive} loading={connecting}>
+                      <HardDrive className="h-4 w-4" /> Hubungkan Google Drive
+                    </Button>
+                  )}
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {!googleClientId ? (
-                  <div className="text-sm text-[var(--warning)]">Google Client ID belum diatur oleh admin.</div>
-                ) : token ? (
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-primary)]">
-                    <CheckCircle2 className="h-4 w-4 text-[var(--secondary-strong)]" /> Drive: {driveEmail}
-                    <Button size="sm" variant="ghost" onClick={hubungkanDrive} loading={connecting} disabled={uploading}>
-                      Hubungkan ulang
-                    </Button>
-                    {driveFolderId && (
-                      <a href={folderLink(driveFolderId)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--primary)] hover:underline">
-                        <ExternalLink className="h-4 w-4" /> Folder Drive
-                      </a>
-                    )}
-                  </div>
-                ) : (
-                  <Button onClick={hubungkanDrive} loading={connecting}>
-                    <HardDrive className="h-4 w-4" /> Hubungkan Google Drive
-                  </Button>
-                )}
-
                 <div className="flex flex-wrap items-center gap-2">
                   <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-soft)] px-4 py-2 text-sm text-[var(--primary)]', (!token || uploading) && 'pointer-events-none opacity-50')}>
                     <UploadCloud className="h-4 w-4" /> Pilih ZIP / foto
@@ -563,7 +655,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                       }}
                     />
                   </label>
-                  <div className="w-64">
+                  <div className="w-56">
                     <Select
                       aria-label="Kualitas foto"
                       value={preset}
@@ -612,33 +704,42 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
             {/* 2. Draft */}
             <Card>
               <CardHeader>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileText className="h-5 w-5" /> Draft ({rows.length} baris)
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-baseline gap-2.5">
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <FileText className="h-4 w-4 text-[var(--primary)]" /> Draft
+                      {rows.length > 0 && (
+                        <span className="rounded-full bg-[var(--sand-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                          {rows.length}
+                        </span>
+                      )}
                     </CardTitle>
-                    <CardDescription>
-                      {saving ? 'Menyimpan…' : savedAt ? `Tersimpan otomatis ${new Date(savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : 'Belum ada draft.'}
-                    </CardDescription>
+                    {(saving || savedAt) && (
+                      <span className="text-xs text-[var(--text-tertiary)]">
+                        {saving
+                          ? 'Menyimpan…'
+                          : `Tersimpan ${new Date(savedAt!).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
+                      </span>
+                    )}
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setShowSettings(true)}>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Button size="sm" variant="ghost" onClick={() => setShowSettings(true)}>
                       <Settings2 className="h-4 w-4" /> Pengaturan
                     </Button>
-                    <Button size="sm" variant="outline" onClick={hitungUlang} disabled={!rows.length}>
-                      <RefreshCw className="h-4 w-4" /> Hitung ulang RK
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setShowCalendar((v) => !v)} disabled={!rows.length}>
-                      <CalendarDays className="h-4 w-4" /> Kalender
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={hapusDraft} disabled={!rows.length || uploading}>
-                      <Trash2 className="h-4 w-4" /> Hapus draft
-                    </Button>
+                    {rows.length > 0 && (
+                      <>
+                        <Button size="sm" variant="ghost" onClick={hitungUlang}>
+                          <RefreshCw className="h-4 w-4" /> Hitung ulang RK
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={hapusDraft} disabled={uploading}>
+                          <Trash2 className="h-4 w-4" /> Hapus
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {showCalendar && rows.length > 0 && <CalendarPreview bulan={bulan} tahun={tahun} entries={calendarEntries} />}
 
                 {rows.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -684,7 +785,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                 ) : (
                   <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[var(--sand-border)]">
                     {/* table-fixed + w-full: kolom selalu muat di lebar layar, tidak bisa digeser ke samping. */}
-                    <table className="w-full table-fixed border-collapse text-left text-sm">
+                    <table className="w-full table-fixed border-collapse text-left text-[13px]">
                       {/* Lebar kolom ditentukan di <th> (table-fixed). Di layar sempit kolom
                           Tanggal dan RK disembunyikan; isinya pindah ke sel Kegiatan. */}
                       <thead className="bg-[var(--sand-subtle)] text-xs text-[var(--text-secondary)]">
@@ -697,34 +798,24 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                               onChange={(event) => setSelected(event.target.checked ? new Set(tampil.map((r) => r.id)) : new Set())}
                             />
                           </th>
-                          <th className="w-[124px] px-2 py-2 font-medium max-md:hidden">Tanggal</th>
-                          <th className="w-[32%] px-2 py-2 font-medium max-md:w-auto">
+                          <th className="w-[152px] px-2 py-2 font-medium max-md:hidden">Tanggal</th>
+                          <th className="w-[42%] px-2 py-2 font-medium max-md:w-auto">
                             Kegiatan<span className="md:hidden"> &amp; Rencana Kinerja</span>
                           </th>
                           <th className="px-2 py-2 font-medium max-md:hidden">Rencana Kinerja (Sub-RK)</th>
-                          <th className="w-11 px-2 py-2" />
+                          <th className="w-[76px] px-2 py-2" />
                         </tr>
                       </thead>
                       <tbody>
                         {tampil.map((row) => {
                           const m = [...(issues.get(row.id) ?? []), ...(serverIssues[row.id] ?? [])];
                           const tanggal = (
-                            <div className="space-y-1">
-                              <input
-                                type="date"
-                                aria-label="Tanggal mulai"
-                                value={row.tanggalMulai}
-                                onChange={(event) => ubahBaris(row.id, { tanggalMulai: event.target.value })}
-                                className="w-full min-w-0 rounded-lg border border-[var(--sand-border)] bg-[var(--card-bg)] px-1.5 py-1 text-[var(--text-primary)]"
-                              />
-                              <input
-                                type="date"
-                                aria-label="Tanggal selesai"
-                                value={row.tanggalSelesai}
-                                onChange={(event) => ubahBaris(row.id, { tanggalSelesai: event.target.value })}
-                                className="w-full min-w-0 rounded-lg border border-[var(--sand-border)] bg-[var(--card-bg)] px-1.5 py-1 text-xs text-[var(--text-secondary)]"
-                              />
-                            </div>
+                            <DateRangePicker
+                              mulai={row.tanggalMulai}
+                              selesai={row.tanggalSelesai}
+                              invalid={m.some((x) => x.toLowerCase().includes('tanggal'))}
+                              onChange={(next) => ubahBaris(row.id, next)}
+                            />
                           );
                           return (
                             <tr
@@ -753,22 +844,12 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                               <td className="px-2 py-2">
                                 {/* Di layar sempit kolom tanggal disembunyikan dan tanggal tampil di sini. */}
                                 <div className="mb-2 md:hidden">{tanggal}</div>
-                                <textarea
+                                <AutoTextarea
                                   aria-label="Kegiatan"
                                   value={row.kegiatan}
-                                  rows={3}
-                                  onChange={(event) => ubahBaris(row.id, { kegiatan: event.target.value })}
-                                  className="block w-full resize-y rounded-lg border border-[var(--sand-border)] bg-[var(--card-bg)] px-2 py-1.5 text-[var(--text-primary)]"
+                                  onChange={(kegiatan) => ubahBaris(row.id, { kegiatan })}
+                                  className="block w-full resize-none overflow-hidden rounded-lg border border-[var(--sand-border)] bg-[var(--card-bg)] px-2.5 py-1.5 text-[13px] leading-snug text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
                                 />
-                                {row.link ? (
-                                  <a href={row.link} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-[var(--text-secondary)] hover:underline" title={row.namaFile}>
-                                    {row.namaFile} ↗
-                                  </a>
-                                ) : (
-                                  <span className="mt-1 block truncate text-xs text-[var(--text-secondary)]" title={row.namaFile}>
-                                    {row.namaFile}
-                                  </span>
-                                )}
                                 {(m.length > 0 || (row.perluReview && row.alasan)) && (
                                   <div className="mt-1 text-xs text-[var(--danger)]">{m.length ? m.join(' · ') : row.alasan}</div>
                                 )}
@@ -781,6 +862,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                                     invalid={m.some((x) => x.startsWith('RK'))}
                                     onChange={(rk) => ubahBaris(row.id, { rk, rkManual: true })}
                                     onAddNew={(initialName) => setAddRkTarget({ mode: 'row', rowId: row.id, initialName })}
+                                    className="px-2.5 py-1.5 text-[13px] leading-snug"
                                   />
                                 </div>
                               </td>
@@ -793,12 +875,27 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                                   invalid={m.some((x) => x.startsWith('RK'))}
                                   onChange={(rk) => ubahBaris(row.id, { rk, rkManual: true })}
                                   onAddNew={(initialName) => setAddRkTarget({ mode: 'row', rowId: row.id, initialName })}
+                                  className="px-2.5 py-1.5 text-[13px] leading-snug"
                                 />
                               </td>
                               <td className="px-1 py-2">
-                                <Button size="icon-sm" variant="ghost" aria-label="Hapus baris" title="Hapus dari draft (file di Drive tetap ada)" onClick={() => hapusBaris([row.id])}>
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
+                                <div className="flex items-center justify-end gap-0.5">
+                                  {row.link && (
+                                    <a
+                                      href={row.link}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      aria-label={`Lihat bukti ${row.namaFile}`}
+                                      title={`Lihat bukti: ${row.namaFile}`}
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-tertiary)] transition-colors hover:bg-[var(--sand-subtle)] hover:text-[var(--primary)]"
+                                    >
+                                      <ExternalLink className="h-4 w-4" />
+                                    </a>
+                                  )}
+                                  <Button size="icon-sm" variant="ghost" aria-label="Hapus baris" title="Hapus dari draft (file di Drive tetap ada)" onClick={() => hapusBaris([row.id])}>
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
                               </td>
                             </tr>
                           );
@@ -817,19 +914,102 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                         <span className="text-[var(--secondary-strong)]">Semua baris valid.</span>
                       )}
                     </div>
-                    <Button
-                      disabled={!bisaSubmit}
-                      onClick={() => {
-                        clientUploadId.current = crypto.randomUUID();
-                        setConfirmOpen(true);
-                      }}
-                    >
-                      <Send className="h-4 w-4" /> Submit ke SIKAP
+                    <Button disabled={!bisaSubmit} onClick={lanjutKonfirmasi}>
+                      Lanjut ke Konfirmasi <ArrowRight className="h-4 w-4" />
                     </Button>
                   </div>
                 )}
               </CardContent>
             </Card>
+            </>
+            )}
+
+            {wizardStep === 2 && (
+            <>
+              <div>
+                <button
+                  type="button"
+                  onClick={kembaliKeDraft}
+                  disabled={submitting}
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition-all disabled:opacity-50"
+                  style={{ background: 'var(--neu-surface)', color: 'var(--text-secondary)', boxShadow: 'var(--neu-raised-sm)' }}
+                >
+                  <ArrowLeft className="h-4 w-4" /> Kembali ke Draft
+                </button>
+              </div>
+
+              {/* Preview Kalender Kerja Periode */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <CalendarDays className="h-4 w-4" style={{ color: 'var(--primary)' }} />
+                    Konfirmasi Kalender Kerja
+                  </CardTitle>
+                  <CardDescription>
+                    Pastikan tidak ada hari kerja yang terlewat sebelum submit.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <CalendarPreview bulan={bulan} tahun={tahun} entries={calendarEntries} />
+                </CardContent>
+              </Card>
+
+              {/* Ringkasan RK & Tombol Submit */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <FileText className="h-4 w-4" style={{ color: 'var(--primary)' }} />
+                    Ringkasan Rencana Kinerja
+                  </CardTitle>
+                  <CardDescription>
+                    {rows.length} kegiatan siap dikirim ke ketua tim.
+                    {ctx.lastUpload ? ` CKP versi ${ctx.lastUpload.version} akan diarsipkan.` : ''}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <div className="mb-2 flex justify-between px-3 text-xs font-medium text-[var(--text-secondary)]">
+                      <span>Rencana Kinerja (Sub-RK)</span>
+                      <span>Kegiatan</span>
+                    </div>
+                    <ul className="max-h-72 divide-y divide-[var(--sand-border)] overflow-y-auto rounded-xl border border-[var(--sand-border)] text-sm">
+                      {ringkasanRk.map(([rk, n]) => (
+                        <li key={rk} className="flex items-start justify-between gap-4 px-3 py-2 text-[var(--text-primary)]">
+                          <span>{rk}</span>
+                          <span className="min-w-6 shrink-0 rounded-full bg-[var(--sand-subtle)] px-2 text-center text-xs font-medium leading-6 tabular-nums">
+                            {n}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row" style={{ borderColor: 'var(--border)' }}>
+                    {calendarCoverage && calendarCoverage.emptyWorkDays.length > 0 ? (
+                      <span className="text-xs" style={{ color: 'var(--tertiary-text)' }}>
+                        * Terdapat <strong>{calendarCoverage.emptyWorkDays.length} hari kerja belum terisi</strong> (tetap dapat disubmit jika merupakan tanggal merah/hari libur).
+                      </span>
+                    ) : (
+                      <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                        Seluruh hari kerja telah terisi kegiatan.
+                      </span>
+                    )}
+
+                    <Button
+                      onClick={submit}
+                      loading={submitting}
+                      disabled={!bisaSubmit || submitting}
+                      size="lg"
+                      className="w-full sm:w-auto"
+                    >
+                      <Send className="h-4 w-4" />
+                      {submitting ? 'Mengirim CKP...' : `Submit CKP ${NAMA_BULAN[bulan - 1]} ${tahun}`}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </>
+            )}
           </>
         )}
       </div>
@@ -859,42 +1039,6 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
           }}
         />
       )}
-
-      <Dialog open={confirmOpen} onClose={() => !submitting && setConfirmOpen(false)}>
-        <DialogContent className="max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Submit CKP {NAMA_BULAN[bulan - 1]} {tahun}?</DialogTitle>
-            <DialogDescription>
-              {rows.length} kegiatan akan masuk antrean penilaian ketua tim.
-              {ctx?.lastUpload ? ` CKP versi ${ctx.lastUpload.version} akan diarsipkan.` : ''}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogBody>
-            <div className="mb-2 flex justify-between px-3 text-xs font-medium text-[var(--text-secondary)]">
-              <span>Rencana Kinerja (Sub-RK)</span>
-              <span>Kegiatan</span>
-            </div>
-            <ul className="max-h-72 divide-y divide-[var(--sand-border)] overflow-y-auto rounded-xl border border-[var(--sand-border)] text-sm">
-              {ringkasanRk.map(([rk, n]) => (
-                <li key={rk} className="flex items-start justify-between gap-4 px-3 py-2 text-[var(--text-primary)]">
-                  <span>{rk}</span>
-                  <span className="min-w-6 shrink-0 rounded-full bg-[var(--sand-subtle)] px-2 text-center text-xs font-medium leading-6 tabular-nums">
-                    {n}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </DialogBody>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setConfirmOpen(false)} disabled={submitting}>
-              Batal
-            </Button>
-            <Button onClick={submit} loading={submitting}>
-              <Send className="h-4 w-4" /> Submit
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
