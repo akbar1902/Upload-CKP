@@ -9,20 +9,15 @@ import { parseExcelFile } from '@/lib/excel/parser';
 import type { ParseResult } from '@/lib/excel/parser';
 import { Header } from '@/components/layout/header';
 import { UploadDropzone } from '@/components/ckp/upload-dropzone';
-import { DataDukungLink } from '@/components/ckp/data-dukung-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { BULAN_NAMES, getBulanName } from '@/lib/utils';
 import { toast } from 'sonner';
 import { toastSuccessMoment } from '@/components/ui/success-moment';
-import { Check, CheckCircle2, ChevronDown, ChevronUp, FileSpreadsheet, Loader2, UploadCloud, X, LayoutDashboard, Upload, AlertTriangle, ArrowLeft, ArrowRight, Send, Info, Link as LinkIcon, CalendarDays } from 'lucide-react';
-import { saveKegiatanAnggotaMapping, getMasterKegiatanAnggota, checkPeriodStatusAction, submitCkpUploadAction } from '@/app/actions/ckp';
+import { Check, CheckCircle2, FileSpreadsheet, Loader2, X, Upload, AlertTriangle, ArrowLeft, ArrowRight, Send, Info, Link as LinkIcon, CalendarDays } from 'lucide-react';
+import { checkPeriodStatusAction, submitCkpUploadAction } from '@/app/actions/ckp';
 import { fetchUploadMasterData, uploadMasterDataQueryKey } from '@/lib/upload-master-data';
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
 import masterMappingDataRaw from '@/data/master_mapping.json';
 import { CalendarPreview } from '@/components/ckp/calendar-preview';
 import { calculateCalendarCoverage } from '@/lib/ckp-calendar-utils';

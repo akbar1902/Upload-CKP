@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { StatusBadge as SharedStatusBadge } from '@/components/dashboard/status-badge';
-import { getBulanName, formatDateTime, formatDate, formatTime } from '@/lib/utils';
+import { getBulanName, formatDate } from '@/lib/utils';
 import { exportToExcel } from '@/lib/excel/exporter';
 import { gradeRencanaKinerjaAction, approveAction } from '@/app/actions/penilaian';
 import { getMonitoringCkpDetail } from '@/app/actions/monitoring';
@@ -35,10 +35,9 @@ import { toast } from 'sonner';
 import { toastSuccessMoment } from '@/components/ui/success-moment';
 import { SikapIcon } from '@/components/ui/sikap-icon';
 import {
-  ArrowLeft, Download, FileText, TrendingUp, CheckCircle2, Folder, Clock, Users, XCircle,
-  RefreshCw, MessageSquare, Unlock, User as UserIcon, WifiOff, Lock, Calendar,
-  Briefcase, Search, ChevronDown, ChevronUp, Save, LayoutList, ArrowRightLeft, AlertTriangle,
-  CalendarDays,
+  ArrowLeft, CheckCircle2, XCircle,
+  RefreshCw, Unlock, WifiOff,
+  Search, ChevronDown, ChevronUp, ArrowRightLeft,
 } from 'lucide-react';
 
 // Supabase memotong hasil query di 1000 baris per request. Refetch client

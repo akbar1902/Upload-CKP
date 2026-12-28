@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -9,20 +9,18 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { Header } from '@/components/layout/header';
 import { PeriodFilter } from '@/components/dashboard/period-filter';
-import { Skeleton } from '@/components/ui/skeleton';
 import { getBulanName, getDefaultPeriod } from '@/lib/utils';
 import { exportRekapToExcel } from '@/lib/excel/exporter';
-import type { CKPUpload, UploadStatus, User } from '@/types/database';
+import type { CKPUpload, User } from '@/types/database';
 import { toast } from 'sonner';
 import {
-  Users, Clock, CheckCircle2, Search,
-  RefreshCw, Download, WifiOff, ArrowRight, TrendingUp,
+  Search,
+  RefreshCw, Download, WifiOff, ArrowRight,
 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 
 import { KPICard } from '@/components/dashboard/kpi-card';
 import { SikapIcon } from '@/components/ui/sikap-icon';
-import { StatusLabel } from '@/components/dashboard/status-badge';
 import { PegawaiCard, PegawaiCardSkeleton, type PegawaiRow } from '@/components/dashboard/pegawai-card';
 import { FetchingBar, FetchingOverlay } from '@/components/dashboard/filter-loading';
 import { usePeriodParams } from '@/hooks/use-period-params';

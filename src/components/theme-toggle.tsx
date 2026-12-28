@@ -21,17 +21,21 @@ const LABEL: Record<ThemeMode, string> = {
   dark: "Gelap",
 };
 
+const subscribeNoop = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 /**
  * Pengalih tema Sistem → Terang → Gelap selaras keluarga Otomasi BRS/Podes/KCDA.
  * Ganti tema instan tanpa transisi berat agar responsif di seluruh perangkat.
  */
 export function ThemeToggle({ variant = "icon", collapsed = false, className }: ThemeToggleProps) {
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    getClientSnapshot,
+    getServerSnapshot
+  );
 
   const currentMode: ThemeMode =
     mounted && (theme === "light" || theme === "dark" || theme === "system") ? theme : "system";

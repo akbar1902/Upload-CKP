@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useCallback, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { runSafeRead } from '@/lib/supabase/read';
@@ -17,9 +17,8 @@ import { exportToExcel } from '@/lib/excel/exporter';
 import type { CKPUpload, CKPEntry, Approval, User } from '@/types/database';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, Download, FileText, TrendingUp, CheckCircle2, Folder, Clock, Users, MessageSquare,
-  RefreshCw, Search, SlidersHorizontal, ChevronDown, ChevronUp, WifiOff, Trash2, AlertTriangle,
-  LayoutList, CalendarDays,
+  ArrowLeft, MessageSquare,
+  RefreshCw, Search, SlidersHorizontal, WifiOff,
 } from 'lucide-react';
 import Link from 'next/link';
 import { deleteCkpUploadAction } from '@/app/actions/ckp';
