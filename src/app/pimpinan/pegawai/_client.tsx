@@ -237,48 +237,36 @@ export default function PimpinanPegawaiPage() {
       <Header />
       <div className="p-5 lg:p-8 space-y-6 page-enter">
 
-        {/* ── Page hero ─────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Direktori Pegawai
-            </h2>
-            <p className="text-[14px] mt-1" style={{ color: 'var(--text-secondary)' }}>
-              {users.length} pegawai aktif terdaftar
-            </p>
-          </div>
-
-          {/* Search */}
-          <div className="search-input" style={{ maxWidth: 300, width: '100%' }}>
-            <Search size={14} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
+        {/* ── Toolbar pencarian (judul sudah ada di topbar) ── */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="search-input" style={{ maxWidth: 320, width: '100%' }}>
+            <Search size={14} style={{ color: 'var(--redup)', flexShrink: 0 }} />
             <input
               type="search"
-              placeholder="Cari nama, NIP, atau unit..."
+              placeholder="Cari nama, NIP, atau unit…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Cari pegawai"
               style={{ minWidth: 200 }}
             />
           </div>
-        </div>
 
-        {/* ── Results info bar ──────────────────────── */}
-        {!loading && (
-          <div className="flex items-center justify-between">
-            <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-              Menampilkan <strong style={{ color: 'var(--text-primary)' }}>{filteredUsers.length}</strong> dari {users.length} pegawai
-            </p>
-            {search && (
+          {!loading && search && (
+            <div className="flex items-center gap-3">
+              <p className="angka-tabular text-[12.5px]" style={{ color: 'var(--redup)' }}>
+                {filteredUsers.length} dari {users.length} hasil
+              </p>
               <button
+                type="button"
                 onClick={() => setSearch('')}
-                className="text-[12px] font-medium"
-                style={{ color: 'var(--primary)' }}
+                className="text-[12.5px] font-medium"
+                style={{ color: 'var(--aksen-tinta)' }}
               >
-                Hapus filter ×
+                Reset
               </button>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
 
         {/* ── Content ────────────────────────────────── */}
         {loading ? (
@@ -290,9 +278,9 @@ export default function PimpinanPegawaiPage() {
             className="flex flex-col items-center justify-center py-20 text-center rounded-2xl"
             style={{ background: 'var(--card-bg)', border: '1px dashed var(--border)' }}
           >
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 text-3xl"
-                 style={{ background: 'var(--sand-subtle)' }}>
-              🔍
+            <div className="w-12 h-12 rounded-[12px] flex items-center justify-center mb-3"
+                 style={{ background: 'var(--permukaan-halus)', color: 'var(--redup)' }}>
+              <Search size={20} />
             </div>
             <p className="text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
               Tidak ada pegawai ditemukan

@@ -250,21 +250,9 @@ export default function ImportRKPage() {
   return (
     <>
       <Header />
-      <div className="p-4 lg:p-8 space-y-6 page-enter max-w-7xl mx-auto">
+      <div className="px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
 
-        <div className="flex items-center gap-4">
-          <Link href="/admin/rk" className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Kembali">
-            <ArrowLeft size={18} className="text-slate-600 dark:text-slate-400" />
-          </Link>
-          <div>
-            <h2 className="text-[22px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Import Rencana Kinerja
-            </h2>
-            <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-              Upload Dataset RK (.zip) tahunan, atau Excel/JSON RK Utama + Sub-RK.
-            </p>
-          </div>
-        </div>
+        {/* Konten utama (judul sudah di topbar) */}
 
         {!previewData.length && !dataset && (
           <div className="bg-white dark:bg-[var(--card-bg)] rounded-2xl border p-6 shadow-sm" style={{ borderColor: 'var(--border)' }}>

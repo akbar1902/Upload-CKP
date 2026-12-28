@@ -2,8 +2,8 @@
 
 import React, { useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Upload, FileSpreadsheet, X, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 
 interface UploadDropzoneProps {
   onFileSelected: (file: File) => void;
@@ -15,7 +15,7 @@ const ACCEPTED_TYPES = [
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   'application/vnd.ms-excel',
 ];
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_SIZE = 5 * 1024 * 1024;
 
 export function UploadDropzone({ onFileSelected, disabled, error }: UploadDropzoneProps) {
   const [dragOver, setDragOver] = useState(false);
@@ -24,38 +24,47 @@ export function UploadDropzone({ onFileSelected, disabled, error }: UploadDropzo
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ACCEPTED_TYPES.includes(file.type) && !file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      return 'Format file tidak didukung. Gunakan file .xlsx atau .xls';
+      return 'Format berkas tidak didukung. Pilih berkas .xlsx atau .xls.';
     }
     if (file.size > MAX_SIZE) {
-      return `Ukuran file terlalu besar. Maksimal ${MAX_SIZE / (1024 * 1024)}MB`;
+      return `Ukuran berkas melebihi batas ${MAX_SIZE / (1024 * 1024)} MB.`;
     }
     return null;
   }, []);
 
-  const handleFile = useCallback((file: File) => {
-    const error = validateFile(file);
-    if (error) {
-      setFileError(error);
-      setSelectedFile(null);
-      return;
-    }
-    setFileError(null);
-    setSelectedFile(file);
-    onFileSelected(file);
-  }, [validateFile, onFileSelected]);
+  const handleFile = useCallback(
+    (file: File) => {
+      const err = validateFile(file);
+      if (err) {
+        setFileError(err);
+        setSelectedFile(null);
+        return;
+      }
+      setFileError(null);
+      setSelectedFile(file);
+      onFileSelected(file);
+    },
+    [validateFile, onFileSelected]
+  );
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-    if (disabled) return;
-    const file = e.dataTransfer.files[0];
-    if (file) handleFile(file);
-  }, [disabled, handleFile]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragOver(false);
+      if (disabled) return;
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    },
+    [disabled, handleFile]
+  );
 
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleFile(file);
-  }, [handleFile]);
+  const handleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) handleFile(file);
+    },
+    [handleFile]
+  );
 
   const clearFile = () => {
     setSelectedFile(null);
@@ -67,17 +76,31 @@ export function UploadDropzone({ onFileSelected, disabled, error }: UploadDropzo
   return (
     <div className="space-y-3">
       <div
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         className={cn(
-          "relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 cursor-pointer",
-          disabled && "opacity-50 cursor-not-allowed",
+          'relative border-[1.5px] border-dashed rounded-[14px] p-8 text-center transition-[border-color,background-color] duration-150 cursor-pointer',
+          disabled && 'opacity-50 cursor-not-allowed'
         )}
         style={{
-          borderColor: dragOver ? 'var(--primary)' : displayError ? 'var(--danger)' : selectedFile && !displayError ? 'var(--success)' : 'var(--border)',
-          background: dragOver ? 'var(--primary-soft)' : displayError ? 'var(--danger-soft)' : selectedFile && !displayError ? 'var(--success-soft)' : 'var(--bg-secondary)',
-          transform: dragOver ? 'scale(1.01)' : 'scale(1)',
+          borderColor: dragOver
+            ? 'var(--aksen-cerah)'
+            : displayError
+              ? 'var(--bahaya)'
+              : selectedFile && !displayError
+                ? 'var(--ok)'
+                : 'var(--garis-input)',
+          background: dragOver
+            ? 'var(--aksen-lembut)'
+            : displayError
+              ? 'var(--bahaya-lembut)'
+              : selectedFile && !displayError
+                ? 'var(--ok-lembut)'
+                : 'var(--permukaan-halus)',
         }}
       >
         <input
@@ -89,40 +112,54 @@ export function UploadDropzone({ onFileSelected, disabled, error }: UploadDropzo
         />
 
         {selectedFile && !displayError ? (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
-                 style={{ background: 'var(--success-soft)' }}>
-              <FileSpreadsheet className="h-7 w-7" style={{ color: 'var(--success)' }} />
+          <div className="flex flex-col items-center gap-2.5">
+            <div
+              className="w-11 h-11 rounded-[12px] flex items-center justify-center"
+              style={{ background: 'var(--permukaan)', color: 'var(--ok-tinta)' }}
+              aria-hidden="true"
+            >
+              <SikapIcon name="file" size={20} />
             </div>
             <div>
-              <p className="text-[14px] font-medium" style={{ color: 'var(--text-primary)' }}>{selectedFile.name}</p>
-              <p className="text-[12px] mt-1" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-[14px] font-medium" style={{ color: 'var(--tinta)' }}>
+                {selectedFile.name}
+              </p>
+              <p className="angka-tabular text-[12px] mt-0.5" style={{ color: 'var(--sekunder)' }}>
                 {(selectedFile.size / 1024).toFixed(1)} KB
               </p>
             </div>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={(e) => { e.stopPropagation(); clearFile(); }}
+              className="relative z-10"
+              onClick={(e) => {
+                e.stopPropagation();
+                clearFile();
+              }}
             >
-              <X className="h-4 w-4 mr-1" />
-              Ganti File
+              <SikapIcon name="close" size={14} />
+              <span>Ganti berkas</span>
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center transition-colors"
-                 style={{ background: dragOver ? 'var(--primary-soft)' : 'var(--bg-secondary)' }}>
-              <Upload className="h-7 w-7 transition-colors"
-                      style={{ color: dragOver ? 'var(--primary)' : 'var(--text-tertiary)' }} />
+          <div className="flex flex-col items-center gap-2.5">
+            <div
+              className="w-11 h-11 rounded-[12px] flex items-center justify-center"
+              style={{
+                background: dragOver ? 'var(--permukaan)' : 'var(--kontrol)',
+                color: dragOver ? 'var(--aksen-tinta)' : 'var(--sekunder)',
+              }}
+              aria-hidden="true"
+            >
+              <SikapIcon name="upload" size={20} />
             </div>
             <div>
-              <p className="text-[14px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                {dragOver ? 'Lepaskan file di sini' : 'Seret file Excel ke sini'}
+              <p className="text-[14px] font-medium" style={{ color: 'var(--tinta)' }}>
+                {dragOver ? 'Lepaskan berkas Excel di sini' : 'Seret berkas Excel ke sini'}
               </p>
-              <p className="text-[12px] mt-1" style={{ color: 'var(--text-tertiary)' }}>
-                atau klik untuk memilih file • .xlsx, .xls • Maks 5MB
+              <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--redup)' }}>
+                atau klik untuk memilih (.xlsx, .xls, maks 5 MB)
               </p>
             </div>
           </div>
@@ -130,10 +167,13 @@ export function UploadDropzone({ onFileSelected, disabled, error }: UploadDropzo
       </div>
 
       {displayError && (
-        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl"
-             style={{ background: 'var(--danger-soft)', border: '1px solid rgba(255,59,48,0.08)' }}>
-          <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--danger)' }} />
-          <p className="text-[14px]" style={{ color: 'var(--danger)' }}>{displayError}</p>
+        <div
+          className="flex items-start gap-2.5 p-3 rounded-[10px]"
+          style={{ background: 'var(--bahaya-lembut)', color: 'var(--bahaya-tinta)' }}
+          role="alert"
+        >
+          <SikapIcon name="warning" size={16} className="mt-0.5" />
+          <p className="text-[13px] font-medium">{displayError}</p>
         </div>
       )}
     </div>

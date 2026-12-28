@@ -15,10 +15,7 @@ import { exportRekapToExcel } from '@/lib/excel/exporter';
 import { downloadAllCkpZip } from '@/lib/zip/exporter';
 import type { CKPUpload, UploadStatus, User } from '@/types/database';
 import { toast } from 'sonner';
-import {
-  Users, Clock, CheckCircle2, Search, Zap,
-  RefreshCw, Download, WifiOff, ArrowRight, TrendingUp, Archive, Lock
-} from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 
 import { KPICard } from '@/components/dashboard/kpi-card';
 import { StatusLabel } from '@/components/dashboard/status-badge';
@@ -32,15 +29,14 @@ import { getMonitoringRekap } from '@/app/actions/monitoring';
 function CompletionWidget({ uploaded, total, loading }: { uploaded: number; total: number; loading: boolean }) {
   return (
     <KPICard
-      icon={<Users size={18} />}
+      icon={<SikapIcon name="users" size={17} />}
       value={
         <div className="flex items-baseline gap-1">
           <span>{uploaded}</span>
-          <span className="text-base font-normal" style={{ color: 'var(--text-tertiary)' }}>/{total}</span>
+          <span className="text-[15px] font-normal" style={{ color: 'var(--redup)' }}>/{total}</span>
         </div>
       }
-      label="Tingkat Pelaporan"
-      sub="pegawai melapor"
+      label="Tingkat pelaporan"
       loading={loading}
     />
   );
@@ -368,15 +364,16 @@ export default function PimpinanDashboard({
     return (
       <>
         <Header />
-        <div className="p-8 max-w-md mx-auto text-center py-24">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center"
-               style={{ background: 'var(--sand-subtle)' }}>
-            <WifiOff className="h-7 w-7" style={{ color: 'var(--text-tertiary)' }} />
+        <div className="p-8 max-w-md mx-auto text-center py-20">
+          <div className="w-11 h-11 mx-auto mb-4 rounded-[12px] flex items-center justify-center"
+               style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}>
+            <SikapIcon name="wifiOff" size={20} />
           </div>
-          <h3 className="text-[17px] font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Gagal Memuat Data</h3>
-          <p className="text-[14px] mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
-          <button onClick={() => refetch()} className="btn-primary">
-            <RefreshCw className="h-4 w-4" /> Coba Lagi
+          <h3 className="text-[16px] font-semibold mb-1.5" style={{ color: 'var(--tinta)' }}>Gagal memuat data</h3>
+          <p className="text-[13.5px] mb-5" style={{ color: 'var(--sekunder)' }}>{error}</p>
+          <button type="button" onClick={() => refetch()} className="btn-primary">
+            <SikapIcon name="refresh" size={15} />
+            <span>Coba lagi</span>
           </button>
         </div>
       </>
@@ -387,55 +384,60 @@ export default function PimpinanDashboard({
   return (
     <>
       <Header pendingCount={pendingCount} showExport={canViewScores} onExport={handleExportRekap} />
-      <div className="relative p-4 lg:p-8 space-y-6 page-enter">
+      <div className="relative px-5 sm:px-6 lg:px-8 py-5 space-y-5 page-enter">
 
         <FetchingBar show={isFiltering} />
 
-        {/* ── Page context ──────────────────────────────
-            Judul halaman sudah ada di header (sticky). Di sini hanya
-            konteks periode + aksi, supaya tidak ada dua judul yang
-            menulis hal sama. */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        {/* ── Konteks periode + aksi ── */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[13px] font-semibold"
-                  style={{ color: 'var(--text-tertiary)' }}>
+            <span className="text-[13px] font-medium" style={{ color: 'var(--redup)' }}>
               Periode
             </span>
-            <span className="text-[13px] font-medium"
-                  style={{ color: 'var(--text-secondary)' }}>
+            <span className="text-[13.5px] font-semibold" style={{ color: 'var(--tinta)' }}>
               {getPeriodName(bulan)} {tahun}
             </span>
             {!isCurrentPeriod && (
-              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-medium"
-                    style={{ background: 'var(--warning-soft)', color: 'var(--warning)' }}>
+              <span
+                className="inline-flex items-center gap-1 text-[11.5px] px-2 py-0.5 rounded-full font-medium"
+                style={{ background: 'var(--peringatan-lembut)', color: 'var(--peringatan-tinta)' }}
+              >
                 Filter aktif
               </span>
             )}
             {!canManage && (
-              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-medium"
-                    style={{ background: 'var(--sand-subtle)', color: 'var(--text-secondary)' }}>
-                <Lock className="h-3 w-3" /> Lihat saja
+              <span
+                className="inline-flex items-center gap-1 text-[11.5px] px-2 py-0.5 rounded-full font-medium"
+                style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}
+              >
+                <SikapIcon name="lock" size={11} />
+                <span>Lihat saja</span>
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {canManage && pendingCount > 0 && (
               <Link
                 href={`/pimpinan/approval?bulan=${bulan}&tahun=${tahun}`}
-                className="hidden sm:flex items-center gap-2 px-3.5 py-2 mr-2 rounded-xl text-[13px] font-semibold text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+                className="btn-primary hidden sm:inline-flex"
               >
-                <Zap className="h-4 w-4" fill="currentColor" />
-                Persetujuan Cepat
-                <span className="bg-white/20 px-1.5 py-0.5 rounded text-[11px] leading-none ml-1">{pendingCount}</span>
+                <SikapIcon name="zap" size={14} />
+                <span>Persetujuan cepat</span>
+                <span
+                  className="angka-tabular px-1.5 py-0.5 rounded-[6px] text-[11px] leading-none"
+                  style={{ background: 'rgba(255,255,255,0.18)' }}
+                >
+                  {pendingCount}
+                </span>
               </Link>
             )}
             {canOpenManagementPages && (
               <Link
                 href={role === 'admin' ? `/admin/monitoring-penilaian?bulan=${bulan}&tahun=${tahun}` : `/pimpinan/monitoring-penilaian?bulan=${bulan}&tahun=${tahun}`}
-                className="hidden sm:flex items-center gap-2 px-3.5 py-2 mr-2 rounded-xl text-[13px] font-semibold text-[var(--primary)] bg-[var(--card-bg)] border border-[var(--sand-border)] hover:bg-[var(--sand-subtle)] shadow-sm transition-all duration-200"
+                className="btn-secondary hidden sm:inline-flex"
               >
-                <Users className="h-4 w-4 text-[var(--primary)]" />
-                Monitoring Penilaian
+                <SikapIcon name="users" size={14} />
+                <span>Monitoring penilaian</span>
               </Link>
             )}
             <PeriodFilter
@@ -443,31 +445,34 @@ export default function PimpinanDashboard({
               onBulanChange={setBulan} onTahunChange={setTahun}
             />
             <button
+              type="button"
               onClick={() => refetch()}
-              className="filter-btn"
-              title="Refresh data"
-              aria-label="Refresh data"
+              className="filter-btn !px-2.5"
+              title="Muat ulang data"
+              aria-label="Muat ulang data"
             >
-              <RefreshCw className={`h-4 w-4 ${queryFetching ? 'animate-spin' : ''}`} />
+              <SikapIcon name="refresh" size={15} className={queryFetching ? 'animate-spin' : ''} />
             </button>
             {canViewScores && (
               <>
                 <button
+                  type="button"
                   onClick={handleExportRekap}
-                  className="filter-btn"
+                  className="filter-btn !px-2.5"
                   title="Export rekap ke Excel"
                   aria-label="Export rekap ke Excel"
                 >
-                  <Download className="h-4 w-4" />
+                  <SikapIcon name="download" size={15} />
                 </button>
                 <button
+                  type="button"
                   onClick={handleDownloadZip}
                   disabled={isZipping || uploads.length === 0}
-                  className="filter-btn"
-                  title="Download semua file asli (ZIP)"
-                  aria-label="Download semua file asli (ZIP)"
+                  className="filter-btn !px-2.5"
+                  title="Unduh semua berkas asli (ZIP)"
+                  aria-label="Unduh semua berkas asli (ZIP)"
                 >
-                  <Archive className={`h-4 w-4 ${isZipping ? 'animate-pulse opacity-50' : ''}`} />
+                  <SikapIcon name="archive" size={15} className={isZipping ? 'opacity-50' : ''} />
                 </button>
               </>
             )}
@@ -475,106 +480,112 @@ export default function PimpinanDashboard({
         </div>
 
         {/* ── KPI Cards ─────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <CompletionWidget uploaded={uploadedCount} total={totalPegawai} loading={loading} />
-          <KPICard icon={<Clock size={18} />} value={pendingCount} label="Menunggu Review" sub="Perlu diproses" loading={loading} tone="attention" />
-          <KPICard icon={<CheckCircle2 size={18} style={{ color: 'var(--success-text)' }} />} value={approvedCount} label="Disetujui" sub="Bulan ini" iconBg="var(--success-soft)" loading={loading} />
-          <KPICard icon={<TrendingUp size={18} style={{ color: 'var(--primary)' }} />} value={`${avgCapaian}%`} label="Rata-rata Capaian" sub="Tim bulan ini" iconBg="var(--primary-soft)" loading={loading} />
+          <KPICard icon={<SikapIcon name="clock" size={17} />} value={pendingCount} label="Menunggu review" loading={loading} tone={pendingCount > 0 ? 'attention' : 'default'} />
+          <KPICard icon={<SikapIcon name="check" size={17} />} value={approvedCount} label="Disetujui" loading={loading} />
+          <KPICard icon={<SikapIcon name="trend" size={17} />} value={`${avgCapaian}%`} label="Rata-rata capaian" loading={loading} />
         </div>
 
-        {/* ── Rekap per Pegawai section ───────────────
-            Tanpa kartu berlapis — sama seperti "Daftar Rencana Kinerja"
-            di dashboard ketua tim: section duduk langsung di kanvas,
-            jadi tidak ada kotak di dalam kotak. */}
-        <div id="export-pegawai-section" className="relative">
+        {/* ── Rekap per Pegawai section ── */}
+        <div id="export-pegawai-section" className="relative space-y-4">
           <FetchingOverlay show={isFiltering} label={`Memuat ${getPeriodName(bulan)} ${tahun}…`} />
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-[17px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>Rekap per Pegawai</h3>
-              <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>{filteredRows.length} pegawai ditampilkan</p>
+              <h3 className="text-[16.5px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+                Rekap per pegawai
+              </h3>
+              {(searchQuery || statusFilter !== 'all') && (
+                <p className="angka-tabular text-[12.5px] mt-0.5" style={{ color: 'var(--redup)' }}>
+                  {filteredRows.length} hasil ditemukan
+                </p>
+              )}
             </div>
             {canOpenManagementPages && (
               <Link
                 href="/pimpinan/pegawai"
                 prefetch={true}
-                className="lihat-tabel-link text-[13px] font-medium flex items-center gap-1 transition-colors"
-                style={{ color: 'var(--primary)' }}
+                className="lihat-tabel-link text-[13px] font-medium inline-flex items-center gap-1"
               >
-                Lihat tabel lengkap <ArrowRight className="h-3 w-3" />
+                <span>Lihat tabel lengkap</span>
+                <SikapIcon name="arrowRight" size={13} />
               </Link>
             )}
           </div>
+
           {/* Controls: Search and Filter */}
-          <div className="flex flex-col md:flex-row gap-3 mb-5">
-            <div className="relative w-full md:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+          <div className="flex flex-col md:flex-row md:items-center gap-2.5">
+            <div className="search-input w-full md:w-64">
+              <SikapIcon name="search" size={14} style={{ color: 'var(--redup)' }} />
               <input
                 type="search"
-                placeholder="Cari pegawai..."
+                placeholder="Cari pegawai…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Cari pegawai"
-                className="neu-field w-full pl-9 h-10 text-[13px] rounded-full transition-all duration-200"
-                style={{ color: 'var(--text-primary)' }}
               />
             </div>
-            
-            <div className="flex flex-wrap gap-2">
+
+            <div className="flex flex-wrap gap-1.5">
               {[
                 { id: 'all', label: 'Semua' },
-                { id: 'submitted', label: 'Menunggu Review' },
-                { id: 'scored', label: 'Sudah Dinilai' },
-                { id: 'revision_required', label: 'Perlu Revisi' },
+                { id: 'submitted', label: 'Menunggu review' },
+                { id: 'scored', label: 'Sudah dinilai' },
+                { id: 'revision_required', label: 'Perlu revisi' },
                 { id: 'approved', label: 'Disetujui' },
-                { id: 'belum_lapor', label: 'Belum Lapor' }
-              ].map(st => (
-                <button
-                  key={st.id}
-                  onClick={() => setStatusFilter(st.id)}
-                  className="px-3.5 py-2 rounded-full text-[12px] font-medium transition-all duration-200"
-                  style={statusFilter === st.id
-                    ? (st.id === 'submitted' || st.id === 'revision_required'
-                        ? { background: 'var(--accent-soft)', color: 'var(--accent-strong)', boxShadow: 'var(--neu-pressed)' }
-                        : { background: 'var(--primary-soft)', color: 'var(--primary)', boxShadow: 'var(--neu-pressed)' })
-                    : { background: 'var(--neu-surface)', color: 'var(--text-secondary)', boxShadow: 'var(--neu-raised-sm)' }}
-                >
-                  {st.label}
-                </button>
-              ))}
+                { id: 'belum_lapor', label: 'Belum lapor' },
+              ].map((st) => {
+                const active = statusFilter === st.id;
+                const attention = st.id === 'submitted' || st.id === 'revision_required';
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setStatusFilter(st.id)}
+                    aria-pressed={active}
+                    className={`filter-btn !h-9 !px-3 !text-[12.5px] ${active ? (attention ? 'active attention' : 'active') : ''}`}
+                  >
+                    {st.label}
+                  </button>
+                );
+              })}
             </div>
-            
-            <div className="flex items-center gap-2 ml-auto">
-               <ScreenshotButton 
-                 targetId="export-pegawai-section" 
-                 filename={`Dashboard_Pegawai_${getPeriodName(bulan)}_${tahun}`}
-                 className="h-10 w-10 shrink-0"
-                 size="icon"
-               />
+
+            <div className="flex items-center gap-2 md:ml-auto">
+              <ScreenshotButton
+                targetId="export-pegawai-section"
+                filename={`Dashboard_Pegawai_${getPeriodName(bulan)}_${tahun}`}
+                size="icon"
+              />
             </div>
           </div>
 
           {/* Grid kartu pegawai */}
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[...Array(6)].map((_, i) => <PegawaiCardSkeleton key={i} />)}
             </div>
           ) : filteredRows.length === 0 ? (
-            <div className="text-center py-16">
-              <Search className="h-8 w-8 mx-auto mb-3 opacity-40" style={{ color: 'var(--text-tertiary)' }} />
-              <p className="text-[14px] font-medium" style={{ color: 'var(--text-primary)' }}>Tidak ada pegawai ditemukan</p>
+            <div
+              className="text-center py-14 rounded-[16px]"
+              style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
+            >
+              <SikapIcon name="search" size={22} className="mx-auto mb-2.5 opacity-45" style={{ color: 'var(--redup)' }} />
+              <p className="text-[14px] font-medium" style={{ color: 'var(--tinta)' }}>Tidak ada pegawai ditemukan</p>
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="mt-2 text-[13px] font-medium transition-colors"
-                  style={{ color: 'var(--primary)' }}
+                  className="mt-2 text-[13px] font-medium cursor-pointer"
+                  style={{ color: 'var(--aksen-tinta)' }}
                 >
                   Hapus pencarian
                 </button>
               )}
             </div>
           ) : (
-            <div key={`${bulan}-${tahun}`} className="card-list grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
-              {filteredRows.map(row => (
+            <div key={`${bulan}-${tahun}`} className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredRows.map((row) => (
                 <PegawaiCard
                   key={row.user.id}
                   row={row}

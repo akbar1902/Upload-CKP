@@ -2,30 +2,7 @@
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 
-/**
- * Transisi perpindahan halaman.
- *
- * Dua bagian yang sengaja dipisah:
- *
- * 1. **Layar lama diburam** (scrim + `backdrop-filter: blur`) dengan
- *    pill "Memuat …" di TENGAH. Ini yang bikin perpindahan terasa
- *    mulus: Swap konten terjadi di balik kabut, jadi mata tidak
- *    pernah melihat lompatan. Efek ini persis seperti yang dipakai
- *    saat ganti filter bulan — jadi bahasa geraknya satu.
- *
- * 2. **Konten baru masuk dengan rise + fade** (kelas CSS
- *    `.page-enter` pada wrapper isi halaman). Ini motion-nya
- *    yang _terlihat_ — bukan cuma teks "Memuat" yang berubah.
- *
- * Catatan: efek rise TIDAK boleh dipasang pada elemen yang menjadi
- * induk `position: sticky` header — `transform` membuat header ikut
- * ter-scroll (sudah diverifikasi). Karena itu `.page-enter` hanya
- * dipakai pada wrapper ISI halaman, satu tingkat di bawah header.
- */
-
-/** Label rute untuk pill "Memuat …". */
 const ROUTE_LABELS: Record<string, string> = {
   '/admin': 'Monitoring CKP',
   '/admin/pegawai': 'Kepegawaian',
@@ -36,6 +13,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/admin/logs': 'Log Aktivitas',
   '/admin/monitoring-penilaian': 'Monitoring Penilaian',
   '/monitoring': 'Monitoring CKP',
+  '/pegawai/buat-ckp': 'Buat CKP',
   '/pegawai/upload': 'Upload CKP',
   '/pegawai/evaluasi-penilaian': 'Evaluasi Penilaian',
   '/pegawai/integrasi': 'All in CKP App',
@@ -62,29 +40,34 @@ function labelFor(path: string): string {
   return best ? ROUTE_LABELS[best] : 'Halaman';
 }
 
+/**
+ * Indikator navigasi tertunda (>=300ms):
+ * Sesuai gerbang loading design-taste, pindah halaman yang cepat (<300ms)
+ * tidak pernah memunculkan loader atau kabut pengganggu.
+ */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [pending, setPending] = React.useState<string | null>(null);
   const [leaving, setLeaving] = React.useState(false);
   const pendingRef = React.useRef<string | null>(null);
+  const delayRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const safetyRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Rute berubah → navigasi selesai → mainkan animasi keluar, lalu lepas.
   React.useEffect(() => {
+    if (delayRef.current) {
+      clearTimeout(delayRef.current);
+      delayRef.current = null;
+    }
     if (!pendingRef.current) return;
     setLeaving(true);
     const timer = setTimeout(() => {
       pendingRef.current = null;
       setPending(null);
       setLeaving(false);
-    }, 180);
+    }, 150);
     return () => clearTimeout(timer);
-    // Sengaja hanya bergantung pada pathname: `pending` dibaca lewat ref
-    // supaya efek ini tidak ikut berjalan saat overlay baru muncul.
-     
   }, [pathname]);
 
-  // Deteksi klik link internal → tampilkan blur + pill.
   React.useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented) return;
@@ -113,17 +96,20 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
         return;
       }
       if (url.origin !== window.location.origin) return;
-      // Halaman yang sama → tidak ada yang perlu dimuat.
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
-      pendingRef.current = labelFor(url.pathname);
-      setLeaving(false);
-      setPending(pendingRef.current);
-
-      // Jaring pengaman: kalau rute tak pernah sampai, blur tidak boleh
-      // menggantung di layar.
+      const nextLabel = labelFor(url.pathname);
+      if (delayRef.current) clearTimeout(delayRef.current);
       if (safetyRef.current) clearTimeout(safetyRef.current);
+
+      delayRef.current = setTimeout(() => {
+        pendingRef.current = nextLabel;
+        setLeaving(false);
+        setPending(nextLabel);
+      }, 300);
+
       safetyRef.current = setTimeout(() => {
+        if (delayRef.current) clearTimeout(delayRef.current);
         pendingRef.current = null;
         setPending(null);
         setLeaving(false);
@@ -136,6 +122,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
   React.useEffect(
     () => () => {
+      if (delayRef.current) clearTimeout(delayRef.current);
       if (safetyRef.current) clearTimeout(safetyRef.current);
     },
     []
@@ -147,28 +134,26 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
       {pending && (
         <div
-          className={`fixed inset-y-0 right-0 left-0 z-[60] flex items-start justify-center pt-[35vh] pointer-events-none lg:left-[var(--sikap-sidebar-w,260px)] ${leaving ? 'sikap-fade-out' : 'sikap-fade-in'}`}
-          style={{
-            background: 'var(--overlay-scrim)',
-            backdropFilter: 'blur(2px)',
-            WebkitBackdropFilter: 'blur(2px)',
-          }}
+          className={`fixed top-3 right-5 z-[500] pointer-events-none ${leaving ? 'sikap-pop-out' : 'sikap-pop-in'}`}
           role="status"
           aria-live="polite"
           aria-busy="true"
         >
           <div
-            className={`inline-flex items-center gap-2.5 rounded-full px-4 py-2.5 ${leaving ? 'sikap-pop-out' : 'sikap-pop-in'}`}
+            className="inline-flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium"
             style={{
-              background: 'var(--card-bg)',
-              boxShadow: 'var(--neu-raised-sm)',
-              border: '1px solid var(--border-soft)',
+              background: 'var(--permukaan)',
+              border: '1px solid var(--garis-kuat)',
+              boxShadow: 'var(--bayang-pil)',
+              color: 'var(--tinta)',
             }}
           >
-            <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--primary)' }} />
-            <span className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Memuat {pending}…
-            </span>
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ background: 'var(--aksen-cerah)' }}
+              aria-hidden="true"
+            />
+            <span>Memuat {pending}…</span>
           </div>
         </div>
       )}

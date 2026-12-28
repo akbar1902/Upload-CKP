@@ -581,24 +581,24 @@ export default function UploadPage() {
   return (
     <>
       <Header />
-      <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6 page-enter">
+      <div className="px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
         <Link href="/pegawai" prefetch={true}
-          className="inline-flex items-center gap-1 text-[13px] font-medium transition-colors"
-          style={{ color: 'var(--text-tertiary)' }}
-          onMouseEnter={(e: React.MouseEvent) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)'; }}
-          onMouseLeave={(e: React.MouseEvent) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-tertiary)'; }}
+          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors"
+          style={{ color: 'var(--sekunder)' }}
+          onMouseEnter={(e: React.MouseEvent) => { (e.currentTarget as HTMLElement).style.color = 'var(--tinta)'; }}
+          onMouseLeave={(e: React.MouseEvent) => { (e.currentTarget as HTMLElement).style.color = 'var(--sekunder)'; }}
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali
         </Link>
 
         <div>
-          <h2 className="text-[24px] font-semibold tracking-tight flex items-center gap-2"
-              style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            <Upload className="h-6 w-6" style={{ color: 'var(--primary)' }} />
+          <h2 className="text-[22px] font-semibold tracking-[-0.02em] flex items-center gap-2.5"
+              style={{ color: 'var(--tinta)' }}>
+            <Upload className="h-5 w-5" style={{ color: 'var(--aksen-tinta)' }} />
             Upload CKP
           </h2>
-          <p className="text-[14px] mt-1" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-[13.5px] mt-1" style={{ color: 'var(--sekunder)' }}>
             {wizardStep === 1
               ? 'Langkah 1 dari 2: pilih periode & unggah file Excel'
               : wizardStep === 2
@@ -618,27 +618,27 @@ export default function UploadPage() {
               {i > 0 && (
                 <div
                   className="mx-2 h-0.5 flex-1 rounded-full transition-colors sm:mx-3 sm:flex-none sm:w-16"
-                  style={{ background: wizardStep > s.n - 1 ? 'var(--primary)' : 'var(--border)' }}
+                  style={{ background: wizardStep > s.n - 1 ? 'var(--aksen)' : 'var(--garis-kuat)' }}
                   aria-hidden="true"
                 />
               )}
               <li className="flex items-center gap-2">
                 <span
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold transition-colors"
+                  className="angka-tabular flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold transition-colors"
                   style={
                     wizardStep === s.n
-                      ? { background: 'var(--primary)', color: 'var(--on-primary)' }
+                      ? { background: 'var(--aksen)', color: 'var(--tinta-di-aksen)' }
                       : wizardStep > s.n
-                        ? { background: 'var(--success-soft)', color: 'var(--success)' }
-                        : { background: 'var(--sand-subtle)', color: 'var(--text-tertiary)' }
+                        ? { background: 'var(--ok-lembut)', color: 'var(--ok-tinta)' }
+                        : { background: 'var(--kontrol)', color: 'var(--redup)' }
                   }
                   aria-current={wizardStep === s.n ? 'step' : undefined}
                 >
                   {wizardStep > s.n ? <Check className="h-3.5 w-3.5" /> : s.n}
                 </span>
                 <span
-                  className="hidden text-[13px] font-medium sm:inline"
-                  style={{ color: wizardStep === s.n ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
+                  className="hidden text-[13.5px] font-medium sm:inline"
+                  style={{ color: wizardStep === s.n ? 'var(--tinta)' : 'var(--redup)' }}
                 >
                   {s.label}
                 </span>
@@ -651,13 +651,13 @@ export default function UploadPage() {
         {wizardStep === 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">1. Periode & File CKP</CardTitle>
+            <CardTitle className="text-[16px]">1. Periode &amp; File CKP</CardTitle>
             <CardDescription>Pilih bulan/tahun, lalu unggah file Excel CKP (.xlsx / .xls)</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex items-center gap-4">
               <div className="w-48">
-                <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Bulan</label>
+                <label className="block text-[13px] font-medium mb-1.5" style={{ color: 'var(--sekunder)' }}>Bulan</label>
                 <Select
                   options={bulanOptions}
                   value={String(bulan)}
@@ -665,7 +665,7 @@ export default function UploadPage() {
                 />
               </div>
               <div className="w-32">
-                <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Tahun</label>
+                <label className="block text-[13px] font-medium mb-1.5" style={{ color: 'var(--sekunder)' }}>Tahun</label>
                 <Select
                   options={tahunOptions}
                   value={String(tahun)}
@@ -675,53 +675,61 @@ export default function UploadPage() {
             </div>
 
             {isLocked && (
-              <div className="mt-4 flex items-start gap-2 p-3 rounded-lg border bg-red-50 border-red-200">
-                <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5" />
-                <div className="text-sm">
-                  <p className="text-red-700">Periode CKP untuk bulan dan tahun ini <strong>sudah dikunci</strong> oleh Admin. Anda tidak dapat mengupload data.</p>
-                </div>
+              <div className="flex items-start gap-2.5 p-3.5 rounded-[12px]" style={{ background: 'var(--bahaya-lembut)', color: 'var(--bahaya-tinta)' }}>
+                <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <p className="text-[13px]">Periode CKP untuk bulan dan tahun ini <strong>sudah dikunci</strong> oleh Admin.</p>
               </div>
             )}
             {!isLocked && existingUpload && (
-              <div className={`mt-4 flex items-start gap-2 p-3 rounded-lg border ${
-                existingUpload.status === 'approved'
-                  ? 'bg-red-50 border-red-200'
-                  : existingUpload.status === 'submitted'
-                  ? 'bg-[var(--primary-soft)] border-[var(--primary-ring)]'
-                  : 'bg-amber-50 border-amber-200'
-              }`}>
+              <div
+                className="flex items-start gap-2.5 p-3.5 rounded-[12px]"
+                style={{
+                  background:
+                    existingUpload.status === 'approved'
+                      ? 'var(--bahaya-lembut)'
+                      : existingUpload.status === 'submitted'
+                        ? 'var(--aksen-lembut)'
+                        : 'var(--peringatan-lembut)',
+                  color:
+                    existingUpload.status === 'approved'
+                      ? 'var(--bahaya-tinta)'
+                      : existingUpload.status === 'submitted'
+                        ? 'var(--aksen-tinta)'
+                        : 'var(--peringatan-tinta)',
+                }}
+              >
                 {existingUpload.status === 'approved' ? (
-                  <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
                 ) : (
-                  <Info className="h-4 w-4 text-[var(--primary)] mt-0.5" />
+                  <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
                 )}
-                <div className="text-sm space-y-1 min-w-0">
+                <div className="text-[13px] space-y-1 min-w-0">
                   {existingUpload.status === 'approved' && (
-                    <p className="text-red-700">CKP periode ini sudah <strong>disetujui</strong>. Tidak dapat mengupload ulang.</p>
+                    <p>CKP periode ini sudah <strong>disetujui</strong> dan tidak dapat diunggah ulang.</p>
                   )}
                   {existingUpload.status === 'submitted' && (
-                    <p className="text-[var(--primary)]">CKP periode ini sedang <strong>dalam review</strong> (v{existingUpload.version}).</p>
+                    <p>CKP periode ini sedang <strong>dalam review</strong> (v{existingUpload.version}).</p>
                   )}
                   {existingUpload.status === 'scored' && (
-                    <p className="text-amber-800">
+                    <p>
                       CKP periode ini <strong>sudah dinilai</strong> (v{existingUpload.version}
                       {existingUpload.rata_rata_nilai != null
                         ? `, rata-rata nilai ${existingUpload.rata_rata_nilai.toFixed(1)}`
-                        : ''}) dan sedang <strong>menunggu persetujuan pimpinan</strong>.
+                        : ''}) dan menunggu persetujuan pimpinan.
                     </p>
                   )}
                   {existingUpload.status === 'revision_required' && (
-                    <p className="text-amber-800">
-                      CKP periode ini <strong>perlu revisi</strong> (v{existingUpload.version}). Silakan perbaiki file lalu unggah ulang.
+                    <p>
+                      CKP periode ini <strong>perlu revisi</strong> (v{existingUpload.version}). Unggah ulang berkas setelah diperbaiki.
                     </p>
                   )}
                   {existingUpload.status === 'rejected' && (
-                    <p className="text-amber-800">
-                      CKP periode ini <strong>ditolak</strong> (v{existingUpload.version}). Silakan perbaiki file lalu unggah ulang.
+                    <p>
+                      CKP periode ini <strong>ditolak</strong> (v{existingUpload.version}). Unggah ulang berkas setelah diperbaiki.
                     </p>
                   )}
                   {(existingUpload.status === 'revision_required' || existingUpload.status === 'rejected') && existingUpload.catatan_pimpinan && (
-                    <p className="text-amber-800 break-words">
+                    <p className="break-words" style={{ color: 'var(--tinta)' }}>
                       <span className="font-semibold">Catatan pimpinan:</span>{' '}
                       {existingUpload.catatan_pimpinan.length > 200
                         ? `${existingUpload.catatan_pimpinan.slice(0, 200)}…`
@@ -732,9 +740,10 @@ export default function UploadPage() {
                     <Link
                       href={`/pegawai/ckp/${existingUpload.id}`}
                       prefetch={true}
-                      className="inline-flex items-center gap-1 font-medium text-[var(--primary)] hover:underline"
+                      className="inline-flex items-center gap-1 font-medium hover:underline"
+                      style={{ color: 'var(--aksen-tinta)' }}
                     >
-                      Lihat Detail CKP <ArrowRight className="h-3.5 w-3.5" />
+                      Lihat detail CKP <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   )}
                 </div>
@@ -743,7 +752,7 @@ export default function UploadPage() {
 
             {/* Upload file */}
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>File Excel CKP</label>
+              <label className="block text-[12.5px] font-medium mb-1.5" style={{ color: 'var(--sekunder)' }}>Berkas Excel CKP</label>
               <UploadDropzone
                 onFileSelected={handleFileSelected}
                 disabled={isLocked || existingUpload?.status === 'approved'}
@@ -791,14 +800,15 @@ export default function UploadPage() {
         <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
+            type="button"
             onClick={() => setWizardStep(1)}
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full px-4 py-2 transition-all"
-            style={{ background: 'var(--neu-surface)', color: 'var(--text-secondary)', boxShadow: 'var(--neu-raised-sm)' }}
+            className="btn-secondary"
           >
-            <ArrowLeft className="h-4 w-4" /> Kembali / Upload Ulang
+            <ArrowLeft className="h-4 w-4" />
+            <span>Ganti berkas</span>
           </button>
-          <span className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
-            Periode: {getBulanName(bulan)} {tahun}
+          <span className="text-[12.5px] font-medium" style={{ color: 'var(--redup)' }}>
+            {getBulanName(bulan)} {tahun}
           </span>
         </div>
 
@@ -939,7 +949,7 @@ export default function UploadPage() {
       </div>
 
       {wizardStep === 3 && unmatchedRKs.length > 0 && (
-        <div className="rounded-2xl shadow-xl w-full overflow-hidden flex flex-col animate-fade-in" style={{ background: 'var(--card-bg)', border: '1px solid var(--border)' }}>
+        <div className="rounded-[16px] w-full overflow-hidden flex flex-col animate-fade-in" style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)', boxShadow: 'var(--bayang-kartu)' }}>
             <div className="p-6 flex justify-between items-center" style={{ borderBottom: '1px solid var(--border)' }}>
               <div>
                 <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Mapping Tim Kerja</h3>
@@ -1018,21 +1028,20 @@ export default function UploadPage() {
 
       {/* Progress Modal */}
       {uploading && wizardStep !== 3 && uploadStep >= 0 && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-md animate-fade-in" style={{ background: 'rgba(0,0,0,0.4)' }}>
-          <div className="rounded-2xl shadow-2xl w-full max-w-md p-8 flex flex-col items-center text-center" style={{ background: 'var(--card-bg)' }}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in" style={{ background: 'var(--scrim)' }}>
+          <div className="rounded-[20px] w-full max-w-md p-8 flex flex-col items-center text-center" style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)', boxShadow: 'var(--bayang-modal)' }}>
             <div className="relative w-20 h-20 mb-6 flex items-center justify-center">
               {uploadProgress === 100 ? (
-                <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center animate-scale-in">
-                  <CheckCircle2 className="w-8 h-8 text-[var(--success)]" />
+                <div className="w-16 h-16 rounded-full flex items-center justify-center animate-scale-in" style={{ background: 'var(--ok-lembut)' }}>
+                  <CheckCircle2 className="w-8 h-8" style={{ color: 'var(--ok-tinta)' }} />
                 </div>
               ) : (
                 <>
                   <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="45" fill="none" style={{ stroke: 'var(--bg-secondary)' }} strokeWidth="8" />
+                    <circle cx="50" cy="50" r="45" fill="none" style={{ stroke: 'var(--kontrol)' }} strokeWidth="8" />
                     <circle 
                       cx="50" cy="50" r="45" fill="none" 
-                      className="transition-all duration-500 ease-out" 
-                      style={{ stroke: 'var(--primary)' }}
+                      style={{ stroke: 'var(--aksen)', transition: 'stroke-dashoffset 400ms var(--ease-out)' }}
                       strokeWidth="8" 
                       strokeDasharray="283" 
                       strokeDashoffset={283 - (283 * uploadProgress) / 100}

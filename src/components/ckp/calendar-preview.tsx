@@ -8,14 +8,7 @@ import {
   formatEntryDateRange,
   type CalendarDay,
 } from '@/lib/ckp-calendar-utils';
-import {
-  Calendar as CalendarIcon,
-  Clock,
-  ExternalLink,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-} from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import {
   Dialog,
   DialogContent,
@@ -28,7 +21,6 @@ interface CalendarPreviewProps {
   bulan: number | string;
   tahun: number;
   entries: Partial<CKPEntry>[];
-  /** Sembunyikan tautan bukti dukung (peran tanpa hak). */
   hideDataDukung?: boolean;
 }
 
@@ -37,13 +29,13 @@ const WEEK_HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: CalendarPreviewProps) {
   const isTriwulan = typeof bulan === 'string' && bulan.startsWith('T');
   const triwulanMonths: Record<string, number[]> = {
-    'T1': [1, 2, 3],
-    'T2': [4, 5, 6],
-    'T3': [7, 8, 9],
-    'T4': [10, 11, 12],
+    T1: [1, 2, 3],
+    T2: [4, 5, 6],
+    T3: [7, 8, 9],
+    T4: [10, 11, 12],
   };
   const monthsInTriwulan = isTriwulan ? (triwulanMonths[bulan as string] || [1, 2, 3]) : [];
-  
+
   const [selectedBulan, setSelectedBulan] = useState<number>(
     isTriwulan ? monthsInTriwulan[monthsInTriwulan.length - 1] : Number(bulan)
   );
@@ -59,154 +51,150 @@ export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: Calen
 
   return (
     <div className="space-y-4">
-      {/* ─── Triwulan Month Tabs (if Triwulan) ─── */}
       {isTriwulan && (
-        <div className="flex items-center gap-2 pb-2" style={{ borderBottom: '1px solid var(--border-soft)' }}>
-          <span className="text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>Bulan:</span>
-          {monthsInTriwulan.map(m => {
-            const mName = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][m];
-            const isActive = selectedBulan === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setSelectedBulan(m)}
-                className="px-3 py-1 text-[12px] rounded-full font-medium transition-all"
-                style={isActive
-                  ? { background: 'var(--primary)', color: 'var(--on-primary)' }
-                  : { background: 'var(--card-bg)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}
-              >
-                {mName}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 pb-2" style={{ borderBottom: '1px solid var(--garis)' }}>
+          <span className="text-[12.5px] font-medium" style={{ color: 'var(--sekunder)' }}>
+            Bulan
+          </span>
+          <div className="view-toggle">
+            {monthsInTriwulan.map((m) => {
+              const mName = [
+                '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+              ][m];
+              const isActive = selectedBulan === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setSelectedBulan(m)}
+                  className={`view-toggle-btn !h-7 !px-2.5 !text-[12px] ${isActive ? 'active' : ''}`}
+                >
+                  {mName}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {/* ─── Header Info Ringkas & Kalem ──────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1" style={{ borderBottom: '1px solid var(--border-soft)' }}>
+      {/* Header ringkas */}
+      <div
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2"
+        style={{ borderBottom: '1px solid var(--garis)' }}
+      >
         <div className="flex items-center gap-2">
-          <CalendarIcon className="w-4 h-4" style={{ color: 'var(--primary)' }} />
-          <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            Kalender Hari Kerja
+          <SikapIcon name="calendar" size={16} style={{ color: 'var(--aksen-tinta)' }} />
+          <span className="text-[14px] font-semibold" style={{ color: 'var(--tinta)' }}>
+            Kalender hari kerja
           </span>
-          <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+          <span className="text-[12.5px]" style={{ color: 'var(--redup)' }}>
             ({period.periodLabel})
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
-          <span style={{ color: 'var(--text-secondary)' }}>
-            {filledWorkDays} dari {totalWorkDays} hari kerja terisi
+        <div className="flex items-center gap-2 text-[12.5px]">
+          <span className="angka-tabular" style={{ color: 'var(--sekunder)' }}>
+            {filledWorkDays}/{totalWorkDays} hari kerja terisi
           </span>
           {emptyWorkDays.length > 0 ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-[11px]"
-                  style={{ background: 'var(--sand-strong)', color: 'var(--tertiary-text)' }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--tertiary-text)' }} />
+            <span
+              className="angka-tabular inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-[11.5px]"
+              style={{ background: 'var(--peringatan-lembut)', color: 'var(--peringatan-tinta)' }}
+            >
               {emptyWorkDays.length} belum terisi
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-[11px]"
-                  style={{ background: 'var(--success-soft)', color: 'var(--success-text)' }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--success)' }} />
-              Lengkap
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-[11.5px]"
+              style={{ background: 'var(--ok-lembut)', color: 'var(--ok-tinta)' }}
+            >
+              <SikapIcon name="check" size={12} />
+              <span>Lengkap</span>
             </span>
           )}
         </div>
       </div>
 
-      {/* ─── Grid Kalender Per Bulan ───────────────────────────────── */}
-      <div className={`grid gap-5 ${months.length > 1 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
+      {/* Grid kalender per bulan */}
+      <div className={`grid gap-4 ${months.length > 1 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
         {months.map((m) => (
           <div
             key={`${m.year}-${m.month}`}
-            className="rounded-2xl overflow-hidden"
-            style={{ background: 'var(--card-bg)', border: '1px solid var(--border)' }}
+            className="rounded-[14px] overflow-hidden"
+            style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
           >
-            {/* Header Bulan */}
             <div
-              className="px-4 py-3 flex items-center justify-between"
-              style={{ borderBottom: '1px solid var(--border-soft)', background: 'var(--neu-surface-2)' }}
+              className="px-4 py-2.5 flex items-center justify-between"
+              style={{ borderBottom: '1px solid var(--garis)', background: 'var(--permukaan-halus)' }}
             >
               <div>
-                <span className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+                <span className="font-semibold text-[13.5px]" style={{ color: 'var(--tinta)' }}>
                   {m.monthName} {m.year}
                 </span>
-                <span className="ml-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>
+                <span className="ml-2 text-[12px]" style={{ color: 'var(--redup)' }}>
                   ({m.periodSubtitle.replace('Periode: ', '')})
                 </span>
               </div>
-              <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                {m.filledWorkDaysInPeriod}/{m.workDaysInPeriod} hari kerja
+              <span className="angka-tabular text-[12px]" style={{ color: 'var(--sekunder)' }}>
+                {m.filledWorkDaysInPeriod}/{m.workDaysInPeriod} hari
               </span>
             </div>
 
-            {/* Header Hari (Sen - Min) */}
-            <div
-              className="grid grid-cols-7 text-center py-2"
-              style={{ borderBottom: '1px solid var(--border-soft)' }}
-            >
-              {WEEK_HEADER.map((dayName, idx) => {
-                const isWeekendCol = idx >= 5;
-                return (
-                  <span
-                    key={dayName}
-                    className="text-[11px] font-medium"
-                    style={{ color: isWeekendCol ? 'var(--text-tertiary)' : 'var(--text-secondary)' }}
-                  >
-                    {dayName}
-                  </span>
-                );
-              })}
+            <div className="grid grid-cols-7 text-center py-2" style={{ borderBottom: '1px solid var(--garis)' }}>
+              {WEEK_HEADER.map((dayName, idx) => (
+                <span
+                  key={dayName}
+                  className="text-[11.5px] font-medium"
+                  style={{ color: idx >= 5 ? 'var(--redup)' : 'var(--sekunder)' }}
+                >
+                  {dayName}
+                </span>
+              ))}
             </div>
 
-            {/* Kotak Tanggal */}
             <div className="p-2 grid grid-cols-7 gap-1.5">
               {m.calendarWeeks.flat().map((day, idx) => {
-                // Di Luar Periode
                 if (!day.isInPeriod) {
                   return (
                     <div
                       key={idx}
-                      className="min-h-[68px] rounded-lg p-1.5 flex flex-col justify-start opacity-25 select-none"
-                      style={{ background: 'var(--neu-surface-2)' }}
+                      className="min-h-[66px] rounded-[8px] p-1.5 flex flex-col justify-start opacity-30 select-none"
+                      style={{ background: 'var(--permukaan-halus)' }}
                     >
-                      <span className="text-xs font-medium" style={{ color: 'var(--text-tertiary)' }}>
+                      <span className="angka-tabular text-[12px] font-medium" style={{ color: 'var(--redup)' }}>
                         {day.dayOfMonth}
                       </span>
                     </div>
                   );
                 }
 
-                // Akhir Pekan (Sabtu / Minggu)
                 if (day.isWeekend) {
                   return (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className="min-h-[68px] rounded-lg p-1.5 text-left flex flex-col justify-between transition-all"
+                      className="min-h-[66px] rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer hover:border-[var(--garis-kuat)]"
                       style={{
-                        background: day.hasActivities ? 'var(--neu-surface)' : 'var(--neu-surface-2)',
-                        boxShadow: day.hasActivities ? 'var(--neu-raised-sm)' : 'none',
-                        border: day.hasActivities ? '1px solid transparent' : '1px dashed var(--border)',
+                        background: day.hasActivities ? 'var(--permukaan)' : 'var(--permukaan-halus)',
+                        border: day.hasActivities ? '1px solid var(--garis)' : '1px dashed var(--garis)',
                       }}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium" style={{ color: 'var(--text-tertiary)' }}>
+                        <span className="angka-tabular text-[12px] font-medium" style={{ color: 'var(--redup)' }}>
                           {day.dayOfMonth}
                         </span>
                         {day.hasActivities && (
-                          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--primary)' }} />
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--aksen-cerah)' }} />
                         )}
                       </div>
-
                       {day.hasActivities ? (
-                        <span className="text-[10px] font-medium truncate" style={{ color: 'var(--primary)' }}>
-                          {day.activities.length} keg (weekend)
+                        <span className="angka-tabular text-[10.5px] font-medium truncate" style={{ color: 'var(--aksen-tinta)' }}>
+                          {day.activities.length} keg
                         </span>
                       ) : (
-                        <span className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
+                        <span className="text-[10.5px]" style={{ color: 'var(--redup)' }}>
                           Libur
                         </span>
                       )}
@@ -214,59 +202,64 @@ export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: Calen
                   );
                 }
 
-                // Hari Kerja (Senin - Jumat) - KOSONG (Belum Ada Kegiatan)
                 if (day.isMissingWorkDay) {
                   return (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className="min-h-[68px] rounded-lg p-1.5 text-left flex flex-col justify-between transition-all cursor-pointer"
-                      style={{ background: 'var(--sand-strong)', boxShadow: 'var(--neu-raised-sm)', border: '1px solid transparent' }}
+                      className="min-h-[66px] rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer"
+                      style={{
+                        background: 'var(--peringatan-lembut)',
+                        border: '1px solid transparent',
+                      }}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold" style={{ color: 'var(--tertiary-text)' }}>
+                        <span className="angka-tabular text-[12px] font-semibold" style={{ color: 'var(--peringatan-tinta)' }}>
                           {day.dayOfMonth}
                         </span>
-                        <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'var(--tertiary-text)' }} />
                       </div>
-
                       <div className="space-y-0.5">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded" style={{ background: 'var(--card-bg)', color: 'var(--tertiary-text)' }}>
+                        <span
+                          className="inline-flex items-center text-[10.5px] font-medium px-1.5 py-0.5 rounded-[5px]"
+                          style={{ background: 'var(--permukaan)', color: 'var(--peringatan-tinta)' }}
+                        >
                           Kosong
                         </span>
-                        {day.holidayName ? (
-                          <span className="block text-[9px] truncate" style={{ color: 'var(--tertiary-text)' }} title={day.holidayName}>
+                        {day.holidayName && (
+                          <span
+                            className="block text-[9.5px] truncate"
+                            style={{ color: 'var(--peringatan-tinta)' }}
+                            title={day.holidayName}
+                          >
                             {day.holidayName}
                           </span>
-                        ) : null}
+                        )}
                       </div>
                     </button>
                   );
                 }
 
-                // Hari Kerja (Senin - Jumat) - TERISI (Ada Kegiatan)
                 return (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setSelectedDay(day)}
-                    className="min-h-[68px] rounded-lg p-1.5 text-left flex flex-col justify-between transition-all cursor-pointer group"
-                    style={{ background: 'var(--neu-surface)', boxShadow: 'var(--neu-raised-sm)', border: '1px solid transparent' }}
+                    className="min-h-[66px] rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer hover:border-[var(--garis-kuat)]"
+                    style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      <span className="angka-tabular text-[12px] font-semibold" style={{ color: 'var(--tinta)' }}>
                         {day.dayOfMonth}
                       </span>
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--primary)' }} />
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--aksen-cerah)' }} />
                     </div>
-
                     <div className="space-y-0.5">
-                      <span className="text-[10px] font-medium block" style={{ color: 'var(--primary)' }}>
+                      <span className="angka-tabular text-[10.5px] font-medium block" style={{ color: 'var(--aksen-tinta)' }}>
                         {day.activities.length} kegiatan
                       </span>
                       {day.activities[0]?.kegiatan && (
-                        <p className="text-[10px] truncate font-normal leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                        <p className="text-[10.5px] truncate leading-tight" style={{ color: 'var(--sekunder)' }}>
                           {String(day.activities[0].kegiatan)}
                         </p>
                       )}
@@ -279,113 +272,121 @@ export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: Calen
         ))}
       </div>
 
-      {/* ─── Legenda Sederhana & Kalem ────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-500 dark:text-slate-400">
+      {/* Legenda */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12px]" style={{ color: 'var(--sekunder)' }}>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[var(--primary)] inline-block" />
+            <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--aksen-cerah)' }} />
             <span>Terisi</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--tertiary-text)' }} />
-            <span className="font-medium" style={{ color: 'var(--tertiary-text)' }}>Belum ada kegiatan</span>
+            <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--peringatan)' }} />
+            <span>Belum ada kegiatan</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 inline-block" />
+            <span className="w-2 h-2 rounded-full inline-block" style={{ background: 'var(--garis-input)' }} />
             <span>Akhir pekan</span>
           </div>
         </div>
-
-        <span className="text-[11px] text-slate-400 dark:text-slate-500">
-          Klik pada tanggal untuk melihat rincian kegiatan
+        <span className="text-[11.5px]" style={{ color: 'var(--redup)' }}>
+          Klik tanggal untuk rincian kegiatan
         </span>
       </div>
 
-      {/* ─── Modal Rincian Kegiatan Tanggal ───────────────────────── */}
+      {/* Modal rincian tanggal */}
       <Dialog open={!!selectedDay} onClose={() => setSelectedDay(null)}>
         <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
           {selectedDay && (
             <>
               <DialogHeader>
-                <div className="flex items-start justify-between gap-3 pr-6">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                      {formatIndonesianFullDate(selectedDay.dateStr)}
-                    </DialogTitle>
-                    <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {selectedDay.isWorkDay ? 'Hari Kerja' : 'Akhir Pekan'}
-                      {selectedDay.holidayName ? ` · Libur: ${selectedDay.holidayName}` : ''}
+                    <DialogTitle>{formatIndonesianFullDate(selectedDay.dateStr)}</DialogTitle>
+                    <DialogDescription>
+                      {selectedDay.isWorkDay ? 'Hari kerja' : 'Akhir pekan'}
+                      {selectedDay.holidayName ? ` — Libur: ${selectedDay.holidayName}` : ''}
                     </DialogDescription>
                   </div>
 
                   {selectedDay.isMissingWorkDay ? (
-                    <span className="text-xs px-2.5 py-1 rounded-full font-medium" style={{ background: 'var(--sand-strong)', color: 'var(--tertiary-text)', border: '1px solid var(--tertiary-text)' }}>
-                      Belum Terisi
+                    <span
+                      className="text-[12px] px-2.5 py-0.5 rounded-full font-medium"
+                      style={{ background: 'var(--peringatan-lembut)', color: 'var(--peringatan-tinta)' }}
+                    >
+                      Belum terisi
                     </span>
                   ) : selectedDay.hasActivities ? (
-                    <span className="text-xs px-2.5 py-1 rounded-full font-medium bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-ring)]">
-                      {selectedDay.activities.length} Kegiatan
+                    <span
+                      className="angka-tabular text-[12px] px-2.5 py-0.5 rounded-full font-medium"
+                      style={{ background: 'var(--aksen-lembut)', color: 'var(--aksen-tinta)' }}
+                    >
+                      {selectedDay.activities.length} kegiatan
                     </span>
                   ) : null}
                 </div>
               </DialogHeader>
 
-              <div className="px-7 pb-7 pt-2 space-y-3">
+              <div className="px-6 pb-6 pt-2 space-y-2.5">
                 {selectedDay.activities.length > 0 ? (
-                  <div className="space-y-2.5">
-                    {selectedDay.activities.map((act, i) => {
-                      const isRange = act.tanggal_mulai && act.tanggal_selesai && act.tanggal_mulai !== act.tanggal_selesai;
-                      return (
-                        <div
-                          key={i}
-                          className="p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2"
-                        >
-                          {act.rencana_kinerja && (
-                            <span className="inline-block text-[11px] font-medium text-[var(--primary)] bg-teal-50 dark:bg-teal-950/50 px-2 py-0.5 rounded-md border border-[var(--primary-ring)]">
-                              {act.rencana_kinerja}
+                  selectedDay.activities.map((act, i) => {
+                    const isRange =
+                      act.tanggal_mulai && act.tanggal_selesai && act.tanggal_mulai !== act.tanggal_selesai;
+                    return (
+                      <div
+                        key={i}
+                        className="p-3.5 rounded-[12px] space-y-1.5"
+                        style={{ background: 'var(--permukaan-halus)' }}
+                      >
+                        {act.rencana_kinerja && (
+                          <span
+                            className="inline-block text-[11.5px] font-medium px-2 py-0.5 rounded-[6px]"
+                            style={{ background: 'var(--aksen-lembut)', color: 'var(--aksen-tinta)' }}
+                          >
+                            {act.rencana_kinerja}
+                          </span>
+                        )}
+                        <p className="text-[13.5px] font-medium leading-snug" style={{ color: 'var(--tinta)' }}>
+                          {act.kegiatan || '—'}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]" style={{ color: 'var(--sekunder)' }}>
+                          <span>Rentang: {formatEntryDateRange(act)}</span>
+                          {isRange && (
+                            <span style={{ color: 'var(--aksen-tinta)' }}>Multi-hari</span>
+                          )}
+                          {act.progres !== undefined && (
+                            <span className="angka-tabular">Progres: {Number(act.progres || 0).toFixed(0)}%</span>
+                          )}
+                          {(act.jam_mulai || act.jam_selesai) && (
+                            <span className="angka-tabular">
+                              Waktu: {act.jam_mulai || '—'} s.d. {act.jam_selesai || '—'}
                             </span>
                           )}
-
-                          <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
-                            {act.kegiatan || '—'}
-                          </p>
-
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
-                            <span>Rentang: {formatEntryDateRange(act)}</span>
-                            {isRange && (
-                              <span className="text-[10px] text-[var(--primary)] font-medium">
-                                (kegiatan multi-hari)
-                              </span>
-                            )}
-                            {act.progres !== undefined && (
-                              <span>Progres: {Number(act.progres || 0).toFixed(0)}%</span>
-                            )}
-                            {(act.jam_mulai || act.jam_selesai) && (
-                              <span>Waktu: {act.jam_mulai || '-'} s.d. {act.jam_selesai || '-'}</span>
-                            )}
-                            {!hideDataDukung && act.data_dukung && String(act.data_dukung).startsWith('http') && (
-                              <a
-                                href={String(act.data_dukung)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[var(--primary)] hover:underline"
-                              >
-                                <ExternalLink className="w-3 h-3" />
-                                <span>Bukti</span>
-                              </a>
-                            )}
-                          </div>
+                          {!hideDataDukung && act.data_dukung && String(act.data_dukung).startsWith('http') && (
+                            <a
+                              href={String(act.data_dukung)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 hover:underline"
+                              style={{ color: 'var(--aksen-tinta)' }}
+                            >
+                              <SikapIcon name="external" size={12} />
+                              <span>Bukti</span>
+                            </a>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
+                      </div>
+                    );
+                  })
                 ) : (
-                  <div className="py-6 px-4 text-center rounded-xl bg-slate-50 dark:bg-slate-900/30 border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                    <p className="font-medium text-slate-700 dark:text-slate-300">
-                      Tidak ada catatan kegiatan pada tanggal ini.
+                  <div
+                    className="py-6 px-4 text-center rounded-[12px] text-[13px]"
+                    style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}
+                  >
+                    <p className="font-medium" style={{ color: 'var(--tinta)' }}>
+                      Tidak ada catatan kegiatan pada tanggal ini
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
-                      Jika tanggal ini merupakan hari libur nasional atau cuti bersama, CKP tetap sah dan dapat disubmit.
+                    <p className="mt-1 text-[12px]" style={{ color: 'var(--redup)' }}>
+                      Bila tanggal ini hari libur nasional atau cuti bersama, CKP tetap sah untuk dikirim.
                     </p>
                   </div>
                 )}

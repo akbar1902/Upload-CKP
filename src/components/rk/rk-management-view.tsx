@@ -34,10 +34,8 @@ import {
 // ------------------------------------------------------------
 type Accent = { color: string; soft: string };
 const EARTH: Accent[] = [
-  { color: '#6B7F5B', soft: 'rgba(107, 127, 91, 0.12)' }, // sage
-  { color: '#8A6F4E', soft: 'rgba(138, 111, 78, 0.12)' }, // coklat tua
-  { color: '#C96F4F', soft: 'rgba(201, 111, 79, 0.12)' }, // terracotta
-  { color: '#0F766E', soft: 'rgba(15, 118, 110, 0.10)' }, // teal
+  { color: 'var(--aksen-tinta)', soft: 'var(--aksen-lembut)' },
+  { color: 'var(--sekunder)', soft: 'var(--permukaan-halus)' },
 ];
 
 function accentFor(team: string): Accent {
@@ -297,50 +295,37 @@ export function RkManagementView({
       <Header />
       <div className="p-4 lg:p-8 space-y-7 page-enter">
 
-        {/* ===== Header ===== */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <h2 className="text-[22px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              {canEdit ? 'Manajemen Rencana Kinerja' : 'Rencana Kinerja'}
-            </h2>
-            <p className="text-[13px] mt-1" style={{ color: 'var(--text-secondary)' }}>
-              Daftar Rencana Kinerja Utama, Sub-RK Anggota, dan Tim Kerja per tahun.
-            </p>
+        {/* ===== Aksi Admin (judul sudah ada di topbar) ===== */}
+        {canEdit && (
+          <div className="flex items-center justify-end gap-2 flex-wrap">
+            <Link prefetch={true} href="/admin/rk/import" className="btn-secondary">
+              <FileSpreadsheet size={15} />
+              <span>Upload dataset / Excel</span>
+            </Link>
+            <button type="button" onClick={() => setShowAddMasterModal(true)} className="btn-primary">
+              <Plus size={15} />
+              <span>Tambah RK</span>
+            </button>
           </div>
-          {canEdit && (
-            <div className="flex gap-2">
-              <Link prefetch={true} href="/admin/rk/import" className="btn-secondary text-[13px]">
-                <FileSpreadsheet size={15} />
-                Upload Dataset / Excel
-              </Link>
-              <button onClick={() => setShowAddMasterModal(true)} className="btn-primary text-[13px]">
-                <Plus size={15} /> Tambah RK
-              </button>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* ===== Statistik ===== */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           {[
-            { label: 'Tim Kerja', value: stats.teams, accent: EARTH[0] },
-            { label: 'RK Utama', value: stats.parents, accent: EARTH[0] },
-            { label: 'Sub-RK Anggota', value: stats.subs, accent: EARTH[1] },
-            { label: 'Ketua Tim', value: stats.ketuas, accent: EARTH[2] },
+            { label: 'Tim kerja', value: stats.teams },
+            { label: 'RK utama', value: stats.parents },
+            { label: 'Sub-RK anggota', value: stats.subs },
+            { label: 'Ketua tim', value: stats.ketuas },
           ].map((s) => (
             <div
               key={s.label}
-              className="relative overflow-hidden rounded-2xl px-5 py-4"
-              style={{ background: 'var(--card-bg)', border: '1px solid var(--border-soft)', boxShadow: 'var(--shadow-card)' }}
+              className="kpi-card px-5 py-4"
             >
-              <span className="absolute left-0 top-4 bottom-4 w-[3px] rounded-full" style={{ background: s.accent.color }} />
-              <div className="pl-3">
-                <div className="text-[26px] leading-none font-semibold tabular-nums" style={{ color: 'var(--text-primary)' }}>
-                  {s.value}
-                </div>
-                <div className="text-[10.5px] uppercase tracking-[0.16em] mt-2" style={{ color: 'var(--text-secondary)' }}>
-                  {s.label}
-                </div>
+              <div className="text-[12.5px] font-medium" style={{ color: 'var(--sekunder)' }}>
+                {s.label}
+              </div>
+              <div className="angka-tabular text-[26px] leading-none font-semibold tracking-[-0.025em] mt-2.5" style={{ color: 'var(--tinta)' }}>
+                {s.value}
               </div>
             </div>
           ))}
@@ -502,12 +487,10 @@ export function RkManagementView({
                       return (
                         <article
                           key={r.id}
-                          className="group relative overflow-hidden rounded-2xl transition-shadow"
-                          style={{ background: 'var(--card-bg)', border: '1px solid var(--border-soft)', boxShadow: 'var(--shadow-card)' }}
+                          className="group relative overflow-hidden rounded-[16px] transition-[border-color] duration-150"
+                          style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
                         >
-                          <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: accent.color, opacity: 0.85 }} />
-
-                          <div className="p-5 pl-6">
+                          <div className="p-5">
                             {/* Area klik besar: judul + meta → buka/tutup */}
                             <div
                               role="button"
@@ -582,8 +565,8 @@ export function RkManagementView({
                             {/* sub-rk */}
                             <Collapsible open={isOpen}>
                               <div
-                                className="mt-3 rounded-xl p-2"
-                                style={{ background: 'var(--sand-subtle)', border: '1px solid var(--border-soft)' }}
+                                className="mt-3 rounded-[12px] p-2"
+                                style={{ background: 'var(--permukaan-halus)' }}
                               >
                                 {subs.length > 0 ? (
                                   <ul className="max-h-[340px] overflow-y-auto">
@@ -825,7 +808,7 @@ export function RkManagementView({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium uppercase tracking-[0.1em] mb-1.5" style={{ color: 'var(--text-tertiary)' }}>
+      <label className="block text-[12.5px] font-medium mb-1.5" style={{ color: 'var(--sekunder)' }}>
         {label}
       </label>
       {children}
@@ -845,18 +828,18 @@ function Modal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
-      style={{ background: 'rgba(43, 42, 38, 0.45)', backdropFilter: 'blur(4px)' }}
+      style={{ background: 'var(--scrim)' }}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl"
-        style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-elevated)' }}
+        className="w-full max-w-md overflow-hidden rounded-[20px]"
+        style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)', boxShadow: 'var(--bayang-modal)' }}
       >
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--border-soft)' }}>
-          <h3 className="text-[15px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--garis)' }}>
+          <h3 className="text-[15px] font-semibold" style={{ color: 'var(--tinta)' }}>
             {title}
           </h3>
-          <button onClick={onClose} className="transition-colors" style={{ color: 'var(--text-tertiary)' }}>
-            <X size={18} />
+          <button onClick={onClose} className="tombol-ikon" aria-label="Tutup dialog">
+            <X size={16} />
           </button>
         </div>
         <div className="p-5 space-y-4">{children}</div>
@@ -881,28 +864,18 @@ function ModalFooter({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex justify-end gap-3 pt-1">
-      <button className="btn-secondary text-[14px]" onClick={onCancel}>
+    <div className="flex justify-end gap-2.5 pt-1">
+      <button type="button" className="btn-secondary" onClick={onCancel}>
         Batal
       </button>
       <button
+        type="button"
         onClick={onConfirm}
         disabled={loading || disabled}
-        className="text-[14px] disabled:opacity-60"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '11px 22px',
-          borderRadius: 'var(--radius-badge)',
-          background: danger ? 'var(--danger)' : 'var(--primary)',
-          color: '#fff',
-          fontWeight: 500,
-          cursor: 'pointer',
-          border: 'none',
-        }}
+        className={danger ? 'btn-primary' : 'btn-primary'}
+        style={danger ? { background: 'var(--bahaya)', color: 'var(--on-solid)' } : undefined}
       >
-        {loading ? 'Memproses...' : confirmLabel}
+        {loading ? 'Memproses…' : confirmLabel}
       </button>
     </div>
   );

@@ -27,6 +27,7 @@ import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import { CalendarPreview } from '@/components/ckp/calendar-preview';
 import { calculateCalendarCoverage } from '@/lib/ckp-calendar-utils';
 import { cn } from '@/lib/utils';
@@ -508,50 +509,47 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
   return (
     <>
       <Header />
-      <div className="mx-auto w-full max-w-[1600px] space-y-5 px-4 py-6 sm:px-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-3">
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Buat CKP</h1>
-            {/* ── Stepper: Unggah & Draft → Konfirmasi & Submit ── */}
-            <ol className="flex items-center gap-0" aria-label="Langkah buat CKP">
-              {[
-                { n: 1 as const, label: 'Unggah & Draft' },
-                { n: 2 as const, label: 'Konfirmasi & Submit' },
-              ].map((s, i, arr) => (
-                <React.Fragment key={s.n}>
-                  {i > 0 && (
-                    <div
-                      className="mx-2 h-0.5 w-10 rounded-full transition-colors sm:mx-3 sm:w-14"
-                      style={{ background: wizardStep > s.n - 1 ? 'var(--primary)' : 'var(--border)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <li className="flex items-center gap-2">
-                    <span
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors"
-                      style={
-                        wizardStep === s.n
-                          ? { background: 'var(--primary)', color: 'var(--on-primary)' }
-                          : wizardStep > s.n
-                            ? { background: 'var(--success-soft)', color: 'var(--success)' }
-                            : { background: 'var(--sand-subtle)', color: 'var(--text-tertiary)' }
-                      }
-                      aria-current={wizardStep === s.n ? 'step' : undefined}
-                    >
-                      {wizardStep > s.n ? <Check className="h-3.5 w-3.5" /> : s.n}
-                    </span>
-                    <span
-                      className="text-[13px] font-medium"
-                      style={{ color: wizardStep === s.n ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
-                    >
-                      {s.label}
-                    </span>
-                  </li>
-                  {i < arr.length - 1 && <span className="sr-only">lalu</span>}
-                </React.Fragment>
-              ))}
-            </ol>
-          </div>
+      <div className="w-full space-y-5 px-5 sm:px-6 lg:px-8 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* ── Stepper: Unggah & Draft → Konfirmasi & Submit (judul sudah di topbar) ── */}
+          <ol className="flex items-center gap-0" aria-label="Langkah buat CKP">
+            {[
+              { n: 1 as const, label: 'Unggah & Draft' },
+              { n: 2 as const, label: 'Konfirmasi & Submit' },
+            ].map((s, i, arr) => (
+              <React.Fragment key={s.n}>
+                {i > 0 && (
+                  <div
+                    className="mx-2 h-0.5 w-10 rounded-full transition-colors sm:mx-3 sm:w-14"
+                    style={{ background: wizardStep > s.n - 1 ? 'var(--aksen)' : 'var(--garis-kuat)' }}
+                    aria-hidden="true"
+                  />
+                )}
+                <li className="flex items-center gap-2">
+                  <span
+                    className="angka-tabular flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold transition-colors"
+                    style={
+                      wizardStep === s.n
+                        ? { background: 'var(--aksen)', color: 'var(--tinta-di-aksen)' }
+                        : wizardStep > s.n
+                          ? { background: 'var(--ok-lembut)', color: 'var(--ok-tinta)' }
+                          : { background: 'var(--kontrol)', color: 'var(--redup)' }
+                    }
+                    aria-current={wizardStep === s.n ? 'step' : undefined}
+                  >
+                    {wizardStep > s.n ? <Check className="h-3.5 w-3.5" /> : s.n}
+                  </span>
+                  <span
+                    className="text-[13.5px] font-medium"
+                    style={{ color: wizardStep === s.n ? 'var(--tinta)' : 'var(--sekunder)' }}
+                  >
+                    {s.label}
+                  </span>
+                </li>
+                {i < arr.length - 1 && <span className="sr-only">lalu</span>}
+              </React.Fragment>
+            ))}
+          </ol>
           <div className="w-52">
             <PeriodPicker
               bulan={bulan}
@@ -560,7 +558,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
               onChange={(bl, th) => void gantiPeriode(bl, th)}
             />
             {ctx && (
-              <p className="mt-1 text-right text-xs text-[var(--text-tertiary)]">
+              <p className="mt-1.5 text-right text-[12.5px] font-medium angka-tabular" style={{ color: 'var(--sekunder)' }}>
                 {tanggalPendek(ctx.periode.mulai)} – {tanggalPendek(ctx.periode.selesai)}
               </p>
             )}
@@ -597,22 +595,29 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <UploadCloud className="h-4 w-4 text-[var(--primary)]" /> Bukti Dukung
+                    <CardTitle className="flex items-center gap-2 text-[15px] font-semibold">
+                      <SikapIcon name="upload" size={17} style={{ color: 'var(--aksen-tinta)' }} />
+                      <span>Bukti Dukung</span>
                     </CardTitle>
-                    <CardDescription>
-                      Format nama file: <code>21 Oktober_Nama kegiatan.jpg</code>
+                    <CardDescription className="text-[13.5px] font-medium mt-1" style={{ color: 'var(--sekunder)' }}>
+                      Format nama file:{' '}
+                      <code
+                        className="mono rounded-[6px] px-1.5 py-0.5 text-[12.5px] font-medium"
+                        style={{ background: 'var(--permukaan-halus)', color: 'var(--tinta)' }}
+                      >
+                        21 Oktober_Nama kegiatan.jpg
+                      </code>
                     </CardDescription>
                   </div>
                   {!googleClientId ? (
-                    <span className="text-xs text-[var(--warning)]">Google Client ID belum diatur admin</span>
+                    <span className="text-[13px] font-medium text-[var(--warning)]">Google Client ID belum diatur admin</span>
                   ) : token ? (
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-                      <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--secondary-strong)]" /> {driveEmail}
+                    <div className="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-[var(--sekunder)]">
+                      <span className="inline-flex items-center gap-1.5 text-[var(--tinta)]">
+                        <SikapIcon name="check" size={15} style={{ color: 'var(--ok-tinta)' }} /> {driveEmail}
                       </span>
                       {driveFolderId && (
-                        <a href={folderLink(driveFolderId)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--primary)] hover:underline">
+                        <a href={folderLink(driveFolderId)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--aksen-tinta)] hover:underline">
                           <ExternalLink className="h-3.5 w-3.5" /> Folder
                         </a>
                       )}
@@ -621,16 +626,17 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                       </Button>
                     </div>
                   ) : (
-                    <Button size="sm" onClick={hubungkanDrive} loading={connecting}>
+                    <Button onClick={hubungkanDrive} loading={connecting}>
                       <HardDrive className="h-4 w-4" /> Hubungkan Google Drive
                     </Button>
                   )}
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-soft)] px-4 py-2 text-sm text-[var(--primary)]', (!token || uploading) && 'pointer-events-none opacity-50')}>
-                    <UploadCloud className="h-4 w-4" /> Pilih ZIP / foto
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <label className={cn('btn-secondary cursor-pointer', (!token || uploading) && 'pointer-events-none opacity-50')}>
+                    <SikapIcon name="upload" size={15} />
+                    <span>Pilih ZIP / foto</span>
                     <input
                       type="file"
                       multiple
@@ -642,8 +648,9 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                       }}
                     />
                   </label>
-                  <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-soft)] px-4 py-2 text-sm text-[var(--primary)]', (!token || uploading) && 'pointer-events-none opacity-50')}>
-                    <FolderOpen className="h-4 w-4" /> Pilih folder
+                  <label className={cn('btn-secondary cursor-pointer', (!token || uploading) && 'pointer-events-none opacity-50')}>
+                    <SikapIcon name="folder" size={15} />
+                    <span>Pilih folder</span>
                     <input
                       ref={folderInputRef}
                       type="file"
@@ -660,6 +667,7 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                       aria-label="Kualitas foto"
                       value={preset}
                       disabled={uploading}
+                      className="font-medium"
                       onChange={(event) => setPreset(event.target.value as Preset)}
                       options={(Object.keys(PRESETS) as Preset[]).map((k) => ({ value: k, label: `Kualitas: ${PRESETS[k].label}` }))}
                     />
@@ -706,16 +714,17 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-baseline gap-2.5">
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <FileText className="h-4 w-4 text-[var(--primary)]" /> Draft
+                    <CardTitle className="flex items-center gap-2 text-[15px] font-semibold">
+                      <SikapIcon name="file" size={17} style={{ color: 'var(--aksen-tinta)' }} />
+                      <span>Draft</span>
                       {rows.length > 0 && (
-                        <span className="rounded-full bg-[var(--sand-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                        <span className="angka-tabular rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}>
                           {rows.length}
                         </span>
                       )}
                     </CardTitle>
                     {(saving || savedAt) && (
-                      <span className="text-xs text-[var(--text-tertiary)]">
+                      <span className="text-[12.5px] font-medium" style={{ color: 'var(--redup)' }}>
                         {saving
                           ? 'Menyimpan…'
                           : `Tersimpan ${new Date(savedAt!).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
@@ -723,17 +732,17 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    <Button size="sm" variant="ghost" onClick={() => setShowSettings(true)}>
+                    <button type="button" className="btn-secondary !h-8 !text-[13px]" onClick={() => setShowSettings(true)}>
                       <Settings2 className="h-4 w-4" /> Pengaturan
-                    </Button>
+                    </button>
                     {rows.length > 0 && (
                       <>
-                        <Button size="sm" variant="ghost" onClick={hitungUlang}>
-                          <RefreshCw className="h-4 w-4" /> Hitung ulang RK
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={hapusDraft} disabled={uploading}>
-                          <Trash2 className="h-4 w-4" /> Hapus
-                        </Button>
+                        <button type="button" className="btn-secondary !h-8 !text-[13px]" onClick={hitungUlang}>
+                          <RefreshCw className="h-3.5 w-3.5" /> Hitung ulang RK
+                        </button>
+                        <button type="button" className="btn-secondary !h-8 !text-[13px]" onClick={hapusDraft} disabled={uploading}>
+                          <Trash2 className="h-3.5 w-3.5" /> Hapus
+                        </button>
                       </>
                     )}
                   </div>
@@ -779,16 +788,19 @@ export default function BuatCkpClient({ googleClientId }: { googleClientId: stri
                 )}
 
                 {rows.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[var(--sand-border)] p-8 text-center text-sm text-[var(--text-secondary)]">
+                  <div
+                    className="rounded-[12px] border border-dashed p-8 text-center text-[13.5px] font-medium"
+                    style={{ borderColor: 'var(--garis-kuat)', color: 'var(--sekunder)' }}
+                  >
                     Draft masih kosong. Unggah bukti dukung di atas.
                   </div>
                 ) : (
-                  <div className="w-full min-w-0 overflow-hidden rounded-xl border border-[var(--sand-border)]">
+                  <div className="w-full min-w-0 overflow-hidden rounded-[12px] border" style={{ borderColor: 'var(--garis)' }}>
                     {/* table-fixed + w-full: kolom selalu muat di lebar layar, tidak bisa digeser ke samping. */}
-                    <table className="w-full table-fixed border-collapse text-left text-[13px]">
+                    <table className="w-full table-fixed border-collapse text-left text-[13.5px]">
                       {/* Lebar kolom ditentukan di <th> (table-fixed). Di layar sempit kolom
                           Tanggal dan RK disembunyikan; isinya pindah ke sel Kegiatan. */}
-                      <thead className="bg-[var(--sand-subtle)] text-xs text-[var(--text-secondary)]">
+                      <thead className="text-[13px] font-medium" style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}>
                         <tr>
                           <th className="w-10 px-3 py-2">
                             <input

@@ -1,81 +1,94 @@
 "use client";
 
 import * as React from "react";
-import { flushSync } from "react-dom";
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
+import { SikapIcon } from "@/components/ui/sikap-icon";
+import { cn } from "@/lib/utils";
+
+interface ThemeToggleProps {
+  /** 'icon' dipakai mandiri (mis. halaman login), 'sidebar' dipakai di kaki sidebar mengambang. */
+  variant?: "icon" | "sidebar";
+  collapsed?: boolean;
+  className?: string;
+}
+
+const CYCLE = ["system", "light", "dark"] as const;
+type ThemeMode = (typeof CYCLE)[number];
+
+const LABEL: Record<ThemeMode, string> = {
+  system: "Sistem",
+  light: "Terang",
+  dark: "Gelap",
+};
 
 /**
- * Tombol ganti tema. Di browser yang mendukung View Transitions, tema baru
- * "tumbuh" sebagai lingkaran dari posisi tombol hingga menutupi layar.
- * Tanpa dukungan / dengan prefers-reduced-motion → ganti instan.
+ * Pengalih tema Sistem → Terang → Gelap selaras keluarga Otomasi BRS/Podes/KCDA.
+ * Ganti tema instan tanpa transisi berat agar responsif di seluruh perangkat.
  */
-let currentTransition: ViewTransition | null = null;
+export function ThemeToggle({ variant = "icon", collapsed = false, className }: ThemeToggleProps) {
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
 
-export function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const next = resolvedTheme === "dark" ? "light" : "dark";
-    const root = document.documentElement;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const currentMode: ThemeMode =
+    mounted && (theme === "light" || theme === "dark" || theme === "system") ? theme : "system";
 
-    if (!document.startViewTransition || reduce) {
-      setTheme(next);
+  const cycleTheme = () => {
+    if (variant === "icon") {
+      setTheme(resolvedTheme === "dark" ? "light" : "dark");
       return;
     }
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-    // Kelas penanda: mematikan fade transisi-rute bawaan (globals.css)
-    // supaya hanya animasi lingkaran yang terlihat.
-    root.classList.add("theme-vt");
-    const vt = document.startViewTransition(() => {
-      // Terapkan kelas langsung agar snapshot "baru" sudah bertema baru.
-      root.classList.remove("light", "dark");
-      root.classList.add(next);
-      root.style.colorScheme = next;
-      flushSync(() => setTheme(next));
-    });
-
-    vt.ready
-      .then(() => {
-        root.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${radius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 700,
-            easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          }
-        );
-      })
-      .catch(() => {});
-    // Klik beruntun: hanya transisi terakhir yang boleh mencabut penanda.
-    currentTransition = vt;
-    vt.finished.finally(() => {
-      if (currentTransition === vt) root.classList.remove("theme-vt");
-    });
+    const idx = CYCLE.indexOf(currentMode);
+    const next = CYCLE[(idx + 1) % CYCLE.length];
+    setTheme(next);
   };
 
+  const iconName =
+    variant === "sidebar"
+      ? currentMode === "light"
+        ? "sun"
+        : currentMode === "dark"
+          ? "moon"
+          : "monitor"
+      : mounted && resolvedTheme === "dark"
+        ? "sun"
+        : "moon";
+
+  if (variant === "sidebar") {
+    const label = mounted ? LABEL[currentMode] : "Tema";
+    return (
+      <button
+        type="button"
+        onClick={cycleTheme}
+        className={cn(
+          "tombol-util",
+          collapsed && "w-full justify-center px-0",
+          className
+        )}
+        title={`Tema: ${label} (klik untuk ganti)`}
+        aria-label={`Tema saat ini ${label}. Klik untuk mengganti tema`}
+      >
+        <SikapIcon name={iconName} size={15} />
+        {!collapsed && <span>{label}</span>}
+      </button>
+    );
+  }
+
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      className="relative overflow-hidden"
-      onClick={toggle}
+    <button
+      type="button"
+      onClick={cycleTheme}
+      className={cn(
+        "tombol-ikon",
+        className
+      )}
+      aria-label="Ganti tema terang atau gelap"
+      title="Ganti tema"
     >
-      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all duration-300 dark:-rotate-90 dark:scale-0" style={{ color: 'var(--warning)' }} />
-      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all duration-300 dark:rotate-0 dark:scale-100" style={{ color: 'var(--primary)' }} />
-      <span className="sr-only">Ganti tema terang/gelap</span>
-    </Button>
+      <SikapIcon name={iconName} size={17} />
+    </button>
   );
 }

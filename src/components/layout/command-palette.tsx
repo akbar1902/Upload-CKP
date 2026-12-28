@@ -15,33 +15,7 @@ import type { Route } from 'next';
 import { useTheme } from 'next-themes';
 import { useAuth } from '@/hooks/use-auth';
 import { runSafeRead } from '@/lib/supabase/read';
-import { cn } from '@/lib/utils';
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  Boxes,
-  Calendar,
-  CheckCircle2,
-  CornerDownLeft,
-  FileDown,
-  FileText,
-  LayoutDashboard,
-  Lock,
-  LogOut,
-  Moon,
-  RefreshCw,
-  Search,
-  Sun,
-  Upload,
-  User as UserIcon,
-  Users,
-  Zap,
-} from 'lucide-react';
-
-/* ═══════════════════════════════════════════════════════════
-   Context — supaya tombol mana pun bisa membuka palette
-   ═══════════════════════════════════════════════════════════ */
+import { SikapIcon, type SikapIconName } from '@/components/ui/sikap-icon';
 
 interface CommandPaletteContextType {
   open: () => void;
@@ -61,10 +35,6 @@ export function useCommandPalette() {
   return useContext(CommandPaletteContext);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   Types
-   ═══════════════════════════════════════════════════════════ */
-
 type CmdGroup = 'Navigasi' | 'Aksi' | 'Pegawai' | 'CKP';
 
 interface CommandItem {
@@ -73,7 +43,7 @@ interface CommandItem {
   label: string;
   hint?: string;
   keywords?: string;
-  icon: React.ElementType;
+  icon: SikapIconName;
   run: () => void;
 }
 
@@ -93,10 +63,6 @@ interface SearchUser {
   unit_kerja: string | null;
   role: string;
 }
-
-/* ═══════════════════════════════════════════════════════════
-   Helpers
-   ═══════════════════════════════════════════════════════════ */
 
 const BULAN_FULL = [
   '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -120,7 +86,6 @@ function scoreMatch(text: string, query: string): number {
   if (t === q) return 100;
   if (t.startsWith(q)) return 80;
   if (t.includes(q)) return 60;
-  // Subsequence fuzzy match (mis. "uplckp" → "Upload CKP")
   let ti = 0;
   let matched = 0;
   for (const ch of q) {
@@ -132,7 +97,6 @@ function scoreMatch(text: string, query: string): number {
   return matched === q.length ? 30 : 0;
 }
 
-/** Bungkus potongan yang cocok dengan <mark> untuk highlight. */
 function highlight(text: string, query: string) {
   if (!query.trim()) return text;
   const idx = text.toLowerCase().indexOf(query.toLowerCase());
@@ -142,8 +106,8 @@ function highlight(text: string, query: string) {
       {text.slice(0, idx)}
       <mark
         style={{
-          background: 'var(--primary-soft)',
-          color: 'var(--primary)',
+          background: 'var(--aksen-lembut)',
+          color: 'var(--aksen-tinta)',
           borderRadius: 4,
           padding: '0 2px',
         }}
@@ -155,10 +119,6 @@ function highlight(text: string, query: string) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════
-   Provider + Palette
-   ═══════════════════════════════════════════════════════════ */
-
 export function CommandPaletteProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -166,18 +126,14 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
   const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => setIsOpen((o) => !o), []);
 
-  // Shortcut global: Ctrl/Cmd + K
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // `e.key` bisa undefined pada event sintetis/beberapa IME —
-      // akses `.toLowerCase()` langsung pernah melempar TypeError.
       const isK = typeof e.key === 'string' && e.key.toLowerCase() === 'k';
       if ((e.metaKey || e.ctrlKey) && isK) {
         e.preventDefault();
         setIsOpen((o) => !o);
       }
     };
-    // Dukung pemanggilan dari luar (mis. event kustom)
     const onEvent = () => setIsOpen(true);
     window.addEventListener('keydown', onKey);
     window.addEventListener('sikap:command-palette', onEvent);
@@ -200,10 +156,13 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
   );
 }
 
+/**
+ * Pencarian cepat (Ctrl+K) — 0ms instant open/close sesuai Emil Kowalski Frequency Gate.
+ */
 function CommandPalette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { user, signOut } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -218,14 +177,10 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   const isPimpinan = role === 'pimpinan' || role === 'admin';
   const isKetua = role === 'ketua_tim' || isPimpinan;
 
-  // Fokus ke input saat dibuka
   useEffect(() => {
-    const t = setTimeout(() => inputRef.current?.focus(), 30);
-    return () => clearTimeout(t);
+    inputRef.current?.focus();
   }, []);
 
-  // Kembalikan fokus ke elemen pemicu saat palette ditutup — tanpa ini
-  // pengguna keyboard kehilangan "pivot" dan harus klik lagi.
   useEffect(() => {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     return () => {
@@ -235,7 +190,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  // Kunci scroll body
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -244,7 +198,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  // Muat data pencarian global (sekali per buka)
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
@@ -260,7 +213,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
             .order('bulan', { ascending: false })
             .limit(isPimpinan ? 150 : 60);
 
-          // Tipe builder Supabase tidak persis Promise — pakai any[] agar aman.
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const queries: any[] = [uploadsQuery];
           if (isPimpinan) {
@@ -282,11 +234,10 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
 
         if (cancelled) return;
 
-        // Anggota hanya melihat upload miliknya sendiri
         setUploads(isPimpinan ? result.upData : result.upData.filter((u) => u.user_id === user.id));
         if (result.usData) setPeople(result.usData);
       } catch {
-        /* gagal memuat hasil pencarian tidak boleh memblokir palette */
+        /* abaikan */
       } finally {
         if (!cancelled) setLoadingData(false);
       }
@@ -306,106 +257,103 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     [onClose, router]
   );
 
-  /* ── Command registry ─────────────────────────────────── */
   const commands = useMemo<CommandItem[]>(() => {
     const items: CommandItem[] = [];
 
-    // Navigasi
     if (role === 'admin') {
       items.push(
-        { id: 'nav-admin', group: 'Navigasi', label: 'Monitoring CKP', icon: LayoutDashboard, run: () => go('/admin') },
-        { id: 'nav-pegawai-admin', group: 'Navigasi', label: 'Kepegawaian', keywords: 'user pegawai', icon: Users, run: () => go('/admin/pegawai') },
-        { id: 'nav-rk-admin', group: 'Navigasi', label: 'Rencana Kinerja (Admin)', keywords: 'rk', icon: FileText, run: () => go('/admin/rk') },
-        { id: 'nav-export-admin', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: FileDown, run: () => go('/admin/export-penilaian') },
-        { id: 'nav-periode', group: 'Navigasi', label: 'Pengaturan Periode', keywords: 'kunci bulan', icon: Lock, run: () => go('/admin/periode') },
-        { id: 'nav-logs', group: 'Navigasi', label: 'Log Aktivitas', keywords: 'audit', icon: Zap, run: () => go('/admin/logs') },
+        { id: 'nav-admin', group: 'Navigasi', label: 'Monitoring CKP', icon: 'monitoring', run: () => go('/admin') },
+        { id: 'nav-pegawai-admin', group: 'Navigasi', label: 'Kepegawaian', keywords: 'user pegawai', icon: 'users', run: () => go('/admin/pegawai') },
+        { id: 'nav-rk-admin', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: 'rk', run: () => go('/admin/rk') },
+        { id: 'nav-export-admin', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: 'evaluasi', run: () => go('/admin/export-penilaian') },
+        { id: 'nav-periode', group: 'Navigasi', label: 'Pengaturan Periode', keywords: 'kunci bulan', icon: 'lock', run: () => go('/admin/periode') },
+        { id: 'nav-logs', group: 'Navigasi', label: 'Log Aktivitas', keywords: 'audit', icon: 'zap', run: () => go('/admin/logs') },
       );
     } else if (isPimpinan) {
       items.push(
-        { id: 'nav-pimpinan', group: 'Navigasi', label: 'Dashboard Pimpinan', icon: LayoutDashboard, run: () => go('/pimpinan') },
-        { id: 'nav-ketua', group: 'Navigasi', label: 'Dashboard Ketua Tim', icon: LayoutDashboard, run: () => go('/ketua_tim') },
-        { id: 'nav-monitoring-ckp', group: 'Navigasi', label: 'Monitoring CKP', keywords: 'monitoring ckp rekap pegawai', icon: LayoutDashboard, run: () => go('/monitoring') },
-        { id: 'nav-data-pegawai', group: 'Navigasi', label: 'Data Pegawai', keywords: 'user', icon: Users, run: () => go('/pimpinan/pegawai') },
-        { id: 'nav-export', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: FileDown, run: () => go('/admin/export-penilaian') },
-        { id: 'nav-monitoring', group: 'Navigasi', label: 'Monitoring Penilaian', keywords: 'tunggakan', icon: Users, run: () => go('/pimpinan/monitoring-penilaian') },
-        { id: 'nav-approval', group: 'Navigasi', label: 'Persetujuan Cepat', keywords: 'approve', icon: CheckCircle2, run: () => go('/pimpinan/approval') },
-        { id: 'nav-rk', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: FileText, run: () => go('/rencana_kinerja') },
+        { id: 'nav-pimpinan', group: 'Navigasi', label: 'Dashboard Pimpinan', icon: 'dashboard', run: () => go('/pimpinan') },
+        { id: 'nav-ketua', group: 'Navigasi', label: 'Dashboard Ketua Tim', icon: 'users', run: () => go('/ketua_tim') },
+        { id: 'nav-monitoring-ckp', group: 'Navigasi', label: 'Monitoring CKP', keywords: 'monitoring ckp rekap pegawai', icon: 'monitoring', run: () => go('/monitoring') },
+        { id: 'nav-data-pegawai', group: 'Navigasi', label: 'Data Pegawai', keywords: 'user', icon: 'users', run: () => go('/pimpinan/pegawai') },
+        { id: 'nav-export', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: 'evaluasi', run: () => go('/admin/export-penilaian') },
+        { id: 'nav-monitoring', group: 'Navigasi', label: 'Monitoring Penilaian', keywords: 'tunggakan', icon: 'users', run: () => go('/pimpinan/monitoring-penilaian') },
+        { id: 'nav-approval', group: 'Navigasi', label: 'Persetujuan Cepat', keywords: 'approve', icon: 'check', run: () => go('/pimpinan/approval') },
+        { id: 'nav-rk', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: 'rk', run: () => go('/rencana_kinerja') },
       );
     } else if (isKetua) {
       items.push(
-        { id: 'nav-ketua', group: 'Navigasi', label: 'Dashboard Ketua Tim', icon: LayoutDashboard, run: () => go('/ketua_tim') },
-        { id: 'nav-pegawai', group: 'Navigasi', label: 'Dashboard Anggota', icon: LayoutDashboard, run: () => go('/pegawai') },
-        { id: 'nav-monitoring-ckp', group: 'Navigasi', label: 'Monitoring CKP', keywords: 'monitoring ckp rekap pegawai', icon: LayoutDashboard, run: () => go('/monitoring') },
-        { id: 'nav-upload', group: 'Navigasi', label: 'Upload CKP', keywords: 'unggah excel', icon: Upload, run: () => go('/pegawai/upload') },
-        { id: 'nav-evaluasi', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: FileDown, run: () => go('/pegawai/evaluasi-penilaian') },
-        { id: 'nav-rk', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: FileText, run: () => go('/rencana_kinerja') },
+        { id: 'nav-ketua', group: 'Navigasi', label: 'Dashboard Ketua Tim', icon: 'users', run: () => go('/ketua_tim') },
+        { id: 'nav-pegawai', group: 'Navigasi', label: 'Dashboard Anggota', icon: 'dashboard', run: () => go('/pegawai') },
+        { id: 'nav-monitoring-ckp', group: 'Navigasi', label: 'Monitoring CKP', keywords: 'monitoring ckp rekap pegawai', icon: 'monitoring', run: () => go('/monitoring') },
+        { id: 'nav-buat', group: 'Navigasi', label: 'Buat CKP', keywords: 'draf baru', icon: 'buatCkp', run: () => go('/pegawai/buat-ckp') },
+        { id: 'nav-upload', group: 'Navigasi', label: 'Upload CKP', keywords: 'unggah excel', icon: 'upload', run: () => go('/pegawai/upload') },
+        { id: 'nav-evaluasi', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: 'evaluasi', run: () => go('/pegawai/evaluasi-penilaian') },
+        { id: 'nav-rk', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: 'rk', run: () => go('/rencana_kinerja') },
       );
     } else {
       items.push(
-        { id: 'nav-pegawai', group: 'Navigasi', label: 'Dashboard Anggota', icon: LayoutDashboard, run: () => go('/pegawai') },
-        { id: 'nav-monitoring-ckp', group: 'Navigasi', label: 'Monitoring CKP', keywords: 'monitoring ckp rekap pegawai', icon: LayoutDashboard, run: () => go('/monitoring') },
-        { id: 'nav-upload', group: 'Navigasi', label: 'Upload CKP', keywords: 'unggah excel', icon: Upload, run: () => go('/pegawai/upload') },
-        { id: 'nav-evaluasi', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: FileDown, run: () => go('/pegawai/evaluasi-penilaian') },
-        { id: 'nav-rk', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: FileText, run: () => go('/rencana_kinerja') },
+        { id: 'nav-pegawai', group: 'Navigasi', label: 'Dashboard Anggota', icon: 'dashboard', run: () => go('/pegawai') },
+        { id: 'nav-monitoring-ckp', group: 'Navigasi', label: 'Monitoring CKP', keywords: 'monitoring ckp rekap pegawai', icon: 'monitoring', run: () => go('/monitoring') },
+        { id: 'nav-buat', group: 'Navigasi', label: 'Buat CKP', keywords: 'draf baru', icon: 'buatCkp', run: () => go('/pegawai/buat-ckp') },
+        { id: 'nav-upload', group: 'Navigasi', label: 'Upload CKP', keywords: 'unggah excel', icon: 'upload', run: () => go('/pegawai/upload') },
+        { id: 'nav-evaluasi', group: 'Navigasi', label: 'Evaluasi Penilaian', keywords: 'export pdf', icon: 'evaluasi', run: () => go('/pegawai/evaluasi-penilaian') },
+        { id: 'nav-rk', group: 'Navigasi', label: 'Rencana Kinerja', keywords: 'rk', icon: 'rk', run: () => go('/rencana_kinerja') },
       );
     }
 
-    // Semua peran: pusat unduhan + panduan + integrasi CKP App.
     items.push({
       id: 'nav-ckp-app',
       group: 'Navigasi',
       label: 'All in CKP App',
       keywords: 'integrasi unduh download node.js panduan hubungkan ckp app',
-      icon: Boxes,
+      icon: 'apps',
       run: () => go('/pegawai/integrasi'),
     });
 
-    // Aksi
     if (!isPimpinan) {
       items.push({
-        id: 'act-upload', group: 'Aksi', label: 'Upload CKP Baru', keywords: 'unggah excel tambah', icon: Upload,
+        id: 'act-upload', group: 'Aksi', label: 'Upload CKP baru', keywords: 'unggah excel tambah', icon: 'upload',
         run: () => go('/pegawai/upload'),
       });
     }
     items.push({
       id: 'act-theme', group: 'Aksi',
-      label: theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap',
+      label: resolvedTheme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap',
       keywords: 'tema dark light mode',
-      icon: theme === 'dark' ? Sun : Moon,
+      icon: resolvedTheme === 'dark' ? 'sun' : 'moon',
       run: () => {
-        setTheme(theme === 'dark' ? 'light' : 'dark');
+        setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
         onClose();
       },
     });
     items.push({
-      id: 'act-password', group: 'Aksi', label: 'Ganti Password', keywords: 'password sandi keamanan', icon: Lock,
+      id: 'act-password', group: 'Aksi', label: 'Ganti kata sandi', keywords: 'password sandi keamanan', icon: 'lock',
       run: () => {
         onClose();
         window.dispatchEvent(new Event('sikap:change-password'));
       },
     });
     items.push({
-      id: 'act-refresh', group: 'Aksi', label: 'Muat Ulang Halaman', keywords: 'refresh reload', icon: RefreshCw,
+      id: 'act-refresh', group: 'Aksi', label: 'Muat ulang halaman', keywords: 'refresh reload', icon: 'refresh',
       run: () => {
         onClose();
         router.refresh();
       },
     });
     items.push({
-      id: 'act-logout', group: 'Aksi', label: 'Keluar', keywords: 'logout sign out', icon: LogOut,
+      id: 'act-logout', group: 'Aksi', label: 'Keluar', keywords: 'logout sign out', icon: 'logout',
       run: () => void signOut(),
     });
 
-    // Hasil data
     for (const p of people) {
-      const subtitle = [p.nip ? `NIP ${p.nip}` : null, p.unit_kerja].filter(Boolean).join(' · ');
+      const subtitle = [p.nip ? `NIP ${p.nip}` : null, p.unit_kerja].filter(Boolean).join(' — ');
       items.push({
         id: `people-${p.id}`,
         group: 'Pegawai',
         label: p.full_name,
         hint: subtitle || undefined,
         keywords: `${p.full_name} ${p.nip ?? ''} ${p.unit_kerja ?? ''}`,
-        icon: UserIcon,
+        icon: 'user',
         run: () => go(`/pimpinan/pegawai/${p.id}`),
       });
     }
@@ -417,23 +365,21 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         id: `upload-${u.id}`,
         group: 'CKP',
         label: `CKP ${period}`,
-        hint: `${STATUS_LABEL[u.status] ?? u.status}${u.file_name ? ` · ${u.file_name}` : ''}`,
+        hint: [STATUS_LABEL[u.status] ?? u.status, u.file_name].filter(Boolean).join(' — '),
         keywords: `${period} ${u.tahun} ${u.file_name ?? ''} ${STATUS_LABEL[u.status] ?? ''}`,
-        icon: Calendar,
+        icon: 'calendar',
         run: () => go(href),
       });
     }
 
     return items;
-  }, [role, isPimpinan, isKetua, theme, people, uploads, go, onClose, setTheme, signOut, router]);
+  }, [role, isPimpinan, isKetua, resolvedTheme, people, uploads, go, onClose, setTheme, signOut, router]);
 
-  /* ── Filter + sort ────────────────────────────────────── */
   const filtered = useMemo(() => {
     const q = query.trim();
     const withScore = commands
       .map((c) => {
         if (!q) {
-          // Tanpa query: prioritaskan Navigasi & Aksi, batasi hasil data
           const base = c.group === 'Navigasi' ? 50 : c.group === 'Aksi' ? 40 : 20;
           return { c, s: base };
         }
@@ -448,7 +394,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       .sort((a, b) => b.s - a.s);
 
     if (!q) {
-      // batasi agar tidak membanjiri: maks 6 per grup data
       const counts: Record<string, number> = {};
       return withScore
         .filter(({ c }) => {
@@ -461,7 +406,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     return withScore.slice(0, 40).map((x) => x.c);
   }, [commands, query]);
 
-  // Kelompokkan untuk render
   const grouped = useMemo(() => {
     const order: CmdGroup[] = ['Navigasi', 'Aksi', 'Pegawai', 'CKP'];
     const map = new Map<CmdGroup, CommandItem[]>();
@@ -474,7 +418,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
 
   const flat = useMemo(() => grouped.flatMap((g) => g.items), [grouped]);
 
-  // Jaga item aktif tetap terlihat
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`);
     el?.scrollIntoView({ block: 'nearest' });
@@ -499,27 +442,31 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   const showEmpty = !loadingData && flat.length === 0;
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-start justify-center p-4 sm:pt-[12vh]">
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-[400] flex items-start justify-center p-4 sm:pt-[12vh]">
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-md sikap-fade-in"
+        className="fixed inset-0"
+        style={{ background: 'var(--scrim)' }}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Panel */}
       <div
-        className="relative w-full max-w-[620px] rounded-[24px] overflow-hidden neu-raised-lg sikap-pop-in"
+        className="relative w-full max-w-[560px] rounded-[16px] overflow-hidden"
+        style={{
+          background: 'var(--permukaan)',
+          border: '1px solid var(--garis-kuat)',
+          boxShadow: 'var(--bayang-modal)',
+        }}
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian cepat"
       >
         {/* Input */}
         <div
-          className="flex items-center gap-3 px-5 py-4"
-          style={{ borderBottom: '1px solid var(--border-soft)' }}
+          className="flex items-center gap-3 px-4 py-3.5"
+          style={{ borderBottom: '1px solid var(--garis)' }}
         >
-          <Search size={18} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
+          <SikapIcon name="search" size={17} style={{ color: 'var(--redup)' }} />
           <input
             ref={inputRef}
             value={query}
@@ -529,77 +476,78 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
             }}
             onKeyDown={onKeyDown}
             placeholder="Cari halaman, pegawai, periode CKP, atau aksi…"
-            className="flex-1 bg-transparent outline-none text-[15px]"
-            style={{ color: 'var(--text-primary)', border: 'none' }}
+            className="flex-1 bg-transparent outline-none text-[14px]"
+            style={{ color: 'var(--tinta)', border: 'none' }}
             aria-label="Kata kunci pencarian"
             autoComplete="off"
             spellCheck={false}
           />
           <kbd
-            className="hidden sm:inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
-            style={{ background: 'var(--neu-surface-2)', color: 'var(--text-tertiary)', boxShadow: 'var(--neu-inset-sm)' }}
+            className="mono hidden sm:inline-flex items-center rounded-[6px] px-1.5 py-0.5 text-[10.5px] font-medium"
+            style={{
+              background: 'var(--permukaan-halus)',
+              color: 'var(--redup)',
+              border: '1px solid var(--garis)',
+            }}
           >
-            ESC
+            Esc
           </kbd>
         </div>
 
-        {/* Hasil */}
-        <div ref={listRef} className="max-h-[52vh] overflow-y-auto py-2">
+        {/* Daftar hasil */}
+        <div ref={listRef} className="max-h-[52vh] overflow-y-auto py-2 px-2">
           {loadingData && flat.length === 0 ? (
-            <div className="flex items-center gap-2 px-5 py-8 justify-center text-[13px]"
-                 style={{ color: 'var(--text-tertiary)' }}>
-              <RefreshCw size={14} className="animate-spin" /> Memuat data…
+            <div
+              className="flex items-center gap-2 px-4 py-8 justify-center text-[13px]"
+              style={{ color: 'var(--redup)' }}
+            >
+              Memuat data…
             </div>
           ) : showEmpty ? (
-            <div className="px-5 py-10 text-center">
-              <p className="text-[14px] font-medium" style={{ color: 'var(--text-primary)' }}>
+            <div className="px-4 py-10 text-center">
+              <p className="text-[14px] font-medium" style={{ color: 'var(--tinta)' }}>
                 Tidak ada hasil untuk “{query}”
               </p>
-              <p className="text-[12px] mt-1" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-[12.5px] mt-1" style={{ color: 'var(--redup)' }}>
                 Coba kata kunci lain seperti nama pegawai atau periode.
               </p>
             </div>
           ) : (
             grouped.map(({ group, items }) => (
-              <div key={group} className="mb-1">
+              <div key={group} className="mb-2 last:mb-0">
                 <p
-                  className="px-5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.1em]"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  className="px-2.5 pt-1.5 pb-1 text-[12px] font-medium"
+                  style={{ color: 'var(--redup)' }}
                 >
                   {group}
                 </p>
                 {items.map((item) => {
                   const index = flat.indexOf(item);
                   const active = index === activeIndex;
-                  const Icon = item.icon;
                   return (
                     <button
                       key={item.id}
+                      type="button"
                       data-index={index}
                       onMouseMove={() => setActiveIndex(index)}
                       onClick={item.run}
-                      className={cn(
-                        'w-full flex items-center gap-3 px-4 mx-2 rounded-xl text-left transition-colors'
-                      )}
+                      className="w-full flex items-center gap-3 px-2.5 py-2 rounded-[10px] text-left"
                       style={{
-                        width: 'calc(100% - 16px)',
-                        padding: '10px 12px',
-                        background: active ? 'var(--primary-soft)' : 'transparent',
-                        color: active ? 'var(--primary)' : 'var(--text-primary)',
+                        background: active ? 'var(--permukaan-halus)' : 'transparent',
+                        color: 'var(--tinta)',
                       }}
                       role="option"
                       aria-selected={active}
                     >
                       <span
-                        className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                        className="w-7 h-7 rounded-[8px] flex items-center justify-center flex-shrink-0"
                         style={{
-                          background: active ? 'var(--card-bg)' : 'var(--neu-surface-2)',
-                          color: active ? 'var(--primary)' : 'var(--text-secondary)',
-                          boxShadow: 'var(--neu-inset-sm)',
+                          background: active ? 'var(--aksen-lembut)' : 'var(--permukaan-halus)',
+                          color: active ? 'var(--aksen-tinta)' : 'var(--sekunder)',
                         }}
                         aria-hidden="true"
                       >
-                        <Icon size={15} />
+                        <SikapIcon name={item.icon} size={15} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13.5px] font-medium truncate">
@@ -607,15 +555,19 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
                         </span>
                         {item.hint && (
                           <span
-                            className="block text-[11px] truncate"
-                            style={{ color: active ? 'var(--primary)' : 'var(--text-tertiary)', opacity: 0.85 }}
+                            className="block text-[12px] truncate"
+                            style={{ color: 'var(--redup)' }}
                           >
                             {item.hint}
                           </span>
                         )}
                       </span>
                       {active && (
-                        <CornerDownLeft size={13} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+                        <SikapIcon
+                          name="enter"
+                          size={14}
+                          style={{ color: 'var(--aksen-tinta)' }}
+                        />
                       )}
                     </button>
                   );
@@ -627,23 +579,36 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
 
         {/* Footer */}
         <div
-          className="flex items-center justify-between gap-3 px-5 py-2.5 text-[11px]"
-          style={{ borderTop: '1px solid var(--border-soft)', color: 'var(--text-tertiary)' }}
+          className="flex items-center justify-between gap-3 px-4 py-2.5 text-[11.5px]"
+          style={{ borderTop: '1px solid var(--garis)', color: 'var(--redup)' }}
         >
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded" style={{ background: 'var(--neu-surface-2)', boxShadow: 'var(--neu-inset-sm)' }}><ArrowUp size={9} /></kbd>
-              <kbd className="px-1 py-0.5 rounded" style={{ background: 'var(--neu-surface-2)', boxShadow: 'var(--neu-inset-sm)' }}><ArrowDown size={9} /></kbd>
-              navigasi
+              <kbd
+                className="mono px-1 py-0.5 rounded-[5px] inline-flex items-center"
+                style={{ background: 'var(--permukaan-halus)', border: '1px solid var(--garis)' }}
+              >
+                <SikapIcon name="arrowUp" size={10} />
+              </kbd>
+              <kbd
+                className="mono px-1 py-0.5 rounded-[5px] inline-flex items-center"
+                style={{ background: 'var(--permukaan-halus)', border: '1px solid var(--garis)' }}
+              >
+                <SikapIcon name="arrowDown" size={10} />
+              </kbd>
+              <span>navigasi</span>
             </span>
             <span className="hidden sm:flex items-center gap-1">
-              <kbd className="px-1 py-0.5 rounded" style={{ background: 'var(--neu-surface-2)', boxShadow: 'var(--neu-inset-sm)' }}><CornerDownLeft size={9} /></kbd>
-              buka
+              <kbd
+                className="mono px-1 py-0.5 rounded-[5px] inline-flex items-center"
+                style={{ background: 'var(--permukaan-halus)', border: '1px solid var(--garis)' }}
+              >
+                <SikapIcon name="enter" size={10} />
+              </kbd>
+              <span>buka</span>
             </span>
           </span>
-          <span className="flex items-center gap-1.5 font-medium" style={{ color: 'var(--primary)' }}>
-            SIKAP <ArrowRight size={10} /> Cari Cepat
-          </span>
+          <span style={{ color: 'var(--sekunder)' }}>SIKAP</span>
         </div>
       </div>
     </div>,

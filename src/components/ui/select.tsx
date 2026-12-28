@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
+import { SikapIcon } from "@/components/ui/sikap-icon";
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   options: { value: string; label: string }[];
@@ -8,14 +8,21 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, options, placeholder, ...props }, ref) => {
+  ({ className, options, placeholder, style, ...props }, ref) => {
     return (
       <div className="relative">
         <select
           className={cn(
-            "neu-field flex h-12 w-full appearance-none rounded-xl border border-[var(--sand-border)] bg-[var(--card-bg)] px-4 py-3 pr-10 text-[15px] text-[var(--text-primary)] transition-all duration-200 focus:outline-none focus:border-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50",
+            "block h-9 w-full appearance-none rounded-[10px] border border-[var(--garis-input)] bg-[var(--permukaan)] px-3 py-1.5 pr-8 text-[13.5px] text-[var(--tinta)] transition-[border-color] duration-150 focus:outline-none focus:border-[var(--aksen-cerah)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aksen-lembut)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
             className
           )}
+          style={{
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            appearance: "none",
+            backgroundImage: "none",
+            ...style,
+          }}
           ref={ref}
           {...props}
         >
@@ -30,7 +37,12 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             </option>
           ))}
         </select>
-        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-tertiary)] pointer-events-none" />
+        <SikapIcon
+          name="chevronDown"
+          size={14}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          style={{ color: "var(--redup)" }}
+        />
       </div>
     );
   }

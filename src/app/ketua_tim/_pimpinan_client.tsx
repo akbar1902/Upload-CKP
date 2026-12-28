@@ -21,6 +21,7 @@ import {
 import { EmptyState } from '@/components/ui/empty-state';
 
 import { KPICard } from '@/components/dashboard/kpi-card';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import { StatusLabel } from '@/components/dashboard/status-badge';
 import { PegawaiCard, PegawaiCardSkeleton, type PegawaiRow } from '@/components/dashboard/pegawai-card';
 import { FetchingBar, FetchingOverlay } from '@/components/dashboard/filter-loading';
@@ -30,15 +31,14 @@ import { getAllDinilaiPimpinanUserIds } from '@/lib/penilai';
 function CompletionWidget({ uploaded, total, loading }: { uploaded: number; total: number; loading: boolean }) {
   return (
     <KPICard
-      icon={<Users size={18} />}
+      icon={<SikapIcon name="users" size={17} />}
       value={
         <div className="flex items-baseline gap-1">
           <span>{uploaded}</span>
-          <span className="text-base font-normal" style={{ color: 'var(--text-tertiary)' }}>/{total}</span>
+          <span className="text-base font-normal" style={{ color: 'var(--redup)' }}>/{total}</span>
         </div>
       }
-      label="Tingkat Pelaporan"
-      sub="pegawai melapor"
+      label="Tingkat pelaporan"
       loading={loading}
     />
   );
@@ -386,20 +386,22 @@ export default function PimpinanKetuaTimDashboardClient() {
         </div>
 
         {/* ── KPI Cards ─────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <CompletionWidget uploaded={uploadedCount} total={totalPegawai} loading={loading} />
-          <KPICard icon={<Clock size={18} style={{ color: 'var(--warning)' }} />} value={pendingCount} label="Menunggu Review" sub="Perlu diproses" iconBg="var(--warning-soft)" loading={loading} />
-          <KPICard icon={<CheckCircle2 size={18} style={{ color: 'var(--success)' }} />} value={approvedCount} label="Disetujui" sub="Bulan ini" iconBg="var(--success-soft)" loading={loading} />
-          <KPICard icon={<TrendingUp size={18} style={{ color: 'var(--primary)' }} />} value={`${avgCapaian}%`} label="Rata-rata Capaian" sub="Tim bulan ini" iconBg="var(--primary-soft)" loading={loading} />
+          <KPICard icon={<SikapIcon name="clock" size={17} />} value={pendingCount} label="Menunggu review" loading={loading} tone={pendingCount > 0 ? 'attention' : 'default'} />
+          <KPICard icon={<SikapIcon name="check" size={17} />} value={approvedCount} label="Disetujui" loading={loading} />
+          <KPICard icon={<SikapIcon name="trend" size={17} />} value={`${avgCapaian}%`} label="Rata-rata capaian" loading={loading} />
         </div>
 
         {/* ── Rekap per Pegawai section ─────────────── */}
         <div className="relative">
           <FetchingOverlay show={isFiltering} label={`Memuat ${getPeriodName(bulan)} ${tahun}…`} />
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-[17px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>Rekap per Pegawai</h3>
-              <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>{filteredRows.length} pegawai ditampilkan</p>
+              <h3 className="text-[16.5px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>Rekap per pegawai</h3>
+              {(searchQuery || statusFilter !== 'all') && (
+                <p className="angka-tabular text-[12.5px] mt-0.5" style={{ color: 'var(--redup)' }}>{filteredRows.length} hasil ditemukan</p>
+              )}
             </div>
             <Link
               href="/pimpinan/pegawai"

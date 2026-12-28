@@ -1,21 +1,11 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-/* ─── Primitives tabel bersama (memakai token semantik) ─────
-   Ringan, tanpa dependency tabel eksternal. Gunakan DataTable
-   sebagai wrapper untuk scroll horizontal + state loading/kosong,
-   lalu susun isinya dengan Table/TableHeader/TableBody/dst. */
-
 export interface DataTableProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Tampilkan baris skeleton saat data sedang dimuat. */
   isLoading?: boolean;
-  /** Jumlah baris skeleton (default 5). */
   skeletonRows?: number;
-  /** Jumlah kolom skeleton (default 4). */
   skeletonCols?: number;
-  /** Bila true dan `emptyState` diisi, isi tabel diganti empty state. */
   isEmpty?: boolean;
-  /** Konten yang tampil saat data kosong (mis. <EmptyState />). */
   emptyState?: React.ReactNode;
 }
 
@@ -31,8 +21,8 @@ export function DataTable({
 }: DataTableProps) {
   return (
     <div
-      className={cn("overflow-x-auto rounded-xl border", className)}
-      style={{ borderColor: "var(--border)", background: "var(--card-bg)" }}
+      className={cn("overflow-x-auto rounded-[16px] border", className)}
+      style={{ borderColor: "var(--garis)", background: "var(--permukaan)" }}
       {...props}
     >
       {isLoading ? (
@@ -41,9 +31,9 @@ export function DataTable({
             {Array.from({ length: skeletonRows }).map((_, rowIdx) => (
               <TableRow key={rowIdx} className="hover:bg-transparent" aria-hidden="true">
                 {Array.from({ length: skeletonCols }).map((_, colIdx) => (
-                  <TableCell key={colIdx} className="py-4">
+                  <TableCell key={colIdx} className="py-3.5">
                     <div
-                      className="skeleton h-4"
+                      className="skeleton h-3.5"
                       style={{ width: `${[72, 48, 60, 40, 56][colIdx % 5]}%`, minWidth: 56 }}
                     />
                   </TableCell>
@@ -64,7 +54,7 @@ export function DataTable({
 export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
   return (
     <table
-      className={cn("w-full text-left text-[13px] border-collapse tabular-nums", className)}
+      className={cn("w-full text-left text-[13.5px] border-collapse tabular-nums", className)}
       {...props}
     />
   );
@@ -73,8 +63,12 @@ export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableEle
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn("text-[12px] sticky top-0 z-[1]", className)}
-      style={{ background: "var(--bg-secondary)", color: "var(--text-secondary)" }}
+      className={cn("text-[12.5px] sticky top-0 z-[2]", className)}
+      style={{
+        background: "var(--permukaan-halus)",
+        color: "var(--sekunder)",
+        borderBottom: "1px solid var(--garis-kuat)",
+      }}
       {...props}
     />
   );
@@ -92,10 +86,10 @@ export function TableRow({
   return (
     <tr
       className={cn(
-        "border-b last:border-b-0 transition-colors hover:bg-[var(--sand-subtle)]",
+        "border-b last:border-b-0 transition-colors duration-100 hover:bg-[var(--permukaan-halus)]",
         className
       )}
-      style={{ borderColor: "var(--border)", ...style }}
+      style={{ borderColor: "var(--garis)", ...style }}
       {...props}
     />
   );
@@ -107,7 +101,7 @@ export function TableHead({
 }: React.ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={cn("px-4 py-3 text-left font-medium whitespace-nowrap", className)}
+      className={cn("px-4 py-2.5 text-left font-medium whitespace-nowrap", className)}
       {...props}
     />
   );

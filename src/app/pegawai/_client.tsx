@@ -8,11 +8,7 @@ import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-quer
 import { Header } from '@/components/layout/header';
 import { getBulanName, getDefaultPeriod } from '@/lib/utils';
 import type { CKPUpload } from '@/types/database';
-import {
-  FileText, TrendingUp, CheckCircle2, Folder, Clock, Search,
-  ArrowUpDown, LayoutList, LayoutGrid, ChevronDown,
-  ArrowRight, WifiOff, RefreshCw, Trash2,
-} from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 
 // ── Helpers ────────────────────────────────────────────────
 const MONTH_ABBR = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN',
@@ -33,7 +29,7 @@ import { StatusHero, type HeroStatus } from '@/components/dashboard/status-hero'
 import { EmptyState } from '@/components/ui/empty-state';
 import type { Route } from 'next';
 import { StatusBadge } from '@/components/dashboard/status-badge';
-import { ActivityCard, ActivityCardSkeleton, type ActivityCardProps } from '@/components/dashboard/activity-card';
+import { ActivityTable, ActivityTableSkeleton, type ActivityCardProps } from '@/components/dashboard/activity-card';
 import { deleteCkpUploadAction } from '@/app/actions/ckp';
 import { toast } from 'sonner';
 
@@ -104,75 +100,73 @@ function ActivityGridCard({ upload, onDeleteSuccess }: ActivityCardProps) {
   };
 
   return (
-    <div className="kpi-card p-4 sm:p-6 flex flex-col gap-3 animate-scale-in">
-      <div className="flex items-center justify-between">
-        <div className="date-block flex" style={{ minWidth: 'unset', padding: '8px 10px' }}>
-          <span className="month" style={{ fontSize: '11px' }}>
-            {MONTH_FULL[upload.bulan]} {upload.tahun}
-          </span>
-        </div>
+    <div className="kpi-card p-4 sm:p-5 flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className="text-[12px] font-medium px-2.5 py-1 rounded-[8px]"
+          style={{ background: 'var(--permukaan-halus)', color: 'var(--tinta)' }}
+        >
+          {MONTH_FULL[upload.bulan]} {upload.tahun}
+        </span>
         <StatusBadge status={upload.status} />
       </div>
       <div>
-        <p className="text-[13px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
-          {upload.file_name || 'Tidak ada file'}
+        <p className="text-[13.5px] font-semibold truncate" style={{ color: 'var(--tinta)' }}>
+          {upload.file_name || 'Tanpa nama berkas'}
         </p>
-        <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="angka-tabular text-[12px] mt-0.5" style={{ color: 'var(--redup)' }}>
           {upload.total_entries} kegiatan
         </p>
       </div>
       <div>
         <div className="flex justify-between items-center mb-1.5">
-          <span className="text-[12px] font-medium" style={{ color: 'var(--text-tertiary)' }}>Progres</span>
-          <span className="text-[13px] font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>
+          <span className="text-[12px] font-medium" style={{ color: 'var(--redup)' }}>Progres</span>
+          <span className="angka-tabular text-[13px] font-semibold" style={{ color: 'var(--tinta)' }}>
             {pct.toFixed(0)}%
           </span>
         </div>
-        <div className="h-1 rounded-full overflow-hidden" style={{ background: 'var(--sand-subtle)' }}>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--kontrol)' }}>
           <div className={`h-full rounded-full progress-bar ${progressClass}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
-      <div className="flex items-center gap-2 mt-2">
+      <div className="flex items-center gap-2 mt-1">
         <Link
           href={`/pegawai/ckp/${upload.id}`}
           prefetch={true}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-[13px] font-medium transition-all duration-200"
-          style={{ background: 'var(--primary-soft)', color: 'var(--primary)', border: '1px solid var(--primary-ring)' }}
+          className="btn-secondary flex-1 !h-8 !text-[12.5px]"
         >
-          Lihat Detail <ArrowRight size={13} />
+          <span>Lihat detail</span>
+          <SikapIcon name="arrowRight" size={13} />
         </Link>
         {canDelete && (
           showConfirmDelete ? (
             <div className="flex-shrink-0 flex items-center gap-1.5">
-              <span className="hidden sm:inline text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Yakin hapus?
-              </span>
               <button
+                type="button"
                 onClick={resetConfirmDelete}
-                className="px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors"
-                style={{ background: 'var(--sand-subtle)', color: 'var(--text-secondary)' }}
+                className="btn-secondary !h-8 !px-2.5 !text-[12px]"
               >
                 Batal
               </button>
               <button
+                type="button"
                 onClick={handleDelete}
-                className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-white transition-opacity hover:opacity-90"
-                style={{ background: 'var(--danger)' }}
+                className="h-8 px-2.5 rounded-[10px] text-[12px] font-medium transition-opacity hover:opacity-90 cursor-pointer"
+                style={{ background: 'var(--bahaya)', color: 'var(--on-solid)' }}
               >
-                Ya, Hapus
+                Hapus
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={handleAskDelete}
               title="Hapus CKP"
               aria-label="Hapus CKP"
-              className="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200"
-              style={{ color: 'var(--danger)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--danger-soft)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
+              className="tombol-ikon"
+              style={{ color: 'var(--bahaya-tinta)' }}
             >
-              <Trash2 size={15} />
+              <SikapIcon name="trash" size={15} />
             </button>
           )
         )}
@@ -304,11 +298,10 @@ export default function PegawaiDashboard() {
   // Hero: status CKP bulan berjalan → kata sorotan + ajakan yang relevan
   const hero = useMemo((): {
     status: HeroStatus;
-    description: string;
+    description?: string;
     note?: string;
     cta: { href: Route; label: string };
   } => {
-    const periode = `${getBulanName(currentMonth)} ${currentYear}`;
     const otherRevisions = uniqueUploads.filter(
       u => (u.status === 'rejected' || u.status === 'revision_required') && u !== currentMonthUpload
     ).length;
@@ -317,7 +310,6 @@ export default function PegawaiDashboard() {
     if (!currentMonthUpload) {
       return {
         status: 'missing',
-        description: `Periode ${periode}.`,
         note,
         cta: { href: '/pegawai/upload', label: 'Upload CKP' },
       };
@@ -345,31 +337,30 @@ export default function PegawaiDashboard() {
     }
   }, [currentMonthUpload, uniqueUploads, currentMonth, currentYear]);
 
-  // KPI cards config
+  // KPI cards config (ringkas tanpa sub-teks pengisi)
   const kpiCards = [
-    { icon: <FileText size={18} style={{ color: 'var(--primary)' }} />, value: stats.total, label: 'Total Upload', sub: 'semua periode', iconBg: 'var(--primary-soft)' },
-    { icon: <TrendingUp size={18} style={{ color: 'var(--success)' }} />, value: `${stats.avgProgres}%`, label: 'Rata-rata Progres', sub: 'semua kegiatan', iconBg: 'var(--success-soft)' },
-    { icon: <CheckCircle2 size={18} style={{ color: 'var(--success)' }} />, value: stats.approved, label: 'Disetujui', sub: `dari ${stats.totalPeriods} upload`, iconBg: 'var(--success-soft)' },
-    { icon: <Clock size={18} style={{ color: 'var(--warning)' }} />, value: stats.pending, label: 'Menunggu Review', sub: 'belum diproses', iconBg: 'var(--warning-soft)' },
+    { icon: <SikapIcon name="file" size={17} />, value: stats.total, label: 'Total upload' },
+    { icon: <SikapIcon name="trend" size={17} />, value: `${stats.avgProgres}%`, label: 'Rata-rata progres' },
+    { icon: <SikapIcon name="check" size={17} />, value: stats.approved, label: 'Disetujui' },
+    { icon: <SikapIcon name="clock" size={17} />, value: stats.pending, label: 'Menunggu review', tone: stats.pending > 0 ? ('attention' as const) : ('default' as const) },
   ];
 
   const error = queryError ? queryError.message : null;
 
-  // Only show full-screen error if we have NO data to display at all.
-  // If we have hydrated data but a background refetch failed, keep showing the data.
   if (error && !isLoading && uploadsArr.length === 0) {
     return (
       <>
         <Header />
-        <div className="p-8 max-w-md mx-auto text-center py-24">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center"
-               style={{ background: 'var(--sand-subtle)' }}>
-            <WifiOff className="h-7 w-7" style={{ color: 'var(--text-tertiary)' }} />
+        <div className="p-8 max-w-md mx-auto text-center py-20">
+          <div className="w-11 h-11 mx-auto mb-4 rounded-[12px] flex items-center justify-center"
+               style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}>
+            <SikapIcon name="wifiOff" size={20} />
           </div>
-          <h3 className="text-[17px] font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Gagal Memuat Data</h3>
-          <p className="text-[14px] mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
-          <button onClick={() => refetch()} className="btn-primary">
-            <RefreshCw className="h-4 w-4" /> Coba Lagi
+          <h3 className="text-[16px] font-semibold mb-1.5" style={{ color: 'var(--tinta)' }}>Gagal memuat data</h3>
+          <p className="text-[13.5px] mb-5" style={{ color: 'var(--sekunder)' }}>{error}</p>
+          <button type="button" onClick={() => refetch()} className="btn-primary">
+            <SikapIcon name="refresh" size={15} />
+            <span>Coba lagi</span>
           </button>
         </div>
       </>
@@ -379,7 +370,7 @@ export default function PegawaiDashboard() {
   return (
     <>
       <Header />
-      <div className="p-5 lg:p-8 space-y-6 page-enter">
+      <div className="px-5 sm:px-6 lg:px-9 xl:px-10 py-6 space-y-5 page-enter">
 
         {/* ── Hero status CKP bulan ini ─────────────── */}
         <StatusHero
@@ -392,99 +383,98 @@ export default function PegawaiDashboard() {
         />
 
         {/* ── KPI Cards ─────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           {kpiCards.map((card) => (
             <KPICard key={card.label} loading={isLoading} {...card} />
           ))}
         </div>
 
         {/* ── Activity Feed Section ─────────────────── */}
-        <div>
-          {/* Section header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h3 className="text-[22px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                Riwayat Upload CKP
+              <h3 className="text-[16.5px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+                Riwayat upload CKP
               </h3>
-              <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                {filteredUploads.length} upload tercatat
-                {searchQuery && ` · filter aktif`}
-              </p>
+              {(searchQuery || statusFilter !== 'all') && (
+                <p className="angka-tabular text-[12.5px] mt-0.5" style={{ color: 'var(--redup)' }}>
+                  {filteredUploads.length} hasil ditemukan
+                </p>
+              )}
             </div>
 
             {/* Filter bar */}
             <div className="filter-bar">
-              {/* Search */}
               <div className="search-input">
-                <Search size={14} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
+                <SikapIcon name="search" size={14} style={{ color: 'var(--redup)' }} />
                 <input
                   type="search"
-                  placeholder="Cari periode atau file..."
+                  placeholder="Cari periode atau berkas…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Cari upload"
                 />
               </div>
 
-              {/* Status Filter */}
               <div className="relative">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="filter-btn appearance-none pr-8 bg-transparent"
-                  style={{ outline: 'none', cursor: 'pointer' }}
+                  className="filter-btn appearance-none pr-8"
+                  aria-label="Filter status"
                 >
-                  <option value="all">Semua Status</option>
-                  <option value="submitted">Menunggu Review</option>
+                  <option value="all">Semua status</option>
+                  <option value="submitted">Menunggu review</option>
                   <option value="approved">Disetujui</option>
-                  <option value="rejected">Ditolak / Revisi</option>
+                  <option value="rejected">Ditolak / revisi</option>
                 </select>
-                <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-tertiary)' }} />
+                <SikapIcon
+                  name="chevronDown"
+                  size={13}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  style={{ color: 'var(--redup)' }}
+                />
               </div>
 
-              {/* Sort */}
-              <button 
-                className="filter-btn" 
+              <button
+                type="button"
+                className="filter-btn"
                 aria-label="Urutkan"
-                onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
+                onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
               >
-                <ArrowUpDown size={13} />
-                <span className="hidden sm:inline">Urutkan {sortOrder === 'desc' ? '(Terbaru)' : '(Terlama)'}</span>
+                <SikapIcon name="sort" size={14} />
+                <span className="hidden sm:inline">{sortOrder === 'desc' ? 'Terbaru' : 'Terlama'}</span>
               </button>
 
-              {/* View toggle */}
               <div className="view-toggle" role="group" aria-label="Tampilan">
                 <button
+                  type="button"
                   className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
                   onClick={() => setViewMode('list')}
-                  aria-label="Tampilan list"
+                  aria-label="Tampilan daftar"
                   aria-pressed={viewMode === 'list'}
                 >
-                  <LayoutList size={14} />
-                  <span className="hidden sm:inline ml-1">List</span>
+                  <SikapIcon name="list" size={14} />
+                  <span className="hidden sm:inline">Daftar</span>
                 </button>
                 <button
+                  type="button"
                   className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
                   onClick={() => setViewMode('grid')}
                   aria-label="Tampilan grid"
                   aria-pressed={viewMode === 'grid'}
                 >
-                  <LayoutGrid size={14} />
-                  <span className="hidden sm:inline ml-1">Grid</span>
+                  <SikapIcon name="grid" size={14} />
+                  <span className="hidden sm:inline">Grid</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Content */}
           {isLoading ? (
-            <div className="space-y-3 card-list">
-              {[...Array(3)].map((_, i) => <ActivityCardSkeleton key={i} />)}
-            </div>
+            <ActivityTableSkeleton />
           ) : filteredUploads.length === 0 ? (
-            /* Empty state */
             <EmptyState
-              className="rounded-[22px] py-14"
               illustration={searchQuery || statusFilter !== 'all' ? 'search' : 'empty'}
               title={searchQuery || statusFilter !== 'all' ? 'Tidak ada yang cocok' : 'Belum ada CKP'}
               description={
@@ -501,16 +491,9 @@ export default function PegawaiDashboard() {
               }
             />
           ) : viewMode === 'list' ? (
-            /* `key` memaksa remount saat mode berubah → animasi stagger
-               ikut diputar ulang, jadi perpindahan list ⇄ grid terasa
-               "mengalir", bukan sekadar bertukar tata letak. */
-            <div key="list" className="space-y-3 card-list">
-              {filteredUploads.map((upload) => (
-                <ActivityCard key={upload.id} upload={upload} onDeleteSuccess={() => handleDeleteSuccess(upload.id)} />
-              ))}
-            </div>
+            <ActivityTable key="list" uploads={filteredUploads} onDeleteSuccess={handleDeleteSuccess} />
           ) : (
-            <div key="grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 card-list">
+            <div key="grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {filteredUploads.map((upload) => (
                 <ActivityGridCard key={upload.id} upload={upload} onDeleteSuccess={() => handleDeleteSuccess(upload.id)} />
               ))}

@@ -169,60 +169,50 @@ export default function AnalitikClient() {
       <div className="relative p-4 lg:p-8 space-y-6 page-enter">
         <FetchingBar show={isFiltering} />
 
-        {/* ── Konteks + filter ─────────────────────────────
-            Judul "Analitik CKP" sudah ada di header (sticky). */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-            Ringkasan, tren, dan tunggakan penilaian
-          </p>
-          <div className="flex items-center gap-2">
-            <PeriodFilter bulan={bulan} tahun={tahun} onBulanChange={setBulan} onTahunChange={setTahun} />
-            <button
-              onClick={() => refetch()}
-              className="filter-btn"
-              title="Refresh data"
-              aria-label="Refresh data analitik"
-            >
-              <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
+        {/* ── Filter periode (judul sudah di topbar) ── */}
+        <div className="flex items-center justify-end gap-2">
+          <PeriodFilter bulan={bulan} tahun={tahun} onBulanChange={setBulan} onTahunChange={setTahun} />
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="filter-btn !px-2.5"
+            title="Muat ulang"
+            aria-label="Refresh data analitik"
+          >
+            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          </button>
         </div>
 
         {/* ── KPI Cards ─────────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
           <KPICard
-            icon={<Users size={18} />}
+            icon={<Users size={17} />}
             value={data?.ringkasan.totalPegawaiAktif ?? 0}
-            label="Pegawai Aktif"
-            sub="anggota & ketua tim"
+            label="Pegawai aktif"
             loading={showSkeleton}
           />
           <KPICard
-            icon={<Upload size={18} />}
+            icon={<Upload size={17} />}
             value={data?.ringkasan.jumlahUpload ?? 0}
-            label="Upload Periode"
-            sub={data ? `${data.ringkasan.jumlahPegawaiMelapor} pegawai melapor` : undefined}
+            label="Upload periode"
             loading={showSkeleton}
           />
           <KPICard
-            icon={<CheckCircle2 size={18} />}
+            icon={<CheckCircle2 size={17} />}
             value={data ? `${formatNum(data.ringkasan.persenApproved)}%` : '—'}
-            label="Sudah Disetujui"
-            sub={data ? `${data.ringkasan.jumlahApproved} dari ${data.ringkasan.jumlahUpload} upload` : undefined}
+            label="Sudah disetujui"
             loading={showSkeleton}
           />
           <KPICard
-            icon={<TrendingUp size={18} />}
+            icon={<TrendingUp size={17} />}
             value={data ? `${formatNum(data.ringkasan.rataRataProgres)}%` : '—'}
-            label="Rata-rata Progres"
-            sub="capaian periode ini"
+            label="Rata-rata progres"
             loading={showSkeleton}
           />
           <KPICard
-            icon={<Star size={18} />}
+            icon={<Star size={17} />}
             value={data?.ringkasan.rataRataNilai != null ? formatNum(data.ringkasan.rataRataNilai) : '—'}
-            label="Rata-rata Nilai"
-            sub="penilaian ketua tim"
+            label="Rata-rata nilai"
             tone="attention"
             loading={showSkeleton}
           />
@@ -230,7 +220,7 @@ export default function AnalitikClient() {
 
         {/* ── Empty state tahun terpilih ────────────────── */}
         {!showSkeleton && !error && data && !adaDataTahun && (
-          <div className="neu-raised rounded-2xl p-10 text-center">
+          <div className="permukaan p-10 text-center">
             <div
               className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center"
               style={{ background: 'var(--sand-subtle)' }}
@@ -250,7 +240,7 @@ export default function AnalitikClient() {
           <>
             {/* ── Tren + Distribusi ─────────────────────── */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-              <div className="neu-raised rounded-2xl p-4 sm:p-5 xl:col-span-2">
+              <div className="permukaan p-4 sm:p-5 xl:col-span-2">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <div>
                     <h3 className="text-[17px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -275,7 +265,7 @@ export default function AnalitikClient() {
                 )}
               </div>
 
-              <div className="neu-raised rounded-2xl p-4 sm:p-5">
+              <div className="permukaan p-4 sm:p-5">
                 <h3 className="text-[17px] font-semibold tracking-tight mb-0.5" style={{ color: 'var(--text-primary)' }}>
                   Distribusi Status
                 </h3>
@@ -292,7 +282,7 @@ export default function AnalitikClient() {
 
             {/* ── SLA + Tunggakan ───────────────────────── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="neu-raised rounded-2xl p-4 sm:p-5 flex flex-col">
+              <div className="permukaan p-4 sm:p-5 flex flex-col">
                 <div className="flex items-center gap-2 mb-1">
                   <Clock className="h-4 w-4" style={{ color: 'var(--primary)' }} />
                   <h3 className="text-[17px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -321,7 +311,7 @@ export default function AnalitikClient() {
                 )}
               </div>
 
-              <div className="neu-raised rounded-2xl p-4 sm:p-5">
+              <div className="permukaan p-4 sm:p-5">
                 <h3 className="text-[17px] font-semibold tracking-tight mb-0.5" style={{ color: 'var(--text-primary)' }}>
                   Tunggakan per Ketua Tim
                 </h3>
@@ -341,7 +331,7 @@ export default function AnalitikClient() {
             </div>
 
             {/* ── Tabel per ketua tim ───────────────────── */}
-            <div className="neu-raised rounded-2xl p-4 sm:p-5">
+            <div className="permukaan p-4 sm:p-5">
               <h3 className="text-[17px] font-semibold tracking-tight mb-0.5" style={{ color: 'var(--text-primary)' }}>
                 Beban & Tunggakan per Ketua Tim
               </h3>

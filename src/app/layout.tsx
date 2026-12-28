@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
-import { Poppins, Lora } from "next/font/google";
+import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Toaster } from "sonner";
@@ -11,6 +11,7 @@ import { KeepAliveManager } from "@/components/providers/keepalive-manager";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { CommandPaletteProvider } from "@/components/layout/command-palette";
 import { PageTransition } from "@/components/layout/page-transition";
+import { CurtainTransitionProvider } from "@/components/auth/curtain-transition";
 import NextTopLoader from 'nextjs-toploader';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -38,39 +39,32 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Selaras dengan --bg-base di globals.css (light) dan --sidebar-bg (dark).
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F6F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E1428" },
+    { media: "(prefers-color-scheme: light)", color: "#EFEFED" },
+    { media: "(prefers-color-scheme: dark)", color: "#121210" },
   ],
 };
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const dmSans = DM_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
   variable: "--sikap-sans",
 });
 
-/**
- * Display (hanya untuk statements besar, mis. tagline di halaman
- * masuk). Sengaja TIDAK dipakai untuk judul halaman di header —
- * mencampur dua typeface di area yang sama (breadcrumb + judul)
- * terbaca sebagai dua judul yang bertabrakan, bukan hierarki.
- *
- * Di sini taglinya blok berdiri sendiri: satu kalimat besar,
- * satu keluarga font, jadi mixing tidak terjadi.
- *
- * Pindah dari DM Serif Display (terlalu kaku — kontras tinggi,
- * ujung serifs tajam) ke Lora: bulat, hangat, organik, tapi tetap
- * punya isi. Cocok untuk "CKP sudah diunggah, Hati Tenang" yang
- * pesannya menenangkan, bukan luxury.
- */
-const lora = Lora({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--sikap-display",
+  variable: "--sikap-mono",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal"],
+  display: "swap",
+  variable: "--sikap-serif",
 });
 
 export default function RootLayout({
@@ -81,12 +75,12 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${poppins.variable} ${lora.variable}`}
+      className={`${dmSans.variable} ${ibmPlexMono.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased">
         <NextTopLoader
-          color="#0F766E"
+          color="#198267"
           initialPosition={0.08}
           crawlSpeed={200}
           height={2}
@@ -94,31 +88,32 @@ export default function RootLayout({
           showSpinner={false}
           easing="ease"
           speed={200}
-          shadow="0 0 8px rgba(15,118,110,0.3)"
+          shadow={false}
         />
         <ErrorBoundary>
           <QueryProvider>
             <AuthProvider>
-              <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+              <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                 <CommandPaletteProvider>
                   <RecoveryManager>
-                    <PageTransition>{children}</PageTransition>
+                    <CurtainTransitionProvider>
+                      <PageTransition>{children}</PageTransition>
+                    </CurtainTransitionProvider>
                   </RecoveryManager>
                   <KeepAliveManager />
-                  {/* Memantau kecepatan halaman nyata (tanpa cookie, tanpa data pribadi) */}
                   <SpeedInsights />
                   <Toaster
                     position="top-right"
                     closeButton
                     toastOptions={{
                       style: {
-                        fontFamily: "'Poppins', ui-sans-serif, system-ui, sans-serif",
-                        borderRadius: '16px',
-                        fontSize: '14px',
-                        background: 'var(--card-bg)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--border)',
-                        boxShadow: 'var(--shadow-card)',
+                        fontFamily: "var(--sans)",
+                        borderRadius: '12px',
+                        fontSize: '13.5px',
+                        background: 'var(--permukaan)',
+                        color: 'var(--tinta)',
+                        border: '1px solid var(--garis-kuat)',
+                        boxShadow: 'var(--bayang-modal)',
                       },
                     }}
                   />

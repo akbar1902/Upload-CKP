@@ -88,42 +88,33 @@ export default function AdminLogsClient({ initialLogs }: { initialLogs: AuditLog
     <>
       <Header />
       <div className="p-4 lg:p-8 space-y-6 page-enter">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-            Pantau aktivitas penting yang dilakukan oleh pegawai dan pimpinan.
-          </p>
-          <button onClick={() => refetch()} className="btn-secondary" disabled={isFetching}>
-            <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
-            {isFetching ? 'Memuat...' : 'Refresh'}
-          </button>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="search-input flex-1 max-w-md">
+            <Search className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--redup)' }} aria-hidden="true" />
             <input
               type="search"
-              placeholder="Cari aktivitas atau nama user..."
+              placeholder="Cari aktivitas atau nama user…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Cari log aktivitas"
-              className="w-full pl-9 h-10 text-[13px] rounded-xl border focus:ring-2 outline-none"
-              style={{ background: 'var(--card-bg)', borderColor: 'var(--sand-border)', color: 'var(--text-primary)' }}
             />
           </div>
           <select
             value={filterEntity}
             onChange={(e) => setFilterEntity(e.target.value)}
             aria-label="Filter entitas log"
-            className="px-4 py-2 border rounded-xl text-[13px] outline-none h-10"
-            style={{ background: 'var(--card-bg)', borderColor: 'var(--sand-border)', color: 'var(--text-primary)' }}
+            className="filter-btn"
           >
-            <option value="all">Semua Entitas</option>
+            <option value="all">Semua entitas</option>
             <option value="ckp_uploads">CKP Uploads</option>
             <option value="ckp_entries">CKP Entries (Nilai)</option>
             <option value="rencana_kinerja">Rencana Kinerja</option>
             <option value="users">Users</option>
           </select>
+          <button type="button" onClick={() => refetch()} className="btn-secondary sm:ml-auto" disabled={isFetching}>
+            <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+            <span>{isFetching ? 'Memuat…' : 'Muat ulang'}</span>
+          </button>
         </div>
 
         {isError && (

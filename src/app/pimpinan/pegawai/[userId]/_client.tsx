@@ -124,45 +124,37 @@ export default function PimpinanPegawaiDetailPage() {
   return (
     <>
       <Header />
-      <div className="p-4 lg:p-8 max-w-5xl mx-auto space-y-6 page-enter">
-        <button onClick={() => router.back()} className="flex items-center gap-1 text-sm transition-colors"
-                style={{ color: 'var(--text-secondary)' }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)'; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'; }}>
-          <ArrowLeft className="h-4 w-4" /> Kembali
-        </button>
-
+      <div className="px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
         {/* Employee Info */}
-        <Card className="bg-[var(--primary)] text-white border-0 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <CardContent className="p-6 relative">
-            <div className="flex items-start gap-4">
-              <div className="w-16 h-16 rounded-xl bg-[var(--secondary-strong)] flex items-center justify-center text-2xl font-bold shadow-[var(--shadow-card)]">
-                {employee.full_name.charAt(0)}
+        <div className="permukaan p-5 sm:p-6">
+          <div className="flex items-start gap-4">
+            <div
+              className="w-12 h-12 rounded-full flex items-center justify-center text-[16px] font-semibold flex-shrink-0"
+              style={{ background: 'var(--aksen-lembut)', color: 'var(--aksen-tinta)' }}
+              aria-hidden="true"
+            >
+              {employee.full_name.charAt(0).toUpperCase()}
+            </div>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-[18px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+                  {employee.full_name}
+                </h3>
+                {employee.jabatan && (
+                  <span className="badge-pill badge-scored">{employee.jabatan}</span>
+                )}
+                {employee.golongan && (
+                  <span className="badge-pill badge-draft">Gol. {employee.golongan}</span>
+                )}
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h3 className="text-xl font-bold">{employee.full_name}</h3>
-                  {employee.jabatan && (
-                    <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/30">
-                      {employee.jabatan}
-                    </span>
-                  )}
-                  {employee.golongan && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-white border border-white/20">
-                      Gol. {employee.golongan}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
-                  <span className="flex items-center gap-1"><UserIcon className="h-3.5 w-3.5" /> NIP: {employee.nip || '-'}</span>
-                  <span className="flex items-center gap-1"><Briefcase className="h-3.5 w-3.5" /> {employee.unit_kerja || '-'}</span>
-                  <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> {employee.email}</span>
-                </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]" style={{ color: 'var(--sekunder)' }}>
+                <span className="inline-flex items-center gap-1.5 mono text-[12.5px]"><UserIcon className="h-3.5 w-3.5 opacity-70" /> NIP {employee.nip || '—'}</span>
+                <span className="inline-flex items-center gap-1.5"><Briefcase className="h-3.5 w-3.5 opacity-70" /> {employee.unit_kerja || '—'}</span>
+                <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5 opacity-70" /> {employee.email}</span>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* CKP History */}
         <Card>

@@ -1,15 +1,8 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 
-/**
- * Kartu error untuk dipakai oleh `error.tsx` tingkat bagian (segment).
- *
- * Berbeda dari error boundary akar, boundary di tingkat bagian dirender
- * DI DALAM layout bagian tersebut — sehingga sidebar & header tetap terlihat
- * dan pengguna tidak kehilangan konteks navigasi saat satu halaman gagal.
- */
 export function SectionError({
   error,
   reset,
@@ -22,38 +15,34 @@ export function SectionError({
   }, [error]);
 
   return (
-    <div className="p-4 lg:p-8 max-w-3xl mx-auto">
+    <div className="p-5 lg:p-8 max-w-2xl mx-auto">
       <div
-        className="rounded-3xl p-8 text-center"
-        style={{
-          background: 'var(--card-bg)',
-          border: '1px solid var(--border)',
-          boxShadow: 'var(--shadow-card)',
-        }}
+        className="rounded-[16px] p-8 text-center"
+        style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
       >
         <div
-          className="w-14 h-14 mx-auto mb-5 rounded-2xl flex items-center justify-center"
-          style={{ background: 'var(--danger-soft)' }}
+          className="w-11 h-11 mx-auto mb-4 rounded-[12px] flex items-center justify-center"
+          style={{ background: 'var(--bahaya-lembut)', color: 'var(--bahaya-tinta)' }}
+          aria-hidden="true"
         >
-          <AlertTriangle className="h-7 w-7" style={{ color: 'var(--danger)' }} />
+          <SikapIcon name="warning" size={20} />
         </div>
 
-        <h1 className="text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
-          Halaman Gagal Dimuat
+        <h1 className="text-[17px] font-semibold mb-1.5" style={{ color: 'var(--tinta)' }}>
+          Halaman gagal dimuat
         </h1>
-        <p className="text-[14px] mb-6 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          Data halaman ini gagal diambil. Coba lagi, atau pindah ke menu lain — bagian aplikasi
-          yang lain tetap bisa dipakai.
+        <p className="text-[13.5px] mb-5 leading-relaxed" style={{ color: 'var(--sekunder)' }}>
+          Data halaman ini gagal diambil. Coba lagi atau buka menu lain.
         </p>
 
         {error?.message && (
-          <details className="mb-6 text-left">
-            <summary className="text-[13px] cursor-pointer" style={{ color: 'var(--text-tertiary)' }}>
+          <details className="mb-5 text-left">
+            <summary className="text-[12.5px] cursor-pointer" style={{ color: 'var(--redup)' }}>
               Detail teknis
             </summary>
             <pre
-              className="mt-2 p-3 rounded-xl text-[12px] overflow-auto font-mono"
-              style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
+              className="mono mt-2 p-3 rounded-[10px] text-[12px] overflow-auto"
+              style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}
             >
               {error.message}
               {error.digest ? `\n\ndigest: ${error.digest}` : ''}
@@ -61,9 +50,9 @@ export function SectionError({
           </details>
         )}
 
-        <button onClick={reset} className="btn-primary text-[14px]">
-          <RefreshCw className="h-4 w-4" />
-          Coba Lagi
+        <button type="button" onClick={reset} className="btn-primary">
+          <SikapIcon name="refresh" size={15} />
+          <span>Coba lagi</span>
         </button>
       </div>
     </div>

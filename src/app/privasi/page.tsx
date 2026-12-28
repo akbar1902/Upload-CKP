@@ -23,19 +23,19 @@ function Bagian({ judul, children }: { judul: string; children: React.ReactNode 
 
 export default function PrivasiPage() {
   return (
-    <main className="min-h-screen px-4 py-10 sm:px-6" style={{ background: 'var(--page-bg, var(--sand-subtle))' }}>
+    <main className="min-h-screen px-4 py-10 sm:px-6" style={{ background: 'var(--kanvas)' }}>
       <article
-        className="mx-auto max-w-3xl space-y-8 rounded-3xl border p-6 sm:p-10"
-        style={{ borderColor: 'var(--border)', background: 'var(--card-bg)' }}
+        className="mx-auto max-w-3xl space-y-8 rounded-[16px] border p-6 sm:p-10"
+        style={{ borderColor: 'var(--garis)', background: 'var(--permukaan)' }}
       >
-        <header className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--primary)' }}>
-            SIKAP · BPS Kabupaten Belitung
-          </p>
-          <h1 className="text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
-            Kebijakan Privasi
+        <header className="space-y-1.5">
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em]" style={{ color: 'var(--tinta)' }}>
+            Kebijakan privasi
           </h1>
-          <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-[13.5px]" style={{ color: 'var(--sekunder)' }}>
+            SIKAP — BPS Kabupaten Belitung
+          </p>
+          <p className="text-[12.5px]" style={{ color: 'var(--redup)' }}>
             Terakhir diperbarui {DIPERBARUI}
           </p>
         </header>

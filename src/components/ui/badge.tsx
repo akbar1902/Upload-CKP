@@ -3,23 +3,23 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors tracking-wide",
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-medium leading-tight",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-[var(--primary-soft)] text-[var(--primary)]",
-        secondary: "border-[var(--sand-border)] bg-[var(--card-bg)] text-[var(--text-secondary)]",
-        success: "border-transparent bg-[var(--success-soft)] text-[var(--success-text)]",
-        destructive: "border-transparent bg-[var(--danger-soft)] text-[var(--danger-text)]",
-        warning: "border-transparent bg-[var(--warning-soft)] text-[var(--warning-text)]",
-        outline: "border-[var(--sand-border)] text-[var(--text-secondary)]",
-        draft: "border-[var(--sand-border)] bg-[var(--sand-subtle)] text-[var(--text-secondary)]",
-        submitted: "border-transparent bg-[var(--accent-soft)] text-[var(--accent-strong)]",
-        scored: "border-transparent bg-[var(--sand-strong)] text-[var(--tertiary-text)]",
-        approved: "border-transparent bg-[var(--success-soft)] text-[var(--success-text)]",
-        rejected: "border-transparent bg-[var(--danger-soft)] text-[var(--danger-text)]",
-        revision_required: "border-transparent bg-[var(--danger-soft)] text-[var(--danger-text)]",
-        superseded: "border-transparent bg-[var(--sand-subtle)] text-[var(--text-tertiary)]",
+        default: "border-transparent bg-[var(--aksen-lembut)] text-[var(--aksen-tinta)]",
+        secondary: "border-[var(--garis)] bg-[var(--permukaan-halus)] text-[var(--sekunder)]",
+        success: "border-transparent bg-[var(--ok-lembut)] text-[var(--ok-tinta)]",
+        destructive: "border-transparent bg-[var(--bahaya-lembut)] text-[var(--bahaya-tinta)]",
+        warning: "border-transparent bg-[var(--peringatan-lembut)] text-[var(--peringatan-tinta)]",
+        outline: "border-[var(--garis-kuat)] text-[var(--sekunder)]",
+        draft: "border-transparent bg-[var(--permukaan-halus)] text-[var(--sekunder)]",
+        submitted: "border-transparent bg-[var(--perhatian-lembut)] text-[var(--perhatian)]",
+        scored: "border-transparent bg-[var(--aksen-lembut)] text-[var(--aksen-tinta)]",
+        approved: "border-transparent bg-[var(--ok-lembut)] text-[var(--ok-tinta)]",
+        rejected: "border-transparent bg-[var(--bahaya-lembut)] text-[var(--bahaya-tinta)]",
+        revision_required: "border-transparent bg-[var(--bahaya-lembut)] text-[var(--bahaya-tinta)]",
+        superseded: "border-transparent bg-[var(--permukaan-halus)] text-[var(--redup)]",
       },
     },
     defaultVariants: {

@@ -3,11 +3,8 @@
 import React from 'react';
 
 /**
- * Fallback terakhir bila ROOT LAYOUT sendiri gagal dirender.
- *
- * File ini menggantikan root layout, jadi CSS global (Tailwind) belum tentu
- * tersedia — seluruh gaya di sini memakai inline style agar tampilannya tetap
- * utuh dalam kondisi apa pun.
+ * Fallback terakhir bila root layout gagal dirender.
+ * Selaras palet Tactile Studio (kanvas #EFEFED, permukaan #FFFFFF, aksen hijau #126B54).
  */
 export default function GlobalError({
   error,
@@ -29,45 +26,67 @@ export default function GlobalError({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#FAFAF5',
-          color: '#2B2A26',
-          fontFamily: 'Poppins, ui-sans-serif, system-ui, sans-serif',
+          background: '#EFEFED',
+          color: '#181816',
+          fontFamily: '"DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif',
           padding: 24,
         }}
       >
         <div
           style={{
-            maxWidth: 420,
+            maxWidth: 400,
             width: '100%',
             textAlign: 'center',
-            background: '#EFEAE2',
-            border: '1px solid rgba(169,146,118,0.33)',
-            borderRadius: 24,
+            background: '#FFFFFF',
+            border: '1px solid rgba(24, 24, 22, 0.08)',
+            borderRadius: 16,
             padding: 32,
-            boxShadow: '8px 8px 18px rgba(163,145,116,0.5), -8px -8px 18px rgba(255,255,255,0.95)',
+            boxShadow: '0 2px 12px rgba(0, 0, 0, 0.04)',
           }}
         >
-          <div style={{ fontSize: 40, lineHeight: 1, marginBottom: 12 }}>⚠️</div>
-          <h1 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>Aplikasi Gagal Dimuat</h1>
-          <p style={{ fontSize: 14, color: '#6E6759', margin: '0 0 20px', lineHeight: 1.6 }}>
-            Terjadi kesalahan pada aplikasi. Silakan muat ulang halaman.
+          <div
+            style={{
+              width: 44,
+              height: 44,
+              margin: '0 auto 16px',
+              borderRadius: 12,
+              background: 'rgba(191, 53, 38, 0.11)',
+              color: '#BF3526',
+              display: 'grid',
+              placeItems: 'center',
+            }}
+            aria-hidden="true"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M10.1 4.15a2.2 2.2 0 0 1 3.8 0l7.2 12.6A2.2 2.2 0 0 1 19.2 20H4.8a2.2 2.2 0 0 1-1.9-3.25l7.2-12.6ZM12 8.75a1.1 1.1 0 0 0-1.1 1.1v3.3a1.1 1.1 0 1 0 2.2 0v-3.3a1.1 1.1 0 0 0-1.1-1.1Zm0 6.75a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"
+              />
+            </svg>
+          </div>
+          <h1 style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.015em', margin: '0 0 8px' }}>
+            Aplikasi gagal dimuat
+          </h1>
+          <p style={{ fontSize: 14, color: '#52504B', margin: '0 0 20px', lineHeight: 1.55 }}>
+            Terjadi gangguan saat membuka aplikasi. Muat ulang halaman untuk mencoba lagi.
           </p>
-          { }
           <button
             onClick={reset}
             style={{
-              background: '#0F766E',
-              color: '#fff',
+              background: '#126B54',
+              color: '#FFFFFF',
               border: 'none',
-              borderRadius: 980,
-              padding: '12px 24px',
-              fontSize: 14,
+              borderRadius: 10,
+              height: 38,
+              padding: '0 18px',
+              fontSize: 13.5,
               fontWeight: 500,
               cursor: 'pointer',
               fontFamily: 'inherit',
             }}
           >
-            Muat Ulang
+            Muat ulang halaman
           </button>
         </div>
       </body>

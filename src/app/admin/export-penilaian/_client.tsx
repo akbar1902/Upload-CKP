@@ -331,23 +331,11 @@ export default function ExportPenilaianClient({
         <Header />
       </div>
 
-      <div className="relative p-4 lg:p-8 max-w-6xl mx-auto space-y-6">
+      <div className="relative px-5 sm:px-6 lg:px-8 py-5 space-y-6">
         <FetchingBar show={isPending} />
         <FetchingOverlay show={isPending} label={`Memuat ${getBulanName(bulan)} ${tahun}…`} />
-        {/* Top Header Controls (Hidden during print) */}
-        <div className="print:hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              {isEmployeeView ? 'Evaluasi Penilaian Saya' : 'Evaluasi Penilaian Bulanan'}
-            </h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-              {isEmployeeView 
-                ? 'Rekap hasil evaluasi kinerja bulanan resmi pejabat penilai kinerja'
-                : 'Rekap evaluasi kinerja bulanan pegawai resmi pejabat penilai kinerja'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        {/* Top Header Controls (judul sudah ada di topbar; disembunyikan saat print) */}
+        <div className="print:hidden flex items-center justify-end gap-2 flex-wrap">
             {/* Download All Button (Only for Admin/Pimpinan) */}
             {!isEmployeeView && (
               <Button
@@ -388,12 +376,11 @@ export default function ExportPenilaianClient({
             <Button
               onClick={handlePrint}
               variant="outline"
-              className="gap-1.5 sm:gap-2 bg-white dark:bg-[var(--card-bg)] border-slate-300 dark:border-slate-700 shadow-sm font-semibold whitespace-nowrap text-xs sm:text-sm px-3 sm:px-4"
+              className="gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm px-3 sm:px-4"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak / Print</span>
             </Button>
-          </div>
         </div>
 
         {/* Filter Panel (Hidden during print) */}

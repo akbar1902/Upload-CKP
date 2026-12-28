@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Lock } from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 
 type Status = 'checking' | 'invalid' | 'ready';
 
@@ -152,9 +152,15 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="h-screen overflow-hidden flex bg-[#FAFAF5] dark:bg-[var(--bg-secondary)]">
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-8 relative z-10">
-        <div className="w-full max-w-[440px] rounded-[32px] p-8 flex flex-col relative z-10 bg-white border border-[#EDE8DF] shadow-[0_28px_70px_-32px_rgba(45,80,60,0.30)] dark:bg-[var(--card-bg)] dark:border-[var(--border)]">
+    <div className="min-h-screen flex items-center justify-center p-6 sm:p-8" style={{ background: 'var(--kanvas)' }}>
+      <div
+        className="w-full max-w-[440px] rounded-[20px] p-8 flex flex-col relative z-10"
+        style={{
+          background: 'var(--permukaan)',
+          border: '1px solid var(--garis)',
+          boxShadow: 'var(--bayang-modal)',
+        }}
+      >
           <div className="flex-1 flex flex-col justify-center">
             {status === 'checking' && (
               /* ── Memeriksa tautan ──────────────────── */
@@ -177,8 +183,8 @@ export default function ResetPasswordPage() {
             {status === 'invalid' && (
               /* ── Tautan tidak valid ─────────────────── */
               <div className="flex flex-col items-center justify-center py-4 animate-fade-in text-center">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 bg-[var(--danger-soft)]">
-                  <AlertCircle className="h-8 w-8 text-[var(--danger)]" />
+                <div className="w-14 h-14 rounded-[14px] flex items-center justify-center mb-5" style={{ background: 'var(--bahaya-lembut)', color: 'var(--bahaya-tinta)' }}>
+                  <SikapIcon name="warning" size={24} />
                 </div>
                 <h3 className="text-xl font-bold tracking-tight mb-2 text-[var(--text-primary)]">
                   Tautan Reset Tidak Valid
@@ -217,20 +223,20 @@ export default function ResetPasswordPage() {
                 </div>
 
                 {error && (
-                  <div className="mb-6 flex items-start gap-3 p-3.5 rounded-xl animate-fade-in bg-[var(--danger-soft)] border border-[var(--danger-soft)]">
-                    <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0 text-[var(--danger)]" />
-                    <p className="text-[13px] font-medium text-[var(--danger-text)]">{error}</p>
+                  <div className="mb-6 flex items-start gap-3 p-3.5 rounded-[12px] animate-fade-in" style={{ background: 'var(--bahaya-lembut)', color: 'var(--bahaya-tinta)' }}>
+                    <SikapIcon name="warning" size={16} className="mt-0.5 flex-shrink-0" />
+                    <p className="text-[13px] font-medium">{error}</p>
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <label htmlFor="new-password" className="block text-[13px] font-bold mb-2 text-[var(--text-primary)]">
+                    <label htmlFor="new-password" className="block text-[13px] font-medium mb-2 text-[var(--tinta)]">
                       Password Baru
                     </label>
                     <div className="relative">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
-                        <KeyRound className="h-5 w-5" />
+                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--redup)]">
+                        <SikapIcon name="lock" size={17} />
                       </div>
                       <Input
                         id="new-password"
@@ -241,26 +247,26 @@ export default function ResetPasswordPage() {
                         required
                         autoFocus
                         autoComplete="new-password"
-                        className="login-input pl-12 pr-12 h-12 py-2 border border-[var(--border)] focus:border-[var(--primary)] rounded-xl text-[14px] font-medium shadow-sm placeholder:text-[var(--text-tertiary)] text-[var(--text-primary)] transition-all"
+                        className="pl-12 pr-12 h-11 rounded-[10px] text-[14px]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[var(--redup)] hover:text-[var(--tinta)] transition-colors"
                       >
-                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                        <SikapIcon name={showPassword ? 'eyeOff' : 'eye'} size={17} />
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="confirm-password" className="block text-[13px] font-bold mb-2 text-[var(--text-primary)]">
+                    <label htmlFor="confirm-password" className="block text-[13px] font-medium mb-2 text-[var(--tinta)]">
                       Konfirmasi Password
                     </label>
                     <div className="relative">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
-                        <Lock className="h-5 w-5" />
+                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--redup)]">
+                        <SikapIcon name="lock" size={17} />
                       </div>
                       <Input
                         id="confirm-password"
@@ -270,15 +276,15 @@ export default function ResetPasswordPage() {
                         placeholder="Ulangi password baru"
                         required
                         autoComplete="new-password"
-                        className="login-input pl-12 pr-12 h-12 py-2 border border-[var(--border)] focus:border-[var(--primary)] rounded-xl text-[14px] font-medium shadow-sm placeholder:text-[var(--text-tertiary)] text-[var(--text-primary)] transition-all"
+                        className="pl-12 pr-12 h-11 rounded-[10px] text-[14px]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         aria-label={showConfirmPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[var(--redup)] hover:text-[var(--tinta)] transition-colors"
                       >
-                        {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                        <SikapIcon name={showConfirmPassword ? 'eyeOff' : 'eye'} size={17} />
                       </button>
                     </div>
                   </div>
@@ -287,11 +293,10 @@ export default function ResetPasswordPage() {
                     <Button
                       type="submit"
                       loading={loading}
-                      className="w-full h-12 rounded-xl font-semibold hover:opacity-90 transition-opacity"
-                      style={{ backgroundColor: primaryColor }}
+                      className="w-full h-11 rounded-[10px] font-medium"
                     >
-                      <CheckCircle2 className="h-5 w-5" />
-                      Simpan Password Baru
+                      <SikapIcon name="check" size={16} />
+                      <span>Simpan Password Baru</span>
                     </Button>
                   </div>
                 </form>
@@ -299,16 +304,15 @@ export default function ResetPasswordPage() {
             )}
           </div>
 
-          <div className="mt-6 text-center border-t border-[var(--border)] pt-6">
-            <p className="text-[11px] text-[var(--text-tertiary)] dark:text-[var(--text-tertiary)] font-medium">
+          <div className="mt-6 text-center border-t pt-5" style={{ borderColor: 'var(--garis)' }}>
+            <p className="text-[11.5px] font-medium" style={{ color: 'var(--redup)' }}>
               © {new Date().getFullYear()} BPS Kabupaten Belitung
             </p>
-            <p className="text-[11px] mt-1 text-[var(--text-tertiary)] dark:text-[var(--text-tertiary)] font-medium">
+            <p className="text-[11.5px] mt-1" style={{ color: 'var(--redup)' }}>
               Sistem Informasi Capaian Kinerja Pegawai
             </p>
           </div>
         </div>
-      </div>
     </div>
   );
 }

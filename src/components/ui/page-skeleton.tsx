@@ -1,35 +1,27 @@
 import React from 'react';
 
-/**
- * Skeleton halaman generik — dipakai oleh `loading.tsx` per rute.
- *
- * Tujuannya: saat pindah halaman, kerangka layout + sidebar tetap terlihat
- * dan hanya area konten yang menampilkan shimmer, bukan layar kosong.
- * Memakai kelas `.skeleton` dari globals.css (shimmer, sadar tema gelap).
- */
 export function PageSkeleton({
   variant = 'dashboard',
 }: {
   variant?: 'dashboard' | 'table' | 'form';
 }) {
   return (
-    <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6" aria-busy="true" aria-live="polite">
-      {/* Judul + subjudul */}
+    <div className="px-5 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto space-y-5" aria-busy="true" aria-live="polite">
       <div className="space-y-2">
-        <div className="h-7 w-56 skeleton rounded-lg" />
-        <div className="h-4 w-80 skeleton rounded-md" />
+        <div className="h-6 w-48 skeleton rounded-[8px]" />
+        <div className="h-3.5 w-72 skeleton rounded-[6px]" />
       </div>
 
       {variant === 'dashboard' && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-24 skeleton rounded-2xl" />
+              <div key={i} className="h-24 skeleton rounded-[16px]" />
             ))}
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-20 skeleton rounded-2xl" />
+              <div key={i} className="h-20 skeleton rounded-[16px]" />
             ))}
           </div>
         </>
@@ -37,10 +29,10 @@ export function PageSkeleton({
 
       {variant === 'table' && (
         <>
-          <div className="h-11 skeleton rounded-full" />
+          <div className="h-9 skeleton rounded-[10px]" />
           <div className="space-y-2">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-12 skeleton rounded-xl" />
+              <div key={i} className="h-11 skeleton rounded-[10px]" />
             ))}
           </div>
         </>
@@ -48,9 +40,9 @@ export function PageSkeleton({
 
       {variant === 'form' && (
         <>
-          <div className="h-40 skeleton rounded-2xl" />
-          <div className="h-56 skeleton rounded-2xl" />
-          <div className="h-11 w-48 skeleton rounded-full" />
+          <div className="h-36 skeleton rounded-[16px]" />
+          <div className="h-52 skeleton rounded-[16px]" />
+          <div className="h-9 w-40 skeleton rounded-[10px]" />
         </>
       )}
 

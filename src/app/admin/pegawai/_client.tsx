@@ -330,94 +330,130 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
     <>
       <Header />
       <div className="p-4 lg:p-8 space-y-6 page-enter">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-2">
-          <p className="text-[14px]" style={{ color: 'var(--text-secondary)' }}>
-            Kelola akun pegawai, tambah baru, hapus, atau reset password.
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-[13.5px]" style={{ color: 'var(--sekunder)' }}>
+            Kelola akun pegawai, peran, status aktif, dan atur ulang kata sandi.
           </p>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[16px] w-[16px] text-slate-400" />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="search-input w-full sm:w-64">
+              <Search className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--redup)' }} />
               <input
                 type="search"
-                placeholder="Cari nama, NIP, email..."
+                placeholder="Cari nama, NIP, atau email…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full sm:w-72 pl-10 h-10 text-[13px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[var(--card-bg)] focus:ring-2 focus:ring-[var(--primary-ring)] outline-none transition-all shadow-sm"
-                style={{ color: 'var(--text-primary)' }}
               />
             </div>
             <button
+              type="button"
               onClick={() => { setReplaceTeam(''); setReplaceNewUserId(''); setShowReplaceModal(true); }}
-              className="h-10 px-4 rounded-xl font-medium text-[13px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[var(--card-bg)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all shadow-sm flex items-center justify-center gap-2"
+              className="btn-secondary"
             >
-              <ArrowRightLeft size={16} /> Ganti Ketua Tim
+              <ArrowRightLeft size={15} />
+              <span>Ganti ketua tim</span>
             </button>
-            <button onClick={() => setShowAddModal(true)} className="h-10 px-4 rounded-xl font-medium text-[13px] text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-all shadow-md shadow-[var(--primary-ring)] flex items-center justify-center gap-2">
-              <Plus size={16} /> Tambah Pegawai
+            <button type="button" onClick={() => setShowAddModal(true)} className="btn-primary">
+              <Plus size={15} />
+              <span>Tambah pegawai</span>
             </button>
           </div>
         </div>
 
         {isPending ? (
-          <div className="flex flex-col items-center justify-center py-24">
-            <RefreshCw className="h-8 w-8 animate-spin text-[#0F766E] mb-4 opacity-80" />
-            <p className="text-[13px] text-slate-500">Memuat data pegawai...</p>
+          <div className="flex flex-col items-center justify-center py-20">
+            <RefreshCw className="h-6 w-6 animate-spin mb-3" style={{ color: 'var(--aksen-tinta)' }} />
+            <p className="text-[13px]" style={{ color: 'var(--sekunder)' }}>Memuat data pegawai…</p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[var(--card-bg)]/50 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
+          <div className="permukaan overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
-                <thead className="bg-[var(--sand-subtle)] text-[var(--text-secondary)] border-b border-[var(--sand-border)]">
+              <table className="w-full text-left text-[13.5px] tabular-nums">
+                <thead style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)', borderBottom: '1px solid var(--garis-kuat)' }}>
                   <tr>
-                    <th className="px-5 py-4 font-semibold whitespace-nowrap">Pegawai</th>
-                    <th className="px-5 py-4 font-semibold whitespace-nowrap">Peran (Role)</th>
-                    <th className="px-5 py-4 font-semibold whitespace-nowrap text-center">Status Akun</th>
-                    <th className="px-5 py-4 font-semibold whitespace-nowrap text-right">Tindakan</th>
+                    <th className="px-4 py-3 font-medium whitespace-nowrap">Pegawai</th>
+                    <th className="px-4 py-3 font-medium whitespace-nowrap">Peran</th>
+                    <th className="px-4 py-3 font-medium whitespace-nowrap text-center">Status</th>
+                    <th className="px-4 py-3 font-medium whitespace-nowrap text-right">Tindakan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                <tbody>
                   {filteredUsers.map(u => (
-                    <tr key={u.id} className={`transition-colors group ${u.is_active ? 'hover:bg-slate-50/60 dark:hover:bg-slate-800/30' : 'bg-slate-50/40 dark:bg-[var(--card-bg)]/30 opacity-75 hover:opacity-100 hover:bg-slate-100/60 dark:hover:bg-slate-800/40'}`}>
-                      <td className="px-5 py-3.5">
-                        <div className="font-semibold text-slate-800 dark:text-slate-200 text-[14px]">{u.full_name}</div>
-                        <div className="text-[12px] text-slate-500 mt-0.5">{u.nip} &bull; {u.email}</div>
+                    <tr
+                      key={u.id}
+                      className={`table-row border-b last:border-b-0 ${u.is_active ? '' : 'opacity-65'}`}
+                      style={{ borderColor: 'var(--garis)' }}
+                    >
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-[13.5px]" style={{ color: 'var(--tinta)' }}>{u.full_name}</div>
+                        <div className="text-[12px] mt-0.5 flex items-center gap-2 flex-wrap" style={{ color: 'var(--redup)' }}>
+                          {u.nip && <span className="mono text-[11.5px]">{u.nip}</span>}
+                          <span>{u.email}</span>
+                        </div>
                         {u.jabatan && (
-                          <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1.5">
-                            <Briefcase size={11} className="opacity-70 flex-shrink-0" />
+                          <div className="text-[11.5px] font-medium mt-1 flex items-center gap-1.5" style={{ color: 'var(--aksen-tinta)' }}>
+                            <Briefcase size={11} className="opacity-75 flex-shrink-0" />
                             <span>{u.jabatan}</span>
-                            {u.golongan && <span className="text-slate-400 dark:text-slate-500 font-normal">({u.golongan})</span>}
+                            {u.golongan && <span style={{ color: 'var(--redup)', fontWeight: 400 }}>({u.golongan})</span>}
                           </div>
                         )}
                       </td>
-                      <td className="px-5 py-3.5">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400">
-                          {u.role === 'anggota' ? 'Pegawai' : u.role === 'ketua_tim' ? `Ketua Tim ${u.managed_teams ? '- ' + u.managed_teams : (u.unit_kerja ? '- ' + u.unit_kerja : '')}` : <span className="capitalize">{u.role}</span>}
+                      <td className="px-4 py-3">
+                        <span
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-medium"
+                          style={{ background: 'var(--aksen-lembut)', color: 'var(--aksen-tinta)' }}
+                        >
+                          {u.role === 'anggota' ? 'Pegawai' : u.role === 'ketua_tim' ? `Ketua Tim ${u.managed_teams ? '— ' + u.managed_teams : (u.unit_kerja ? '— ' + u.unit_kerja : '')}` : <span className="capitalize">{u.role}</span>}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-center">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${u.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-[var(--success-text)]/10 dark:text-emerald-400 dark:border-emerald-500/20' : 'bg-slate-50 text-slate-600 border-slate-200/50 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700/50'}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${u.is_active ? 'bg-[var(--success-text)]' : 'bg-slate-400'}`}></span>
-                          {u.is_active ? 'Aktif' : 'Non-Aktif'}
+                      <td className="px-4 py-3 text-center">
+                        <span
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-medium"
+                          style={
+                            u.is_active
+                              ? { background: 'var(--ok-lembut)', color: 'var(--ok-tinta)' }
+                              : { background: 'var(--permukaan-halus)', color: 'var(--redup)' }
+                          }
+                        >
+                          {u.is_active ? 'Aktif' : 'Non-aktif'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center justify-end gap-1.5 opacity-90 sm:opacity-0 sm:-translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
-                          <button onClick={() => handleOpenEdit(u)} title="Edit Profil & Jabatan" className="p-2 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-[var(--success-text)]/10 dark:hover:text-emerald-400 text-slate-400 transition-all hover:scale-105 active:scale-95">
-                            <Pencil size={16} strokeWidth={2.5} />
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <button type="button" onClick={() => handleOpenEdit(u)} title="Edit profil & jabatan" aria-label={`Edit ${u.full_name}`} className="tombol-ikon">
+                            <Pencil size={15} />
                           </button>
                           {u.role === 'ketua_tim' && u.is_active && (
-                            <button onClick={() => { setReplaceTeam(u.managed_teams || u.unit_kerja || ''); setReplaceNewUserId(''); setShowReplaceModal(true); }} title="Ganti Ketua Tim" className="p-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 text-slate-400 transition-all hover:scale-105 active:scale-95">
-                              <ArrowRightLeft size={16} strokeWidth={2.5} />
+                            <button
+                              type="button"
+                              onClick={() => { setReplaceTeam(u.managed_teams || u.unit_kerja || ''); setReplaceNewUserId(''); setShowReplaceModal(true); }}
+                              title="Ganti ketua tim"
+                              aria-label={`Ganti ketua tim ${u.full_name}`}
+                              className="tombol-ikon"
+                            >
+                              <ArrowRightLeft size={15} />
                             </button>
                           )}
-                          <button onClick={() => handleToggleStatus(u.id, u.is_active, u.full_name)} title={u.is_active ? "Nonaktifkan Akun" : "Aktifkan Akun"} className={`p-2 rounded-xl transition-all hover:scale-105 active:scale-95 ${u.is_active ? 'hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-500/10 dark:hover:text-amber-400 text-slate-400' : 'hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-[var(--success-text)]/10 dark:hover:text-emerald-400 text-slate-400'}`}>
-                            {u.is_active ? <XCircle size={16} strokeWidth={2.5} /> : <CheckCircle size={16} strokeWidth={2.5} />}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(u.id, u.is_active, u.full_name)}
+                            title={u.is_active ? "Nonaktifkan akun" : "Aktifkan akun"}
+                            aria-label={u.is_active ? `Nonaktifkan ${u.full_name}` : `Aktifkan ${u.full_name}`}
+                            className="tombol-ikon"
+                          >
+                            {u.is_active ? <XCircle size={15} /> : <CheckCircle size={15} />}
                           </button>
-                          <button onClick={() => handleResetPassword(u.id, u.full_name)} title="Reset Password ke Default" className="p-2 rounded-xl hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-500/10 dark:hover:text-blue-400 text-slate-400 transition-all hover:scale-105 active:scale-95">
-                            <Key size={16} strokeWidth={2.5} />
+                          <button type="button" onClick={() => handleResetPassword(u.id, u.full_name)} title="Reset kata sandi" aria-label={`Reset kata sandi ${u.full_name}`} className="tombol-ikon">
+                            <Key size={15} />
                           </button>
-                          <button onClick={() => handleDelete(u.id, u.full_name)} title="Hapus Permanen" className="p-2 rounded-xl hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400 text-slate-400 transition-all hover:scale-105 active:scale-95">
-                            <Trash2 size={16} strokeWidth={2.5} />
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(u.id, u.full_name)}
+                            title="Hapus permanen"
+                            aria-label={`Hapus ${u.full_name}`}
+                            className="tombol-ikon"
+                            style={{ color: 'var(--bahaya-tinta)' }}
+                          >
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </td>
@@ -425,12 +461,9 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
                   ))}
                   {filteredUsers.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-5 py-16 text-center">
-                        <div className="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">
-                          <Search size={36} className="mb-3 opacity-20" />
-                          <p className="text-[14px] font-medium">Tidak ada pegawai ditemukan</p>
-                          <p className="text-[12px] mt-1 opacity-70">Coba gunakan kata kunci pencarian yang lain.</p>
-                        </div>
+                      <td colSpan={4} className="px-5 py-14 text-center">
+                        <p className="text-[14px] font-medium" style={{ color: 'var(--tinta)' }}>Tidak ada pegawai ditemukan</p>
+                        <p className="text-[12.5px] mt-1" style={{ color: 'var(--redup)' }}>Coba gunakan kata kunci lain.</p>
                       </td>
                     </tr>
                   )}
@@ -442,8 +475,8 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
       </div>
 
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md bg-white dark:bg-[var(--card-bg)] rounded-3xl p-7 shadow-2xl border border-slate-100 dark:border-slate-800 scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] sikap-fade-in">
+          <div className="w-full max-w-md bg-[var(--permukaan)] rounded-[16px] p-6 border border-[var(--garis-kuat)] shadow-[var(--bayang-modal)] sikap-pop-in">
             <h3 className="text-xl font-bold mb-6 text-slate-800 dark:text-slate-100">Tambah Pegawai Baru</h3>
             <form onSubmit={handleAddEmployee} className="space-y-4 text-[13px]">
               <div>
@@ -487,7 +520,7 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
               </div>
               <div className="flex gap-3 justify-end mt-8 pt-2">
                 <button type="button" onClick={() => setShowAddModal(false)} className="px-5 py-2.5 rounded-xl font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors">Batal</button>
-                <button type="submit" disabled={isSubmitting} className="px-5 py-2.5 rounded-xl font-medium bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white transition-colors shadow-md shadow-[var(--primary-ring)] disabled:opacity-50">{isSubmitting ? 'Menyimpan...' : 'Simpan Pegawai'}</button>
+                <button type="submit" disabled={isSubmitting} className="btn-primary">{isSubmitting ? 'Menyimpan...' : 'Simpan Pegawai'}</button>
               </div>
             </form>
           </div>
@@ -495,8 +528,8 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
       )}
 
       {showReplaceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md bg-white dark:bg-[var(--card-bg)] rounded-3xl p-7 shadow-2xl border border-slate-100 dark:border-slate-800 scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] sikap-fade-in">
+          <div className="w-full max-w-md bg-[var(--permukaan)] rounded-[16px] p-6 border border-[var(--garis-kuat)] shadow-[var(--bayang-modal)] sikap-pop-in">
             <h3 className="text-xl font-bold mb-2 text-slate-800 dark:text-slate-100">
               Ganti Ketua Tim
             </h3>
@@ -542,7 +575,7 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
               </div>
               <div className="flex gap-3 justify-end mt-8 pt-2">
                 <button type="button" onClick={() => setShowReplaceModal(false)} className="px-5 py-2.5 rounded-xl font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors">Batal</button>
-                <button type="submit" disabled={isReplacing} className="px-5 py-2.5 rounded-xl font-medium bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white transition-colors shadow-md disabled:opacity-50">{isReplacing ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
+                <button type="submit" disabled={isReplacing} className="btn-primary">{isReplacing ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
               </div>
             </form>
           </div>
@@ -551,8 +584,8 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
 
       {/* Confirmation Modal */}
       {confirmModal.isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-sm bg-white dark:bg-[var(--card-bg)] rounded-3xl p-7 shadow-2xl border border-slate-100 dark:border-slate-800 scale-in text-center">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[var(--scrim)] sikap-fade-in">
+          <div className="w-full max-w-sm bg-[var(--permukaan)] rounded-[16px] p-6 border border-[var(--garis-kuat)] shadow-[var(--bayang-modal)] sikap-pop-in text-center">
             <div className={`w-12 h-12 rounded-full mx-auto flex items-center justify-center mb-4 ${
               confirmModal.confirmStyle === 'danger' ? 'bg-[var(--danger-soft)] text-[var(--danger-text)]' :
               confirmModal.confirmStyle === 'warning' ? 'bg-[var(--warning-soft)] text-[var(--warning-text)]' :
@@ -582,8 +615,8 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
 
       {/* Edit Pegawai Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-white dark:bg-[var(--card-bg)] rounded-3xl p-7 shadow-2xl border border-slate-100 dark:border-slate-800 scale-in max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] sikap-fade-in">
+          <div className="w-full max-w-lg bg-[var(--permukaan)] rounded-[16px] p-6 border border-[var(--garis-kuat)] shadow-[var(--bayang-modal)] sikap-pop-in max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">Edit Profil Pegawai</h3>
@@ -692,7 +725,7 @@ export default function AdminPegawaiClient({ initialUsers }: { initialUsers: Use
                 <button
                   type="submit"
                   disabled={isEditing}
-                  className="px-5 py-2.5 rounded-xl font-medium bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white transition-colors shadow-md shadow-[var(--primary-ring)] disabled:opacity-50"
+                  className="btn-primary"
                 >
                   {isEditing ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>

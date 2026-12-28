@@ -23,7 +23,7 @@ const statuses: { value: UploadStatus | 'all' }[] = [
 
 export function StatusFilter({ selected, onChange, counts }: StatusFilterProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       {statuses.map(({ value }) => {
         const isActive = selected === value;
         const count = value === 'all' ? undefined : counts?.[value];
@@ -31,24 +31,34 @@ export function StatusFilter({ selected, onChange, counts }: StatusFilterProps) 
         return (
           <button
             key={value}
+            type="button"
             onClick={() => onChange(value)}
             aria-pressed={isActive}
             className={cn(
-              "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-medium transition-all duration-200",
-              !isActive && "hover:bg-[var(--sand-subtle)]"
+              "inline-flex items-center gap-1.5 h-8 px-3 rounded-[10px] text-[12.5px] font-medium transition-[background-color,border-color,color] duration-150 cursor-pointer",
+              !isActive && "hover:bg-[var(--permukaan-halus)] hover:text-[var(--tinta)]"
             )}
-            style={isActive
-              ? { background: 'var(--primary-soft)', color: 'var(--primary-bright)', border: '1px solid var(--primary-ring)' }
-              : { background: 'var(--card-bg)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }
+            style={
+              isActive
+                ? {
+                    background: 'var(--aksen-lembut)',
+                    color: 'var(--aksen-tinta)',
+                    border: '1px solid var(--aksen-batas)',
+                  }
+                : {
+                    background: 'var(--permukaan)',
+                    color: 'var(--sekunder)',
+                    border: '1px solid var(--garis)',
+                  }
             }
           >
-            {value === 'all' ? 'Semua' : getStatusLabel(value)}
+            <span>{value === 'all' ? 'Semua' : getStatusLabel(value)}</span>
             {count !== undefined && (
               <span
-                className="inline-flex items-center justify-center h-5 min-w-[20px] px-1 rounded-full text-[10px] font-bold"
+                className="angka-tabular inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-medium"
                 style={{
-                  background: 'var(--card-bg)',
-                  border: isActive ? '1px solid var(--primary-ring)' : '1px solid var(--sand-border)',
+                  background: isActive ? 'var(--permukaan)' : 'var(--permukaan-halus)',
+                  color: isActive ? 'var(--aksen-tinta)' : 'var(--redup)',
                 }}
               >
                 {count}

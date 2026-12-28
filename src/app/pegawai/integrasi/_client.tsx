@@ -53,20 +53,14 @@ const heroSteps = alurBulanan;
 function HeroFlow() {
   return (
     <div
-      className="relative rounded-3xl border p-4 shadow-[var(--shadow-card)] sm:p-5"
-      style={{ borderColor: 'var(--border)', background: 'var(--card-bg)' }}
+      className="relative rounded-[14px] p-4 sm:p-5"
+      style={{ background: 'var(--permukaan-halus)' }}
     >
       <div className="flex items-center justify-between gap-2">
-        <p
-          className="text-[10px] font-bold uppercase tracking-[0.16em]"
-          style={{ color: 'var(--text-tertiary)' }}
-        >
+        <p className="text-[12px] font-medium" style={{ color: 'var(--sekunder)' }}>
           Alur tiap bulan
         </p>
-        <span
-          className="rounded-full px-2.5 py-1 text-[10px] font-bold"
-          style={{ background: 'var(--success-soft)', color: 'var(--success-text)' }}
-        >
+        <span className="badge-pill badge-approved !text-[11px]">
           Tanpa instal aplikasi
         </span>
       </div>
@@ -79,25 +73,26 @@ function HeroFlow() {
               {index < heroSteps.length - 1 && (
                 <span
                   className="absolute bottom-0 left-4 top-8 w-px"
-                  style={{ background: 'var(--border)' }}
+                  style={{ background: 'var(--garis-kuat)' }}
                   aria-hidden="true"
                 />
               )}
               <span
-                className="relative z-10 grid size-8 shrink-0 place-items-center rounded-xl"
+                className="relative z-10 grid size-8 shrink-0 place-items-center rounded-[10px]"
                 style={{
-                  background: index === heroSteps.length - 1 ? 'var(--primary)' : 'var(--primary-soft)',
-                  color: index === heroSteps.length - 1 ? 'var(--on-primary)' : 'var(--primary)',
+                  background: index === heroSteps.length - 1 ? 'var(--aksen)' : 'var(--permukaan)',
+                  color: index === heroSteps.length - 1 ? 'var(--tinta-di-aksen)' : 'var(--aksen-tinta)',
+                  border: index === heroSteps.length - 1 ? undefined : '1px solid var(--garis)',
                 }}
                 aria-hidden="true"
               >
                 <Icon size={15} />
               </span>
               <div className="min-w-0 pt-0.5">
-                <p className="text-[12.5px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
+                <p className="text-[13px] font-semibold leading-tight" style={{ color: 'var(--tinta)' }}>
                   {step.title}
                 </p>
-                <p className="text-[10.5px] leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-[12px] leading-snug mt-0.5" style={{ color: 'var(--sekunder)' }}>
                   {step.detail}
                 </p>
               </div>
@@ -105,7 +100,7 @@ function HeroFlow() {
                 <CheckCircle2
                   size={16}
                   className="ml-auto mt-1 shrink-0"
-                  style={{ color: 'var(--success)' }}
+                  style={{ color: 'var(--ok-tinta)' }}
                   aria-hidden="true"
                 />
               )}
@@ -115,10 +110,10 @@ function HeroFlow() {
       </ol>
 
       <div
-        className="mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[10.5px] font-medium"
-        style={{ background: 'var(--sand-subtle)', color: 'var(--text-secondary)' }}
+        className="mt-3 flex items-center gap-2 rounded-[10px] px-3 py-2 text-[11.5px] font-medium"
+        style={{ background: 'var(--permukaan)', color: 'var(--sekunder)' }}
       >
-        <ShieldCheck size={13} style={{ color: 'var(--primary)' }} />
+        <ShieldCheck size={13} style={{ color: 'var(--aksen-tinta)' }} />
         Foto tersimpan di Google Drive Anda sendiri
       </div>
     </div>
@@ -128,47 +123,19 @@ function HeroFlow() {
 function Hero() {
   return (
     <section
-      className="relative overflow-hidden rounded-[26px] border"
-      style={{
-        borderColor: 'var(--border)',
-        background:
-          'linear-gradient(125deg, var(--card-bg) 0%, var(--sand-subtle) 58%, var(--primary-soft) 100%)',
-      }}
+      className="permukaan overflow-hidden"
     >
-      <div
-        className="pointer-events-none absolute -right-24 -top-28 size-72 rounded-full blur-3xl"
-        style={{ background: 'var(--primary-soft)' }}
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-32 -left-20 size-64 rounded-full blur-3xl"
-        style={{ background: 'var(--accent-soft)' }}
-        aria-hidden="true"
-      />
-
-      <div className="relative grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.18fr)_minmax(290px,0.82fr)] lg:items-center lg:p-9">
+      <div className="grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.18fr)_minmax(290px,0.82fr)] lg:items-center lg:p-8">
         <div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-bold"
-            style={{
-              borderColor: 'var(--primary-ring)',
-              background: 'var(--card-bg)',
-              color: 'var(--primary)',
-            }}
-          >
-            <Sparkles size={12} />
-            Panduan CKP bulanan
-          </span>
-
           <h2
-            className="mt-3 max-w-2xl text-[27px] font-extrabold leading-[1.08] tracking-tight sm:text-[34px]"
-            style={{ color: 'var(--text-primary)' }}
+            className="max-w-2xl text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[30px]"
+            style={{ color: 'var(--tinta)' }}
           >
             Dari foto bukti dukung sampai KipApp terisi.
           </h2>
           <p
-            className="mt-3 max-w-xl text-[13px] leading-relaxed sm:text-[13.5px]"
-            style={{ color: 'var(--text-secondary)' }}
+            className="mt-3 max-w-xl text-[13.5px] leading-relaxed"
+            style={{ color: 'var(--sekunder)' }}
           >
             Susun dan submit CKP langsung di SIKAP, lalu biarkan SIKAP Extension mengisi KipApp untuk Anda.
             Cukup browser Chrome dan akun Google pribadi.
@@ -183,20 +150,9 @@ function Hero() {
             </a>
           </div>
 
-          <div
-            className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]"
-            style={{ color: 'var(--text-tertiary)' }}
-          >
-            <span>3 langkah</span>
-            <span className="hidden h-3 w-px sm:block" style={{ background: 'var(--border)' }} aria-hidden="true" />
-            <span>Extension dipasang sekali</span>
-            <span className="hidden h-3 w-px sm:block" style={{ background: 'var(--border)' }} aria-hidden="true" />
-            <span>Google Chrome</span>
-          </div>
-
-          <p className="mt-4 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+          <p className="mt-4 text-[12px]" style={{ color: 'var(--redup)' }}>
             Masih memakai CKP App di laptop?{' '}
-            <a href="#cara-lama" className="font-semibold underline underline-offset-2" style={{ color: 'var(--primary)' }}>
+            <a href="#cara-lama" className="font-medium underline underline-offset-2" style={{ color: 'var(--aksen-tinta)' }}>
               Lihat panduan cara lama
             </a>
             .
@@ -341,7 +297,7 @@ export default function IntegrasiClient({
   return (
     <>
       <Header />
-      <div className="page-enter mx-auto w-full max-w-[1180px] space-y-8 p-4 sm:p-6 lg:p-8">
+      <div className="page-enter w-full space-y-8 px-5 sm:px-6 lg:px-8 py-5">
         <Hero />
         <QuickNav />
 

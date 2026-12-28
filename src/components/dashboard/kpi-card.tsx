@@ -7,14 +7,9 @@ export interface KPICardProps {
   value: string | number | React.ReactNode;
   label: string;
   sub?: string | React.ReactNode;
-  /**
-   * @deprecated Tidak dipakai lagi — warna ikon ditentukan oleh `tone`
-   * (default = teal, attention = terracotta). Dipertahankan supaya
-   * pemanggil lama tidak error.
-   */
+  /** @deprecated Dipertahankan untuk kompatibilitas pemanggil lama. */
   iconBg?: string;
   loading?: boolean;
-  /** 'attention' → ikon terracotta tint (butuh perhatian, mis. Menunggu Review) */
   tone?: 'default' | 'attention';
   className?: string;
 }
@@ -28,52 +23,60 @@ export function KPICard({
   tone = 'default',
   className,
 }: KPICardProps) {
-  const unifiedIconBg = tone === 'attention' ? 'var(--accent-soft)' : 'var(--primary-soft)';
-  const unifiedIconColor = tone === 'attention' ? 'var(--accent-strong)' : 'var(--primary)';
-  const unifiedIcon = React.isValidElement(icon)
+  const isAttention = tone === 'attention';
+  const iconColor = isAttention ? 'var(--perhatian)' : 'var(--tinta)';
+
+  const calmIcon = React.isValidElement(icon)
     ? React.cloneElement(
-        icon as React.ReactElement<{ style?: React.CSSProperties; className?: string }>,
-        { style: { color: unifiedIconColor }, className: '' }
+        icon as React.ReactElement<{ style?: React.CSSProperties; className?: string; size?: number }>,
+        { style: { color: iconColor }, className: isAttention ? '' : 'opacity-72', size: 22 }
       )
     : icon;
 
-  // Angka bulat → hitung naik. Angka non-bulat (mis. "95,5%") tetap statis.
   const isNumeric = typeof value === 'number';
   const numericValue = typeof value === 'number' ? value : Number.NaN;
 
   return (
-    <div className={cn('kpi-card p-5 flex flex-col gap-3 min-w-0 overflow-hidden', className)}>
-      <div className="flex items-start justify-between gap-2.5">
+    <div
+      className={cn(
+        'kpi-card px-5 py-4 sm:px-5 sm:py-5 min-h-[96px] flex items-center gap-4 min-w-0 overflow-hidden',
+        className
+      )}
+    >
+      <div className="flex items-center justify-center flex-shrink-0" aria-hidden="true">
+        {calmIcon}
+      </div>
+
+      <div className="min-w-0 flex-1">
         <p
-          className="flex-1 min-w-0 text-[13.5px] font-medium leading-snug"
-          style={{ color: 'var(--text-secondary)', textWrap: 'balance' }}
+          className="text-[13px] font-medium leading-snug truncate"
+          style={{ color: 'var(--sekunder)' }}
+          title={label}
         >
           {label}
         </p>
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 ease-out group-hover:scale-110"
-          style={{ background: unifiedIconBg }}
-        >
-          {unifiedIcon}
-        </div>
+
+        {loading ? (
+          <div className="skeleton h-7 w-20 rounded-[6px] mt-1.5" />
+        ) : (
+          <div
+            className="angka-tabular font-bold tracking-[-0.025em] leading-tight mt-0.5 break-words"
+            style={{ color: 'var(--tinta)', fontSize: 'clamp(22px, 2.2vw, 28px)' }}
+          >
+            {isNumeric && Number.isFinite(numericValue) ? (
+              <AnimatedNumber value={numericValue} />
+            ) : (
+              value
+            )}
+          </div>
+        )}
+
+        {sub && (
+          <p className="text-[12px] font-medium leading-snug mt-0.5 truncate" style={{ color: 'var(--aksen-tinta)' }}>
+            {sub}
+          </p>
+        )}
       </div>
-      {loading ? (
-        <div className="skeleton h-10 w-20 rounded-xl" />
-      ) : (
-        <div
-          className="font-bold tracking-[-0.03em] leading-none tabular-nums break-words"
-          style={{ color: 'var(--text-primary)', fontSize: 'clamp(28px, 3.2vw, 38px)' }}
-        >
-          {isNumeric && Number.isFinite(numericValue) ? (
-            <AnimatedNumber value={numericValue} />
-          ) : (
-            value
-          )}
-        </div>
-      )}
-      {sub && (
-        <p className="text-[14px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>{sub}</p>
-      )}
     </div>
   );
 }

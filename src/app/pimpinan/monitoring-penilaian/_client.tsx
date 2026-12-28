@@ -35,7 +35,7 @@ function MonitoringCard({ data }: { data: PendingScoringKetuaTim }) {
         </div>
         <div className="flex items-center gap-4">
           <div className="flex flex-col items-end">
-            <span className="text-[20px] font-extrabold text-amber-600 dark:text-amber-400 leading-none">
+            <span className="angka-tabular text-[19px] font-semibold leading-none" style={{ color: 'var(--peringatan-tinta)' }}>
               {data.totalPendingRk}
             </span>
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">
@@ -185,22 +185,17 @@ export default function MonitoringPenilaianClient() {
   return (
     <>
       <Header />
-      <div id="export-monitoring-section" className="relative p-4 lg:p-8 max-w-5xl mx-auto space-y-6 page-enter">
+      <div id="export-monitoring-section" className="relative px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
 
         <FetchingBar show={loading} />
         <FetchingOverlay show={loading && data.length > 0} label={`Memuat ${getBulanLabel()} ${tahun}…`} />
 
-        {/* Header & Filter */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--card-bg)] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div>
-            <h1 className="text-[22px] font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              Monitoring Penilaian
-            </h1>
-            <p className="text-[13px] text-slate-500 mt-1">
-              Pantau progres Ketua Tim yang belum menyelesaikan penilaian pada {getBulanLabel()} {tahun}.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
+        {/* Filter periode (judul sudah ada di topbar) */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[13.5px] font-semibold" style={{ color: 'var(--tinta)' }}>
+            {getBulanLabel()} {tahun}
+          </span>
+          <div className="flex items-center gap-2">
             <PeriodFilter
               bulan={paramBulan || bulan}
               tahun={tahun}
@@ -208,17 +203,19 @@ export default function MonitoringPenilaianClient() {
               onTahunChange={setTahun}
             />
             <button
+              type="button"
               onClick={fetchData}
-              className="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400"
+              className="filter-btn !px-2.5"
               disabled={loading}
-              title="Refresh Data"
+              title="Muat ulang"
+              aria-label="Muat ulang"
             >
-              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
             </button>
             <ScreenshotButton
               targetId="export-monitoring-section"
               filename={`Monitoring_Penilaian_${getBulanLabel()}_${tahun}`}
-              className="h-10 w-10 shrink-0"
+              className="h-9 w-9 shrink-0"
               size="icon"
             />
           </div>

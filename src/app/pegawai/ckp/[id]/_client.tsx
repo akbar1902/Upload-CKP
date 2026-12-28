@@ -10,6 +10,8 @@ import { DataDukungLink } from '@/components/ckp/data-dukung-link';
 import { ApprovalHistory } from '@/components/ckp/approval-history';
 import { CalendarPreview } from '@/components/ckp/calendar-preview';
 import { StatusBadge as SharedStatusBadge } from '@/components/dashboard/status-badge';
+import { KPICard } from '@/components/dashboard/kpi-card';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import { getBulanName, formatDateTime, formatDate, formatTime } from '@/lib/utils';
 import { exportToExcel } from '@/lib/excel/exporter';
 import type { CKPUpload, CKPEntry, Approval, User } from '@/types/database';
@@ -24,9 +26,9 @@ import { deleteCkpUploadAction } from '@/app/actions/ckp';
 import { useQueryClient } from '@tanstack/react-query';
 
 // ── Helpers ────────────────────────────────────────────────
-const MONTH_ABBR = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN',
-  'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
-const WEEKDAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const MONTH_ABBR = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 const ACTIVITY_COLORS = [
   { bg: 'var(--primary-soft)', icon: 'var(--primary)' },
@@ -65,29 +67,10 @@ function EntryStatusBadge({ progres }: { progres: number }) {
   );
 }
 
-// ── KPI Card ───────────────────────────────────────────────
-function KPICard({ icon, value, label, sub, iconBg }: {
-  icon: React.ReactNode; value: string | number; label: string; sub?: string; iconBg: string;
-}) {
-  return (
-    <div className="kpi-card p-5 flex items-start gap-4 min-w-0 overflow-hidden">
-      <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-        style={{ background: iconBg }}>
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-extrabold tracking-tight leading-none tabular-nums break-words" style={{ color: 'var(--text-primary)', fontSize: 'clamp(24px, 3vw, 30px)' }}>
-          {value}
-        </p>
-        <p className="text-[14px] font-medium mt-1.5 leading-snug" style={{ color: 'var(--text-primary)' }}>{label}</p>
-        {sub && <p className="text-[12.5px] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
 // ── Entry Activity Card ────────────────────────────────────
-function EntryCard({ entry, index }: { entry: CKPEntry; index: number }) {
+// Ringkas di awal (Rencana Kinerja, Kegiatan, Progres, Nilai SKP, Bukti Dukung);
+// Capaian & metadata waktu/baris ditampilkan saat rincian dibuka agar tetap tenang.
+function EntryCard({ entry }: { entry: CKPEntry; index: number }) {
   const [expanded, setExpanded] = useState(false);
   const rkLabel = (entry.rencana_kinerja ?? '').trim() || 'Lainnya / Tidak Ditentukan';
 
@@ -96,152 +79,144 @@ function EntryCard({ entry, index }: { entry: CKPEntry; index: number }) {
   const monthAbbr = entry.tanggal_mulai
     ? MONTH_ABBR[new Date(entry.tanggal_mulai).getMonth() + 1] ?? '—'
     : '—';
-  const yearNum = dt ? dt.getFullYear() : '';
   const weekday = dt ? WEEKDAYS[dt.getDay()] : '';
 
   const pct = Math.min(entry.progres || 0, 100);
   const progressClass = getProgressClass(pct);
-  const color = getActivityColor(index);
 
   return (
-    <div className={`activity-card ${entry.catatan_koreksi ? '!border-amber-400 !bg-amber-50' : ''}`} aria-expanded={expanded}>
-      {/* ── Main row ─────────────────────────────── */}
-      <div className="flex items-start gap-4 p-3.5 sm:p-5">
+    <div
+      className="activity-card"
+      style={entry.catatan_koreksi ? { borderColor: 'var(--peringatan)' } : undefined}
+      aria-expanded={expanded}
+    >
+      {/* ── Main row (klik baris untuk buka/tutup Capaian & rincian) ── */}
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setExpanded(e => !e)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setExpanded(prev => !prev);
+          }
+        }}
+        className="flex items-start gap-3.5 sm:gap-4 p-4 sm:px-5 sm:py-4 cursor-pointer text-left"
+      >
 
         {/* Date block (Desktop / tablet only) */}
-        <div className="hidden sm:flex flex-col items-center justify-center rounded-xl w-16 h-16 flex-shrink-0 text-center shadow-sm"
-             style={{ background: 'var(--sand-subtle)', border: '1px solid var(--sand-border)' }}>
-          <span className="text-xl font-bold leading-none" style={{ color: 'var(--text-primary)' }}>{day}</span>
-          <span className="text-[10px] font-semibold uppercase mt-1 tracking-widest" style={{ color: 'var(--text-secondary)' }}>{monthAbbr}</span>
+        <div className="date-block hidden sm:flex">
+          <span className="day">{day}</span>
+          <span className="month">{monthAbbr}</span>
+          {weekday && <span className="weekday">{weekday}</span>}
         </div>
 
         {/* ─── Mobile Compact Layout (< md screen) ─── */}
         <div className="flex flex-col flex-1 min-w-0 md:hidden space-y-2">
-          {/* Baris 1: Rencana Kinerja (Chip) + Tanggal & Expand Toggle */}
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <span className="inline-block text-[11px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200/60 dark:border-teal-800/60 truncate max-w-full" title={rkLabel}>
+              <p className="text-[11.5px] font-medium" style={{ color: 'var(--redup)' }}>Rencana Kinerja</p>
+              <h4 className="text-[14.5px] font-bold leading-snug mt-0.5" style={{ color: 'var(--tinta)' }} title={rkLabel}>
                 {rkLabel}
-              </span>
+              </h4>
             </div>
-            <div className="flex items-center gap-1.5 flex-shrink-0">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {formatDate(entry.tanggal_mulai)}
-                {entry.tanggal_selesai && entry.tanggal_selesai !== entry.tanggal_mulai && (
-                  <>–{formatDate(entry.tanggal_selesai)}</>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => setExpanded(e => !e)}
-                className="p-1 rounded text-slate-400 hover:text-slate-600 transition-colors"
-                aria-label={expanded ? 'Tutup detail' : 'Lihat detail'}
-              >
-                {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-            </div>
+            <span className="angka-tabular text-[11.5px] flex-shrink-0" style={{ color: 'var(--redup)' }}>
+              {formatDate(entry.tanggal_mulai)}
+            </span>
           </div>
 
-          {/* Baris 2: Kegiatan Utama & Capaian */}
           <div>
-            <h4 className="text-[13px] font-bold text-slate-900 dark:text-slate-100 leading-snug">
+            <p className="text-[11.5px] font-medium" style={{ color: 'var(--redup)' }}>Kegiatan</p>
+            <p className="text-[13.5px] font-normal leading-relaxed mt-0.5" style={{ color: 'var(--sekunder)' }}>
               {entry.kegiatan || '—'}
-            </h4>
-            {entry.capaian && (
-              <p className="text-[12px] text-slate-600 dark:text-slate-300 leading-snug mt-0.5">
-                <span className="text-slate-400 dark:text-slate-500 font-medium">Capaian: </span>
-                {entry.capaian}
-              </p>
-            )}
-            {entry.jam_mulai && (
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-                Waktu: {formatTime(entry.jam_mulai)}–{formatTime(entry.jam_selesai)}
-              </p>
-            )}
+            </p>
           </div>
 
-          {/* Baris 3: Footer Status (Bukti Dukung, Nilai SKP & Progres) */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[11px]">
-            {/* Bukti Dukung */}
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-2 pt-2 border-t text-[12.5px]" style={{ borderColor: 'var(--garis)' }}>
+            <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
               {entry.data_dukung ? (
                 <DataDukungLink value={entry.data_dukung} />
               ) : (
-                <span className="text-[11px] text-slate-400">Bukti: -</span>
+                <span style={{ color: 'var(--redup)' }}>Tanpa bukti</span>
               )}
             </div>
 
-            {/* Nilai SKP & Progres */}
-            <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-slate-400 font-medium">
-                SKP: <strong className={entry.nilai !== null ? 'text-[var(--success)] font-bold' : 'text-slate-400 font-medium'}>
-                  {entry.nilai !== null ? entry.nilai : 'Belum dinilai'}
+            <div className="flex items-center gap-3 angka-tabular">
+              <span className="font-medium" style={{ color: 'var(--sekunder)' }}>
+                Nilai{' '}
+                <strong className="text-[15px] font-bold" style={{ color: entry.nilai !== null ? 'var(--ok-tinta)' : 'var(--redup)' }}>
+                  {entry.nilai !== null ? entry.nilai : '—'}
                 </strong>
               </span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span
+                className="px-2 py-0.5 rounded-[6px] text-[12px] font-semibold"
+                style={{ background: 'var(--permukaan-halus)', color: 'var(--tinta)' }}
+              >
                 {pct}%
               </span>
             </div>
           </div>
 
-          {/* Catatan Koreksi jika ada */}
           {entry.catatan_koreksi && (
-            <div className="p-2.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-xs flex items-start gap-2">
-              <AlertTriangle size={14} className="mt-0.5 flex-shrink-0 text-amber-600" />
+            <div
+              className="p-2.5 rounded-[10px] text-[12px] flex items-start gap-2"
+              style={{ background: 'var(--peringatan-lembut)', color: 'var(--tinta)' }}
+            >
+              <SikapIcon name="warning" size={14} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--peringatan-tinta)' }} />
               <div>
-                <span className="font-semibold block text-[11px] text-amber-800">Catatan Perbaikan:</span>
+                <span className="font-medium block text-[11.5px]" style={{ color: 'var(--peringatan-tinta)' }}>Catatan perbaikan</span>
                 {entry.catatan_koreksi}
               </div>
             </div>
           )}
         </div>
 
-        {/* ─── Desktop Content (>= md screen - TETAP SAMA PERSIS SEPERTI SEBELUMNYA) ─── */}
+        {/* ─── Desktop Content (>= md screen — format label Rencana Kinerja & Kegiatan, Capaian disembunyikan) ─── */}
         <div className="hidden md:flex flex-col flex-1 min-w-0 justify-center">
-          <div className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-2 mb-2">
-            <p className="text-[12px] font-semibold uppercase tracking-wider pt-0.5" style={{ color: 'var(--text-secondary)' }}>Rencana Kinerja</p>
-            <p className="text-[14px] font-semibold leading-snug" style={{ color: 'var(--text-primary)' }}>
+          <div className="grid grid-cols-[128px_1fr] gap-x-4 gap-y-1.5 items-baseline">
+            <p className="text-[12.5px] font-medium" style={{ color: 'var(--redup)' }}>
+              Rencana Kinerja
+            </p>
+            <p className="text-[15.5px] font-bold leading-snug tracking-[-0.01em]" style={{ color: 'var(--tinta)' }}>
               {rkLabel}
             </p>
 
-            <p className="text-[12px] font-semibold uppercase tracking-wider pt-0.5" style={{ color: 'var(--text-secondary)' }}>Kegiatan</p>
-            <p className="text-[13px]" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-[12.5px] font-medium" style={{ color: 'var(--redup)' }}>
+              Kegiatan
+            </p>
+            <p className="text-[14px] font-normal leading-relaxed" style={{ color: 'var(--sekunder)' }}>
               {entry.kegiatan || '—'}
             </p>
-
-            <p className="text-[12px] font-semibold uppercase tracking-wider pt-0.5" style={{ color: 'var(--text-secondary)' }}>Capaian</p>
-            <p className="text-[13px] whitespace-pre-wrap" style={{ color: 'var(--text-primary)' }}>
-              {entry.capaian || '—'}
-            </p>
-
-            <p className="text-[12px] font-semibold uppercase tracking-wider pt-0.5 mt-1" style={{ color: 'var(--text-secondary)' }}>Nilai SKP</p>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[14px] font-bold" style={{ color: entry.nilai !== null ? 'var(--success-text)' : 'var(--text-tertiary)' }}>
-                {entry.nilai !== null ? entry.nilai : 'Belum dinilai'}
-              </span>
-            </div>
-
-            {entry.catatan_koreksi && (
-              <>
-                <p className="text-[12px] font-semibold uppercase tracking-wider pt-0.5 mt-2" style={{ color: 'var(--amber-700)' }}>Catatan Perbaikan</p>
-                <div className="mt-2 p-3 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-[13px] flex items-start gap-2 col-span-2">
-                  <AlertTriangle size={16} className="mt-0.5 flex-shrink-0 text-amber-600" />
-                  <div>
-                    {entry.catatan_koreksi}
-                  </div>
-                </div>
-              </>
-            )}
           </div>
+
+          {entry.catatan_koreksi && (
+            <div
+              className="mt-2.5 p-2.5 rounded-[10px] text-[12.5px] flex items-start gap-2"
+              style={{ background: 'var(--peringatan-lembut)', color: 'var(--tinta)' }}
+            >
+              <SikapIcon name="warning" size={14} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--peringatan-tinta)' }} />
+              <span>{entry.catatan_koreksi}</span>
+            </div>
+          )}
         </div>
 
-        {/* Progress (Desktop only) */}
-        <div className="flex-col items-end gap-2 flex-shrink-0 hidden md:flex" style={{ minWidth: 120 }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-            Progres
-          </p>
-          <div className="flex items-center gap-2 w-full justify-end">
-            <div className="w-24 h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--sand-subtle)' }}>
+        {/* Nilai SKP, Progres & Bukti Dukung (Desktop — tanpa tombol Detail) */}
+        <div className="hidden md:flex items-center gap-6 flex-shrink-0 self-center">
+          <div className="text-right min-w-[64px]">
+            <p className="text-[12.5px] font-semibold leading-none" style={{ color: 'var(--sekunder)' }}>Nilai</p>
+            <p
+              className="angka-tabular text-[22px] font-bold leading-none mt-1.5"
+              style={{ color: entry.nilai !== null ? 'var(--ok-tinta)' : 'var(--redup)' }}
+            >
+              {entry.nilai !== null ? entry.nilai : '—'}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-end gap-1.5 min-w-[100px]">
+            <span className="angka-tabular text-[13.5px] font-semibold" style={{ color: 'var(--tinta)' }}>
+              {pct}%
+            </span>
+            <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--kontrol)' }}>
               <div
                 className={`h-full rounded-full progress-bar ${progressClass}`}
                 style={{ width: `${pct}%` }}
@@ -251,46 +226,33 @@ function EntryCard({ entry, index }: { entry: CKPEntry; index: number }) {
                 aria-valuemax={100}
               />
             </div>
-            <span className="text-[13px] font-bold tabular-nums" style={{ color: 'var(--text-primary)', minWidth: 36, textAlign: 'right' }}>
-              {pct}%
-            </span>
           </div>
-        </div>
 
-        {/* Bukti Dukung + expand (Desktop only) */}
-        <div className="hidden md:flex flex-col items-end gap-2 flex-shrink-0">
           {entry.data_dukung && (
-            <div className="text-right">
-              <p className="text-[11px] font-semibold uppercase tracking-wider mb-1"
-                style={{ color: 'var(--text-secondary)' }}>Bukti Dukung</p>
+            <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
               <DataDukungLink value={entry.data_dukung} />
             </div>
           )}
-
-          <button
-            onClick={() => setExpanded(e => !e)}
-            className="flex items-center gap-1 text-[12px] font-medium transition-colors px-2 py-1 rounded-lg"
-            style={{ color: 'var(--text-secondary)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--bg-secondary)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-            aria-label={expanded ? 'Tutup detail' : 'Lihat detail'}
-          >
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </button>
         </div>
       </div>
 
-      {/* ── Expanded detail ─────────────────────────── */}
+      {/* ── Expanded detail (Capaian + metadata lengkap) ── */}
       {expanded && (
         <div
-          className="card-expanded-content border-t px-5 py-4"
-          style={{ borderColor: 'var(--border)', background: 'var(--card-bg)' }}
+          className="card-expanded-content border-t px-5 py-4 space-y-4"
+          style={{ borderColor: 'var(--garis)', background: 'var(--permukaan-halus)' }}
         >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <p className="text-[12px] font-medium mb-1" style={{ color: 'var(--redup)' }}>Capaian</p>
+            <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--tinta)' }}>
+              {entry.capaian || '—'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-3 border-t" style={{ borderColor: 'var(--garis)' }}>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider mb-1"
-                style={{ color: 'var(--text-secondary)' }}>Tanggal</p>
-              <p className="text-[13px]" style={{ color: 'var(--text-primary)' }}>
+              <p className="text-[12px] font-medium mb-0.5" style={{ color: 'var(--redup)' }}>Tanggal</p>
+              <p className="angka-tabular text-[13px] font-medium" style={{ color: 'var(--tinta)' }}>
                 {formatDate(entry.tanggal_mulai)}
                 {entry.tanggal_selesai && entry.tanggal_selesai !== entry.tanggal_mulai && (
                   <> – {formatDate(entry.tanggal_selesai)}</>
@@ -298,33 +260,16 @@ function EntryCard({ entry, index }: { entry: CKPEntry; index: number }) {
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider mb-1"
-                style={{ color: 'var(--text-secondary)' }}>Waktu</p>
-              <p className="text-[13px]" style={{ color: 'var(--text-primary)' }}>
+              <p className="text-[12px] font-medium mb-0.5" style={{ color: 'var(--redup)' }}>Waktu</p>
+              <p className="angka-tabular text-[13px] font-medium" style={{ color: 'var(--tinta)' }}>
                 {formatTime(entry.jam_mulai)} – {formatTime(entry.jam_selesai)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider mb-1"
-                style={{ color: 'var(--text-secondary)' }}>Progres (mobile)</p>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'var(--sand-subtle)', maxWidth: 80 }}>
-                  <div className={`h-full rounded-full ${progressClass}`} style={{ width: `${pct}%` }} />
-                </div>
-                <span className="text-[13px] font-bold" style={{ color: 'var(--text-primary)' }}>{pct}%</span>
-              </div>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider mb-1"
-                style={{ color: 'var(--text-secondary)' }}>No. Baris</p>
-              <p className="text-[13px]" style={{ color: 'var(--text-primary)' }}>#{entry.row_number}</p>
+              <p className="text-[12px] font-medium mb-0.5" style={{ color: 'var(--redup)' }}>No. baris</p>
+              <p className="angka-tabular text-[13px] font-medium" style={{ color: 'var(--tinta)' }}>#{entry.row_number}</p>
             </div>
           </div>
-          {!entry.data_dukung && (
-            <p className="text-[12px] mt-3 italic" style={{ color: 'var(--text-secondary)' }}>
-              Tidak ada bukti dukung.
-            </p>
-          )}
         </div>
       )}
     </div>
@@ -536,31 +481,14 @@ export default function CKPDetailPage() {
   return (
     <>
       <Header />
-      <div className="p-5 lg:p-8 max-w-6xl mx-auto space-y-6 page-enter">
-
-        {/* ── Back ──────────────────────────────────── */}
-        <Link
-          href="/pegawai"
-          prefetch={true}
-          className="inline-flex items-center gap-2 text-[13px] font-medium transition-colors"
-          style={{ color: 'var(--text-secondary)' }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'; }}
-        >
-          <ArrowLeft size={14} /> Kembali
-        </Link>
+      <div className="px-5 sm:px-6 lg:px-9 xl:px-10 py-6 space-y-6 page-enter">
 
         {/* ── Page header ───────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            {/* Breadcrumb */}
-            <p className="text-[12px] mb-2" style={{ color: 'var(--text-secondary)' }}>
-              Dashboard &rsaquo; CKP &rsaquo; {bulanNama} {upload.tahun}
-            </p>
-
             {/* Title + status */}
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              <h2 className="text-[26px] sm:text-[30px] font-bold tracking-[-0.025em] leading-tight" style={{ color: 'var(--tinta)' }}>
                 CKP {bulanNama} {upload.tahun}
               </h2>
               <UploadBadge status={effectiveStatus} />
@@ -573,38 +501,33 @@ export default function CKPDetailPage() {
             </div>
 
             {/* Meta */}
-            <p className="text-[13px] mt-2" style={{ color: 'var(--text-secondary)' }}>
-              Diupload: <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                {formatDateTime(upload.uploaded_at)}
-              </span>
-              {upload.approved_at && (
-                <> · Terakhir diperbarui: <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {formatDateTime(upload.approved_at)}
-                </span></>
-              )}
+            <p className="angka-tabular text-[12.5px] mt-1.5" style={{ color: 'var(--redup)' }}>
+              Diunggah {formatDateTime(upload.uploaded_at)}
+              {upload.approved_at && <> — Diperbarui {formatDateTime(upload.approved_at)}</>}
             </p>
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-2 flex-wrap">
-            <button onClick={handleExport} className="btn-primary">
-              <Download size={14} /> Export Excel
+            <button type="button" onClick={handleExport} className="btn-primary">
+              <SikapIcon name="download" size={14} />
+              <span>Export Excel</span>
             </button>
             {canReupload && (
               <>
-                <Link href="/pegawai/upload" prefetch={true}>
-                  <button className="btn-secondary"
-                    style={{ color: 'var(--warning-text)', borderColor: 'var(--warning-text)' }}>
-                    <RefreshCw size={14} /> Upload Ulang
-                  </button>
+                <Link href="/pegawai/upload" prefetch={true} className="btn-secondary">
+                  <SikapIcon name="refresh" size={14} />
+                  <span>Upload ulang</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="btn-secondary flex items-center gap-2"
-                  style={{ color: 'var(--danger-text)', borderColor: 'var(--danger-text)' }}
+                  className="btn-secondary"
+                  style={{ color: 'var(--bahaya-tinta)', borderColor: 'var(--bahaya)' }}
                 >
-                  <Trash2 size={14} /> {isDeleting ? 'Menghapus...' : 'Hapus CKP'}
+                  <SikapIcon name="trash" size={14} />
+                  <span>{isDeleting ? 'Menghapus…' : 'Hapus CKP'}</span>
                 </button>
               </>
             )}
@@ -614,14 +537,14 @@ export default function CKPDetailPage() {
         {/* ── Catatan pimpinan ──────────────────────── */}
         {upload.catatan_pimpinan && (
           <div
-            className="flex items-start gap-3 p-4 rounded-2xl"
-            style={{ background: 'var(--primary-soft)', border: '1px solid var(--primary-ring)' }}
+            className="flex items-start gap-3 p-4 rounded-[14px]"
+            style={{ background: 'var(--peringatan-lembut)' }}
             role="alert"
           >
-            <MessageSquare size={16} style={{ color: 'var(--primary)', marginTop: 2, flexShrink: 0 }} />
+            <SikapIcon name="warning" size={16} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--peringatan-tinta)' }} />
             <div>
-              <p className="text-[13px] font-semibold" style={{ color: 'var(--primary)' }}>Catatan Pimpinan</p>
-              <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-primary)' }}>{upload.catatan_pimpinan}</p>
+              <p className="text-[13px] font-semibold" style={{ color: 'var(--peringatan-tinta)' }}>Catatan pimpinan</p>
+              <p className="text-[13px] mt-0.5" style={{ color: 'var(--tinta)' }}>{upload.catatan_pimpinan}</p>
             </div>
           </div>
         )}
@@ -629,77 +552,61 @@ export default function CKPDetailPage() {
         {/* Rejected alert */}
         {upload.status === 'rejected' && (
           <div
-            className="flex items-start gap-3 p-4 rounded-2xl"
-            style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger-soft)' }}
+            className="flex items-start gap-3 p-4 rounded-[14px]"
+            style={{ background: 'var(--bahaya-lembut)' }}
             role="alert"
           >
-            <div className="text-lg" aria-hidden="true">🔴</div>
+            <SikapIcon name="error" size={17} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--bahaya-tinta)' }} />
             <div className="flex-1">
-              <p className="text-[13px] font-semibold" style={{ color: 'var(--danger-text)' }}>CKP Ini Ditolak</p>
-              <p className="text-[12px] mt-0.5" style={{ color: 'var(--danger-text)' }}>
-                CKP Anda telah ditolak. Silakan upload ulang setelah diperbaiki.
+              <p className="text-[13px] font-semibold" style={{ color: 'var(--bahaya-tinta)' }}>CKP ditolak</p>
+              <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--tinta)' }}>
+                Perbaiki berkas CKP lalu unggah ulang.
               </p>
             </div>
-            <Link href="/pegawai/upload" prefetch={true}>
-              <button className="btn-primary text-[12px] py-1.5 px-3"
-                style={{ background: 'var(--danger)' }}>Upload Ulang</button>
+            <Link href="/pegawai/upload" prefetch={true} className="btn-primary !h-8 !text-[12.5px]" style={{ background: 'var(--bahaya)', color: 'var(--on-solid)' }}>
+              Upload ulang
             </Link>
           </div>
         )}
 
-        {/* ── KPI Cards ─────────────────────────────── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger">
-          <KPICard icon={<FileText size={18} style={{ color: "var(--primary)" }} />} value={upload.total_entries} label="Total Kegiatan"
-            sub="Rencana kegiatan pada periode ini" iconBg="var(--primary-soft)" />
-          <KPICard icon={<TrendingUp size={18} style={{ color: "var(--primary)" }} />} value={`${avgPct.toFixed(0)}%`} label="Rata-rata Progres"
-            sub="Rata-rata dari seluruh kegiatan" iconBg="var(--primary-soft)" />
-          <KPICard icon={<Folder size={18} style={{ color: "var(--primary)" }} />} value={dataDukungCount} label="Dokumen Pendukung"
-            sub="Total bukti dukung diunggah" iconBg="var(--primary-soft)" />
-          <KPICard icon={<CheckCircle2 size={18} style={{ color: "var(--primary)" }} />} value={upload.rata_rata_nilai ? upload.rata_rata_nilai.toFixed(1) : '-'} label="Rata-rata Nilai"
-            sub="Nilai Capaian SKP" iconBg="var(--primary-soft)" />
+        {/* ── KPI Cards (ringkas tanpa sub-teks pengisi) ── */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <KPICard icon={<SikapIcon name="file" size={17} />} value={upload.total_entries} label="Total kegiatan" />
+          <KPICard icon={<SikapIcon name="trend" size={17} />} value={`${avgPct.toFixed(0)}%`} label="Rata-rata progres" />
+          <KPICard icon={<SikapIcon name="folder" size={17} />} value={dataDukungCount} label="Bukti dukung" />
+          <KPICard icon={<SikapIcon name="star" size={17} />} value={upload.rata_rata_nilai ? upload.rata_rata_nilai.toFixed(1) : '—'} label="Rata-rata nilai" />
         </div>
 
         {/* ── Daftar Kegiatan ───────────────────────── */}
         <div>
           {/* Section header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
-              <h3 className="text-[22px] font-bold" style={{ color: 'var(--text-primary)' }}>
-                {viewMode === 'calendar' ? 'Kalender Kegiatan' : 'Daftar Kegiatan'}
+              <h3 className="text-[17px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+                {viewMode === 'calendar' ? 'Kalender kegiatan' : 'Daftar kegiatan'}
               </h3>
               {/* ── View mode toggle ── */}
-              <div
-                className="flex items-center rounded-lg overflow-hidden"
-                style={{ border: '1px solid var(--sand-border)', background: 'var(--sand-subtle)' }}
-                role="group"
-                aria-label="Pilih tampilan"
-              >
+              <div className="view-toggle" role="group" aria-label="Pilih tampilan">
                 <button
+                  type="button"
                   id="view-toggle-list"
                   onClick={() => setViewMode('list')}
                   aria-pressed={viewMode === 'list'}
-                  title="Tampilan List"
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-all"
-                  style={{
-                    background: viewMode === 'list' ? 'var(--primary)' : 'transparent',
-                    color: viewMode === 'list' ? '#fff' : 'var(--text-secondary)',
-                  }}
+                  title="Tampilan daftar"
+                  className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
                 >
-                  <LayoutList size={13} />
-                  <span>List</span>
+                  <SikapIcon name="list" size={14} />
+                  <span>Daftar</span>
                 </button>
                 <button
+                  type="button"
                   id="view-toggle-calendar"
                   onClick={() => setViewMode('calendar')}
                   aria-pressed={viewMode === 'calendar'}
-                  title="Tampilan Kalender"
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-all"
-                  style={{
-                    background: viewMode === 'calendar' ? 'var(--primary)' : 'transparent',
-                    color: viewMode === 'calendar' ? '#fff' : 'var(--text-secondary)',
-                  }}
+                  title="Tampilan kalender"
+                  className={`view-toggle-btn ${viewMode === 'calendar' ? 'active' : ''}`}
                 >
-                  <CalendarDays size={13} />
+                  <SikapIcon name="calendar" size={14} />
                   <span>Kalender</span>
                 </button>
               </div>

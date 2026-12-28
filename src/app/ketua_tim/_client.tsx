@@ -11,10 +11,7 @@ import { PeriodFilter } from '@/components/dashboard/period-filter';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getDefaultPeriod, getBulanName } from '@/lib/utils';
 import { toast } from 'sonner';
-import {
-  Users, Clock, CheckCircle2, Search,
-  RefreshCw, Download, WifiOff, ArrowRight, TrendingUp, FileText, CheckCircle
-} from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import { EmptyState } from '@/components/ui/empty-state';
 import { KPICard } from '@/components/dashboard/kpi-card';
 import { FetchingBar, FetchingOverlay } from '@/components/dashboard/filter-loading';
@@ -490,14 +487,15 @@ export default function KetuaTimDashboardClient() {
     return (
       <>
         <Header />
-        <div className="p-8 max-w-md mx-auto text-center py-24">
-          <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center" style={{ background: 'var(--neu-surface-2)', boxShadow: 'var(--neu-inset-sm)' }}>
-            <WifiOff className="h-6 w-6" style={{ color: 'var(--text-tertiary)' }} />
+        <div className="p-8 max-w-md mx-auto text-center py-20">
+          <div className="w-11 h-11 mx-auto mb-4 rounded-[12px] flex items-center justify-center" style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}>
+            <SikapIcon name="wifiOff" size={20} />
           </div>
-          <h3 className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Gagal Memuat Data</h3>
-          <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>{error}</p>
-          <button onClick={() => refetch()} className="btn-primary">
-            <RefreshCw className="h-4 w-4" /> Coba Lagi
+          <h3 className="text-[16px] font-semibold mb-1.5" style={{ color: 'var(--tinta)' }}>Gagal memuat data</h3>
+          <p className="text-[13.5px] mb-5" style={{ color: 'var(--sekunder)' }}>{error}</p>
+          <button type="button" onClick={() => refetch()} className="btn-primary">
+            <SikapIcon name="refresh" size={15} />
+            <span>Coba lagi</span>
           </button>
         </div>
       </>
@@ -510,68 +508,72 @@ export default function KetuaTimDashboardClient() {
       href={`/ketua_tim/rk/${rk.id}?bulan=${bulan}&tahun=${tahun}`}
       prefetch={true}
       onMouseEnter={() => prefetchRkDetail(rk.id)}
-      className="neu-raised card-hover rounded-2xl p-5 transition-all duration-300 relative overflow-hidden group flex flex-col h-full cursor-pointer block"
+      className="permukaan card-hover p-4 sm:p-5 group flex flex-col h-full cursor-pointer"
     >
-      <div
-        className="absolute top-0 left-0 w-1.5 h-full transition-colors"
-        style={{ background: rk.totalEntries === 0 ? 'var(--sand-border)' : rk.allEvaluated ? 'var(--success)' : 'var(--accent)' }}
-      />
-
-      <div className="flex justify-between items-start mb-3 pl-2 gap-2">
+      <div className="flex justify-between items-start mb-3 gap-2">
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold"
-          style={{ background: 'var(--neu-surface-2)', color: 'var(--text-secondary)', boxShadow: 'var(--neu-inset-sm)' }}
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-medium"
+          style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}
         >
-          <Users size={12} /> {rk.tim_kerja || 'Tim Kerja'}
+          <SikapIcon name="users" size={12} />
+          <span className="truncate">{rk.tim_kerja || 'Tim Kerja'}</span>
         </span>
         {rk.totalEntries > 0 && (
           <span
-            className="text-[11px] px-2.5 py-1 rounded-full font-bold"
-            style={rk.allEvaluated
-              ? { background: 'var(--success-soft)', color: 'var(--success-text)' }
-              : { background: 'var(--accent-soft)', color: 'var(--accent-strong)' }}
+            className="text-[11.5px] px-2.5 py-0.5 rounded-full font-medium flex-shrink-0"
+            style={
+              rk.allEvaluated
+                ? { background: 'var(--ok-lembut)', color: 'var(--ok-tinta)' }
+                : { background: 'var(--perhatian-lembut)', color: 'var(--perhatian)' }
+            }
           >
-            {rk.allEvaluated ? 'Selesai Dinilai' : 'Perlu Dinilai'}
+            {rk.allEvaluated ? 'Selesai dinilai' : 'Perlu dinilai'}
           </span>
         )}
       </div>
 
       <h4
-        className="text-[15px] font-extrabold mb-5 pl-2 leading-relaxed transition-colors group-hover:text-[var(--primary)]"
-        style={{ color: 'var(--text-primary)' }}
+        className="text-[14.5px] font-semibold mb-4 leading-snug transition-colors duration-150 group-hover:text-[var(--aksen-tinta)]"
+        style={{ color: 'var(--tinta)' }}
         title={rk.rencana_kinerja}
       >
         {rk.rencana_kinerja}
       </h4>
 
-      <div className="flex items-center justify-between mt-auto pt-4 pl-2" style={{ borderTop: '1px solid var(--border-soft)' }}>
-        <div className="flex gap-4 sm:gap-6">
+      <div className="flex items-center justify-between mt-auto pt-3.5" style={{ borderTop: '1px solid var(--garis)' }}>
+        <div className="flex gap-4 sm:gap-5">
           <div className="flex flex-col">
-            <span className="text-[12px] font-medium mb-0.5" style={{ color: 'var(--text-tertiary)' }}>Pegawai</span>
-            <span className="text-[15px] font-black flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
-              {rk.totalPegawai} <Users size={12} style={{ color: 'var(--text-tertiary)' }} />
+            <span className="text-[11.5px] font-medium" style={{ color: 'var(--redup)' }}>Pegawai</span>
+            <span className="angka-tabular text-[14px] font-semibold mt-0.5" style={{ color: 'var(--tinta)' }}>
+              {rk.totalPegawai}
             </span>
           </div>
-          <div className="w-px" style={{ background: 'var(--border-soft)' }} />
+          <div className="w-px" style={{ background: 'var(--garis)' }} />
           <div className="flex flex-col">
-            <span className="text-[12px] font-medium mb-0.5" style={{ color: 'var(--text-tertiary)' }}>Kegiatan</span>
-            <span className="text-[15px] font-black" style={{ color: 'var(--text-primary)' }}>{rk.totalEntries}</span>
+            <span className="text-[11.5px] font-medium" style={{ color: 'var(--redup)' }}>Kegiatan</span>
+            <span className="angka-tabular text-[14px] font-semibold mt-0.5" style={{ color: 'var(--tinta)' }}>
+              {rk.totalEntries}
+            </span>
           </div>
-          <div className="w-px" style={{ background: 'var(--border-soft)' }} />
+          <div className="w-px" style={{ background: 'var(--garis)' }} />
           <div className="flex flex-col">
-            <span className="text-[12px] font-medium mb-0.5" style={{ color: 'var(--text-tertiary)' }}>Rata2 Nilai</span>
-            <span className="text-[15px] font-black" style={{ color: rk.avgScore !== null ? 'var(--primary)' : 'var(--text-tertiary)' }}>
-              {rk.avgScore !== null ? (typeof bulan === 'string' && bulan.startsWith('T') ? Math.round(rk.avgScore) : rk.avgScore.toFixed(1)) : '-'}
+            <span className="text-[11.5px] font-medium" style={{ color: 'var(--redup)' }}>Rata-rata nilai</span>
+            <span
+              className="angka-tabular text-[14px] font-semibold mt-0.5"
+              style={{ color: rk.avgScore !== null ? 'var(--aksen-tinta)' : 'var(--redup)' }}
+            >
+              {rk.avgScore !== null ? (typeof bulan === 'string' && bulan.startsWith('T') ? Math.round(rk.avgScore) : rk.avgScore.toFixed(1)) : '—'}
             </span>
           </div>
         </div>
 
-        <div
-          className="p-2.5 rounded-full transition-all duration-300 transform group-hover:translate-x-1"
-          style={{ background: 'var(--neu-surface-2)', color: 'var(--text-secondary)', boxShadow: 'var(--neu-inset-sm)' }}
+        <span
+          className="w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0 transition-colors duration-150 group-hover:bg-[var(--aksen-lembut)] group-hover:text-[var(--aksen-tinta)]"
+          style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}
+          aria-hidden="true"
         >
-          <ArrowRight size={18} />
-        </div>
+          <SikapIcon name="arrowRight" size={15} />
+        </span>
       </div>
     </Link>
   );
@@ -579,125 +581,144 @@ export default function KetuaTimDashboardClient() {
   return (
     <>
       <Header pendingCount={0} />
-      <div className="relative p-4 lg:p-8 space-y-6 page-enter">
+      <div className="relative px-5 sm:px-6 lg:px-8 py-5 space-y-5 page-enter">
         <FetchingBar show={isFiltering} />
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[13px] font-semibold"
-                  style={{ color: 'var(--text-tertiary)' }}>
+            <span className="text-[13px] font-medium" style={{ color: 'var(--redup)' }}>
               Periode
             </span>
-            <span className="text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+            <span className="text-[13.5px] font-semibold" style={{ color: 'var(--tinta)' }}>
               {getPeriodName(bulan)} {tahun}
             </span>
             {!isCurrentPeriod && (
               <span
-                className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-medium"
-                style={{ background: 'var(--warning-soft)', color: 'var(--warning-text)' }}
+                className="inline-flex items-center text-[11.5px] px-2 py-0.5 rounded-full font-medium"
+                style={{ background: 'var(--peringatan-lembut)', color: 'var(--peringatan-tinta)' }}
               >
                 Filter aktif
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={handleExport} className="btn-secondary flex items-center gap-2 h-10 px-4 mr-2" disabled={loading}>
-              <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">Export Rekap</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button type="button" onClick={handleExport} className="btn-secondary" disabled={loading}>
+              <SikapIcon name="download" size={15} />
+              <span className="hidden sm:inline">Export rekap</span>
             </button>
             <PeriodFilter bulan={bulan} tahun={tahun} onBulanChange={setBulan} onTahunChange={setTahun} />
-            <button onClick={() => refetch()} className="filter-btn" title="Muat ulang" aria-label="Muat ulang data">
-              <RefreshCw className={`h-4 w-4 ${queryFetching ? 'animate-spin' : ''}`} />
+            <button type="button" onClick={() => refetch()} className="filter-btn !px-2.5" title="Muat ulang" aria-label="Muat ulang data">
+              <SikapIcon name="refresh" size={15} className={queryFetching ? 'animate-spin' : ''} />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KPICard icon={<FileText size={18} style={{ color: 'var(--primary)' }} />} value={totalRKs} label="Total Rencana Kinerja" sub="Tanggung jawab Anda" iconBg="var(--primary-soft)" loading={loading} />
-          <KPICard icon={<Users size={18} style={{ color: 'var(--success)' }} />} value={activeRKs} label="RK Aktif" sub="Ada laporan bulan ini" iconBg="var(--success-soft)" loading={loading} />
-          <KPICard icon={<Clock size={18} style={{ color: 'var(--warning)' }} />} value={pendingRKs} label="Menunggu Nilai" sub="RK belum dinilai penuh" iconBg="var(--warning-soft)" loading={loading} />
-          <KPICard icon={<TrendingUp size={18} style={{ color: 'var(--primary)' }} />} value={`${avgOverallProgress.toFixed(0)}%`} label="Rata-rata Capaian" sub="Seluruh RK aktif" iconBg="var(--primary-soft)" loading={loading} />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <KPICard icon={<SikapIcon name="rk" size={17} />} value={totalRKs} label="Total rencana kinerja" loading={loading} />
+          <KPICard icon={<SikapIcon name="users" size={17} />} value={activeRKs} label="RK aktif" loading={loading} />
+          <KPICard icon={<SikapIcon name="clock" size={17} />} value={pendingRKs} label="Menunggu nilai" loading={loading} tone={pendingRKs > 0 ? 'attention' : 'default'} />
+          <KPICard icon={<SikapIcon name="trend" size={17} />} value={`${avgOverallProgress.toFixed(0)}%`} label="Rata-rata capaian" loading={loading} />
         </div>
 
-        <div className="relative">
+        <div className="relative space-y-4">
           <FetchingOverlay show={isFiltering} label={`Memuat ${getPeriodName(bulan)} ${tahun}…`} />
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>Daftar Rencana Kinerja</h3>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{allRKStats.length} RK ditampilkan</p>
+              <h3 className="text-[16.5px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+                Daftar rencana kinerja
+              </h3>
+              {(searchQuery || filterStatus !== 'semua') && (
+                <p className="angka-tabular text-[12.5px] mt-0.5" style={{ color: 'var(--redup)' }}>
+                  {allRKStats.length} hasil ditemukan
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 mb-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="relative w-full md:max-w-md flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+          <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div className="search-input w-full md:max-w-md flex-1">
+                <SikapIcon name="search" size={14} style={{ color: 'var(--redup)' }} />
                 <input
                   type="search"
-                  placeholder="Cari Rencana Kinerja atau Tim Kerja..."
+                  placeholder="Cari rencana kinerja atau tim kerja…"
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="neu-field w-full pl-10 h-11 text-sm rounded-full transition-all"
-                  style={{ color: 'var(--text-primary)' }}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Cari rencana kinerja"
                 />
               </div>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="neu-field h-11 text-sm rounded-full px-4 font-medium w-full md:w-auto cursor-pointer"
-                style={{ color: 'var(--text-primary)', outline: 'none' }}
-              >
-                <option value="semua">Semua Status</option>
-                <option value="perlu_dinilai">Perlu Dinilai</option>
-                <option value="selesai">Selesai Dinilai</option>
-                <option value="belum_ada">Belum Ada Laporan</option>
-              </select>
+              <div className="relative w-full md:w-auto">
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="filter-btn w-full md:w-auto appearance-none pr-8"
+                  aria-label="Filter status RK"
+                >
+                  <option value="semua">Semua status</option>
+                  <option value="perlu_dinilai">Perlu dinilai</option>
+                  <option value="selesai">Selesai dinilai</option>
+                  <option value="belum_ada">Belum ada laporan</option>
+                </select>
+                <SikapIcon
+                  name="chevronDown"
+                  size={13}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  style={{ color: 'var(--redup)' }}
+                />
+              </div>
             </div>
 
-            <div className="w-full">
+            <div className="relative w-full">
               <select
                 onChange={(e) => {
                   if (e.target.value) {
                     router.push(`/ketua_tim/rk/${e.target.value}?bulan=${bulan}&tahun=${tahun}`);
                   }
                 }}
-                className="neu-field w-full h-11 text-sm rounded-full px-4 cursor-pointer"
-                style={{ color: 'var(--text-primary)', outline: 'none' }}
+                className="neu-field w-full h-9 text-[13px] px-3 pr-8 appearance-none cursor-pointer"
+                aria-label="Lompat langsung ke RK"
               >
-                <option value="">Pilih RK Disini...</option>
+                <option value="">Pilih RK langsung…</option>
                 {allRKStats.map((rk: any) => (
                   <option key={`jump-${rk.id}`} value={rk.id}>
                     {rk.rencana_kinerja}
                   </option>
                 ))}
               </select>
+              <SikapIcon
+                name="chevronDown"
+                size={13}
+                className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ color: 'var(--redup)' }}
+              />
             </div>
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-36 rounded-[16px]" />)}
             </div>
           ) : allRKStats.length === 0 ? (
             <EmptyState
-              className="rounded-[22px] py-16"
               illustration="search"
-              title="Tidak ada Rencana Kinerja ditemukan"
+              title="Tidak ada rencana kinerja"
               description="Coba ubah filter atau kata kunci pencarian Anda."
             />
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {filteredRKs.length > 0 && (
-                <div>
-                  <h4 className="text-[15px] font-semibold mb-4 pb-2" style={{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-soft)' }}>Rencana Kinerja</h4>
-                  <div key={`${bulan}-${tahun}`} className="card-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredRKs.map(renderRkCard)}
-                  </div>
+                <div key={`${bulan}-${tahun}`} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {filteredRKs.map(renderRkCard)}
                 </div>
               )}
 
               {filteredRKs.length === 0 && (
-                <div className="text-center py-10">
-                   <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Pencarian tidak menemukan hasil.</p>
+                <div
+                  className="text-center py-12 rounded-[16px]"
+                  style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
+                >
+                  <p className="text-[13.5px]" style={{ color: 'var(--sekunder)' }}>
+                    Pencarian tidak menemukan hasil.
+                  </p>
                 </div>
               )}
             </div>

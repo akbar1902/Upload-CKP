@@ -289,147 +289,129 @@ export default function PimpinanQuickApprovalClient() {
   return (
     <>
       <Header />
-      <div className="relative p-4 lg:p-8 max-w-6xl mx-auto space-y-6 page-enter">
+      <div className="relative px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
         
         <FetchingBar show={isFiltering} />
 
-        <button onClick={() => router.back()} className="flex items-center gap-1 text-[13px] font-medium transition-colors"
-                style={{ color: 'var(--text-secondary)' }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)'; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'; }}>
-          <ArrowLeft className="h-4 w-4" /> Kembali ke Dashboard
-        </button>
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-[13px] flex items-start gap-2" style={{ color: 'var(--text-secondary)' }}>
-            <CheckCircle2 className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--success-text)' }} />
-            <span>
-              Lakukan review dan persetujuan dengan cepat untuk CKP {getPeriodName(bulan)} {tahun} yang berstatus Menunggu Review.
-            </span>
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[13.5px] font-semibold" style={{ color: 'var(--tinta)' }}>
+            {getPeriodName(bulan)} {tahun}
+          </span>
           <div className="flex items-center gap-2">
             <PeriodFilter bulan={bulan} tahun={tahun} onBulanChange={setBulan} onTahunChange={setTahun} />
-            <button onClick={() => refetch()} className="filter-btn" title="Refresh">
+            <button type="button" onClick={() => refetch()} className="filter-btn !px-2.5" title="Muat ulang" aria-label="Muat ulang">
               <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-center gap-3 mb-5">
-          <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: 'var(--text-tertiary)' }} />
+        <div className="flex flex-col md:flex-row md:items-center gap-2.5">
+          <div className="search-input w-full md:w-80">
+            <Search className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--redup)' }} />
             <input
               type="search"
-              placeholder="Cari nama atau NIP pegawai..."
+              placeholder="Cari nama atau NIP pegawai…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Cari nama atau NIP pegawai"
-              className="w-full pl-9 h-10 text-[13px] rounded-xl transition-all duration-200"
-              style={{ background: 'var(--sand-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
             />
           </div>
           <button
+            type="button"
             onClick={() => setShowBulkConfirm(true)}
             disabled={readyCount === 0 || bulkProcessing}
-            className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl text-[13px] font-semibold transition-all md:ml-auto disabled:cursor-not-allowed disabled:opacity-60 hover:brightness-95"
-            style={{
-              background: readyCount === 0 ? 'var(--sand-subtle)' : 'var(--success)',
-              color: readyCount === 0 ? 'var(--text-tertiary)' : '#fff',
-            }}
+            className="btn-primary md:ml-auto"
             title={readyCount === 0 ? 'Belum ada CKP yang seluruh RK-nya sudah dinilai' : `Setujui ${readyCount} CKP sekaligus`}
           >
             {bulkProcessing ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-            Setujui Semua yang Siap ({readyCount})
+            <span>Setujui semua siap ({readyCount})</span>
           </button>
         </div>
 
-        <div className="relative rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)', background: 'var(--card-bg)' }}>
+        <div className="permukaan relative overflow-hidden">
           <FetchingOverlay show={isFiltering} label={`Memuat ${getPeriodName(bulan)} ${tahun}…`} />
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="w-full text-[13.5px] text-left tabular-nums">
               <thead>
-                <tr style={{ background: 'var(--sand-subtle)', borderBottom: '1px solid var(--border)' }}>
-                  <th className="py-3 px-4 font-semibold text-[12px] uppercase" style={{ color: 'var(--text-tertiary)' }}>Pegawai</th>
-                  <th className="py-3 px-4 font-semibold text-[12px] uppercase text-center" style={{ color: 'var(--text-tertiary)' }}>Rata-rata Capaian</th>
-                  <th className="py-3 px-4 font-semibold text-[12px] uppercase text-center" style={{ color: 'var(--text-tertiary)' }}>Skor Penilaian</th>
-                  <th className="py-3 px-4 font-semibold text-[12px] uppercase text-center" style={{ color: 'var(--text-tertiary)' }}>Aksi Cepat</th>
+                <tr style={{ background: 'var(--permukaan-halus)', borderBottom: '1px solid var(--garis-kuat)' }}>
+                  <th className="py-3 px-4 font-medium text-[12.5px]" style={{ color: 'var(--sekunder)' }}>Pegawai</th>
+                  <th className="py-3 px-4 font-medium text-[12.5px] text-center" style={{ color: 'var(--sekunder)' }}>Rata-rata capaian</th>
+                  <th className="py-3 px-4 font-medium text-[12.5px] text-center" style={{ color: 'var(--sekunder)' }}>Skor penilaian</th>
+                  <th className="py-3 px-4 font-medium text-[12.5px] text-center" style={{ color: 'var(--sekunder)' }}>Aksi cepat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
+              <tbody className="divide-y" style={{ borderColor: 'var(--garis)' }}>
                 {loading && uploads.length === 0 ? (
                   [...Array(3)].map((_, i) => (
                     <tr key={i}>
-                      <td className="py-4 px-4"><div className="h-10 bg-slate-100 dark:bg-slate-800 rounded animate-pulse w-48"></div></td>
-                      <td className="py-4 px-4"><div className="h-6 bg-slate-100 dark:bg-slate-800 rounded animate-pulse w-24 mx-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-6 bg-slate-100 dark:bg-slate-800 rounded animate-pulse w-16 mx-auto"></div></td>
-                      <td className="py-4 px-4"><div className="h-8 bg-slate-100 dark:bg-slate-800 rounded animate-pulse w-32 mx-auto"></div></td>
+                      <td className="py-4 px-4"><div className="skeleton h-9 w-48" /></td>
+                      <td className="py-4 px-4"><div className="skeleton h-5 w-24 mx-auto" /></td>
+                      <td className="py-4 px-4"><div className="skeleton h-5 w-16 mx-auto" /></td>
+                      <td className="py-4 px-4"><div className="skeleton h-8 w-32 mx-auto" /></td>
                     </tr>
                   ))
                 ) : filteredUploads.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-12 text-center">
-                      <CheckCircle2 className="h-10 w-10 mx-auto mb-3 opacity-20" style={{ color: 'var(--text-primary)' }} />
-                      <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Semua Beres!</p>
-                      <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Tidak ada CKP yang menunggu persetujuan Anda saat ini.</p>
+                      <CheckCircle2 className="h-7 w-7 mx-auto mb-2.5 opacity-35" style={{ color: 'var(--ok-tinta)' }} />
+                      <p className="font-medium" style={{ color: 'var(--tinta)' }}>Semua sudah selesai</p>
+                      <p className="text-[13px] mt-1" style={{ color: 'var(--sekunder)' }}>Tidak ada CKP yang menunggu persetujuan pada periode ini.</p>
                     </td>
                   </tr>
                 ) : (
                   filteredUploads.map((upload) => (
-                    <tr key={upload.id} className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
+                    <tr key={upload.id} className="table-row">
                       <td className="py-3 px-4">
-                        <div className="font-medium" style={{ color: 'var(--text-primary)' }}>{upload.user.full_name}</div>
-                        <div className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{upload.user.unit_kerja || upload.user.nip}</div>
+                        <div className="font-medium" style={{ color: 'var(--tinta)' }}>{upload.user.full_name}</div>
+                        <div className="text-[12px] mt-0.5" style={{ color: 'var(--redup)' }}>{upload.user.unit_kerja || upload.user.nip}</div>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <div className="inline-flex items-center gap-2">
-                           <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--sand-subtle)' }}>
-                             <div className="h-full bg-[var(--success-text)]" style={{ width: `${Math.min(upload.avg_progres || 0, 100)}%` }} />
-                           </div>
-                           <span className="font-semibold">{Math.round(upload.avg_progres || 0)}%</span>
+                          <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--kontrol)' }}>
+                            <div className="h-full rounded-full" style={{ width: `${Math.min(upload.avg_progres || 0, 100)}%`, background: 'var(--ok)' }} />
+                          </div>
+                          <span className="font-medium">{Math.round(upload.avg_progres || 0)}%</span>
                         </div>
                       </td>
                       <td className="py-3 px-4 text-center">
-                         <span className="font-bold text-[15px]" style={{ color: upload.rata_rata_nilai != null ? 'var(--text-primary)' : 'var(--text-tertiary)' }}>
-                           {formatScore1(upload.rata_rata_nilai)}
-                         </span>
+                        <span className="font-semibold text-[14.5px]" style={{ color: upload.rata_rata_nilai != null ? 'var(--tinta)' : 'var(--redup)' }}>
+                          {formatScore1(upload.rata_rata_nilai)}
+                        </span>
                       </td>
                       <td className="py-3 px-4 text-center">
-                         <div className="flex flex-col items-center gap-1.5">
-                           <div className="flex items-center justify-center gap-2">
-                              <button
-                                 onClick={() => {
-                                   setSelectedUpload({ id: upload.id, name: upload.user.full_name, period: `${getPeriodName(bulan)} ${tahun}` });
-                                   setShowApprovalModal(true);
-                                 }}
-                                 disabled={processingId === upload.id || !upload.allScored}
-                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                                   !upload.allScored
-                                   ? 'bg-slate-100 text-slate-400 cursor-not-allowed dark:bg-slate-800'
-                                   : 'bg-[var(--success)] hover:brightness-95 text-white shadow-sm hover:shadow-md'
-                                 }`}
-                                 title={!upload.allScored ? "Tidak bisa disetujui, Ketua Tim belum selesai menilai semua RK" : "Proses Persetujuan"}
-                              >
-                                 {processingId === upload.id ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                                 Approve
-                              </button>
+                        <div className="flex flex-col items-center gap-1">
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedUpload({ id: upload.id, name: upload.user.full_name, period: `${getPeriodName(bulan)} ${tahun}` });
+                                setShowApprovalModal(true);
+                              }}
+                              disabled={processingId === upload.id || !upload.allScored}
+                              className="btn-primary !h-8 !px-3 !text-[12.5px] !rounded-[8px]"
+                              title={!upload.allScored ? "Ketua tim belum selesai menilai semua RK" : "Proses persetujuan"}
+                            >
+                              {processingId === upload.id ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                              <span>Setujui</span>
+                            </button>
 
-                              <button
-                                 onClick={() => window.open(`/penilaian/${upload.id}`, '_blank')}
-                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-[var(--primary-soft)] text-[var(--primary)] hover:brightness-95"
-                                 title="Lihat Detail CKP di tab baru"
-                              >
-                                 <Search className="h-3.5 w-3.5" />
-                                 Detail
-                              </button>
-                           </div>
-                           {!upload.allScored && (
-                              <span className="text-[11px] font-medium" style={{ color: 'var(--text-tertiary)' }}>
-                                 {upload.pendingRkCount > 0
-                                   ? `${upload.pendingRkCount} RK belum dinilai`
-                                   : 'Penilaian RK belum lengkap'}
-                              </span>
-                           )}
-                         </div>
+                            <button
+                              type="button"
+                              onClick={() => window.open(`/penilaian/${upload.id}`, '_blank')}
+                              className="btn-secondary !h-8 !px-3 !text-[12.5px] !rounded-[8px]"
+                              title="Lihat detail CKP di tab baru"
+                            >
+                              Detail
+                            </button>
+                          </div>
+                          {!upload.allScored && (
+                            <span className="text-[11.5px]" style={{ color: 'var(--redup)' }}>
+                              {upload.pendingRkCount > 0
+                                ? `${upload.pendingRkCount} RK belum dinilai`
+                                : 'Penilaian RK belum lengkap'}
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))

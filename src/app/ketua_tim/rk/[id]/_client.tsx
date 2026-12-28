@@ -6,6 +6,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { withTimeoutRetry } from '@/lib/supabase/read';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { Header } from '@/components/layout/header';
+import { KPICard } from '@/components/dashboard/kpi-card';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import { DataDukungLink } from '@/components/ckp/data-dukung-link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getBulanName, formatDate, getDefaultPeriod } from '@/lib/utils';
@@ -19,24 +21,6 @@ import {
   RefreshCw, WifiOff, Search, ChevronDown, ChevronUp, User as UserIcon,
   XCircle, AlertTriangle, Layers, FolderOpen, ListChecks
 } from 'lucide-react';
-
-function KPICard({ icon, value, label, sub, iconBg }: {
-  icon: React.ReactNode; value: string | number; label: string; sub?: string; iconBg: string;
-}) {
-  return (
-    <div className="kpi-card p-5 flex items-start gap-4 min-w-0 overflow-hidden">
-      <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-        style={{ background: iconBg }}>
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-extrabold tracking-tight leading-none tabular-nums break-words" style={{ color: 'var(--text-primary)', fontSize: 'clamp(24px, 3vw, 30px)' }}>{value}</p>
-        <p className="text-[14px] font-medium mt-1.5 leading-snug" style={{ color: 'var(--text-primary)' }}>{label}</p>
-        {sub && <p className="text-[12.5px] mt-0.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>{sub}</p>}
-      </div>
-    </div>
-  );
-}
 
 // ─── RK Baris Row ──────────────────────────────────────────────────────────
 // Satu baris = 1 pasangan pegawai × RK Anggota (tabel flat, bukan kartu).
@@ -281,7 +265,7 @@ function RkBarisRow({
         {/* Kolom 3: Nilai + chevron */}
         <div className="flex items-center gap-1.5 ml-auto flex-shrink-0 col-start-2 row-start-1 sm:col-start-3" onClick={e => e.stopPropagation()}>
           <div className="flex flex-col items-end mr-0.5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: 'var(--text-tertiary)' }}>Nilai</p>
+            <p className="text-[11px] font-medium mb-0.5" style={{ color: 'var(--redup)' }}>Nilai</p>
             {canReview ? (
               <div className="flex flex-col items-end">
                 <div className="relative w-16">
@@ -338,7 +322,7 @@ function RkBarisRow({
                     <p className="text-[11px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>{m.bulanNama}</p>
                     <p className="text-[10px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{m.count} kegiatan</p>
                   </div>
-                  <span className="text-[16px] font-extrabold" style={{ color: m.score !== null ? 'var(--primary)' : 'var(--text-tertiary)' }}>
+                  <span className="angka-tabular text-[15px] font-semibold" style={{ color: m.score !== null ? 'var(--aksen-tinta)' : 'var(--redup)' }}>
                     {m.score !== null ? m.score : '—'}
                   </span>
                 </div>
@@ -878,46 +862,39 @@ export default function RkDetailClient({ rkId }: { rkId: string }) {
   return (
     <>
       <Header />
-      <div className="p-5 lg:p-8 max-w-5xl mx-auto space-y-6 page-enter">
-        <button
-          onClick={() => router.back()}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors w-fit border border-slate-200 shadow-sm"
-          title="Kembali ke Dashboard"
-        >
-          <ArrowLeft size={16} /> Kembali ke Dashboard
-        </button>
-
+      <div className="px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
         {/* Page title */}
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div>
-            <p className="text-[12px] mb-2 font-semibold uppercase tracking-wider text-[var(--primary)]">
-              Detail Penilaian RK • {bulanNama} {tahun}
+            <p className="text-[12.5px] mb-1.5 font-medium" style={{ color: 'var(--aksen-tinta)' }}>
+              Periode {bulanNama} {tahun}
             </p>
-            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 leading-tight max-w-3xl">
+            <h2 className="text-[20px] sm:text-[24px] font-semibold tracking-[-0.02em] leading-snug max-w-3xl" style={{ color: 'var(--tinta)' }}>
               {rk.rencana_kinerja}
             </h2>
-            <div className="flex items-center gap-3 mt-3 flex-wrap">
-              <span className="text-[13px] font-medium px-3 py-1 bg-slate-100 rounded-full text-slate-600">
+            <div className="flex items-center gap-2 mt-2.5 flex-wrap">
+              <span className="badge-pill badge-draft">
                 Tim: {rk.tim_kerja || '—'}
               </span>
               {isTriwulanMode && (
-                <span className="text-[12px] font-medium px-3 py-1 rounded-full" style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}>
-                  Mode Triwulan — Nilai terkunci
+                <span className="badge-pill badge-scored">
+                  Mode triwulan — nilai terkunci
                 </span>
               )}
             </div>
           </div>
           <div className="flex flex-col items-start lg:items-end gap-1 flex-shrink-0">
             <button
+              type="button"
               onClick={handleExportExcel}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-colors w-fit shadow-sm"
+              className="btn-primary"
               title="Unduh rekap nilai RK Anggota ke Excel"
             >
-              <Download size={16} /> Export Excel
+              <SikapIcon name="download" size={15} />
+              <span>Export Excel</span>
             </button>
-            {/* Jelaskan cakupan ekspor saat pencarian aktif agar tidak membingungkan */}
             {searchQuery.trim() && (
-              <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              <p className="angka-tabular text-[11.5px]" style={{ color: 'var(--redup)' }}>
                 Ekspor mengikuti filter: {totalRkAnggota} dari {totalRkAnggotaAll} RK
               </p>
             )}
@@ -925,37 +902,30 @@ export default function RkDetailClient({ rkId }: { rkId: string }) {
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KPICard icon={<UserIcon size={18} style={{ color: 'var(--primary)' }} />} value={uniqueUsersCount} label="Total Pegawai" iconBg="var(--primary-soft)" />
-          <KPICard icon={<Layers size={18} style={{ color: 'var(--warning)' }} />} value={totalRkAnggota} label="Total RK Anggota" sub="Yang perlu dinilai" iconBg="var(--warning-soft)" />
-          <KPICard icon={<CheckCircle2 size={18} style={{ color: 'var(--success)' }} />} value={evaluatedUsersCount} label="Pegawai Selesai" sub="Semua RK-nya dinilai" iconBg="var(--success-soft)" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <KPICard icon={<SikapIcon name="users" size={17} />} value={uniqueUsersCount} label="Total pegawai" />
+          <KPICard icon={<SikapIcon name="rk" size={17} />} value={totalRkAnggota} label="Total RK anggota" />
+          <KPICard icon={<SikapIcon name="check" size={17} />} value={evaluatedUsersCount} label="Pegawai selesai" />
           <KPICard
-            icon={<TrendingUp size={18} style={{ color: 'var(--primary)' }} />}
+            icon={<SikapIcon name="star" size={17} />}
             value={avgScoreRaw !== null ? (isTriwulanMode ? Math.round(avgScoreRaw) : avgScoreRaw.toFixed(1)) : '—'}
-            label="Rata-rata Nilai"
-            iconBg="var(--primary-soft)"
+            label="Rata-rata nilai"
           />
         </div>
 
         {/* Pegawai list */}
-        <div className="pt-4 border-t border-slate-200">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <h3 className="text-lg font-bold text-slate-800">
-                Daftar Pegawai ({totalDisplayedUsers})
-              </h3>
-              <p className="text-sm text-slate-500 mt-0.5">
-                Nilai setiap <strong>RK Anggota</strong> yang di-submit oleh masing-masing pegawai.
-              </p>
-            </div>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <div className="pt-4 border-t" style={{ borderColor: 'var(--garis)' }}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-5">
+            <h3 className="text-[16.5px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+              Daftar pegawai
+            </h3>
+            <div className="search-input w-full sm:w-64">
+              <SikapIcon name="search" size={14} style={{ color: 'var(--redup)' }} />
               <input
                 type="search"
-                placeholder="Cari pegawai atau RK..."
+                placeholder="Cari pegawai atau RK…"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 h-10 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--primary-ring)]/20"
               />
             </div>
           </div>
@@ -1063,7 +1033,7 @@ export default function RkDetailClient({ rkId }: { rkId: string }) {
       
       {entryToMark && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] sikap-fade-in"
           style={{ background: 'rgba(0,0,0,0.4)' }}
           role="dialog"
           aria-modal="true"

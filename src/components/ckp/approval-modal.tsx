@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { SikapIcon, type SikapIconName } from '@/components/ui/sikap-icon';
 import type { ApprovalAction } from '@/types/database';
 
 interface ApprovalModalProps {
@@ -24,12 +24,18 @@ interface ApprovalModalProps {
   defaultAction?: ApprovalAction;
 }
 
-export function ApprovalModal({ open, onClose, onSubmit, employeeName, period, defaultAction = 'approved' }: ApprovalModalProps) {
+export function ApprovalModal({
+  open,
+  onClose,
+  onSubmit,
+  employeeName,
+  period,
+  defaultAction = 'approved',
+}: ApprovalModalProps) {
   const [action, setAction] = useState<ApprovalAction>(defaultAction);
   const [catatan, setCatatan] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Sync action when defaultAction changes (different button triggered modal)
   React.useEffect(() => {
     if (!open) return;
     const raf = requestAnimationFrame(() => setAction(defaultAction));
@@ -49,30 +55,37 @@ export function ApprovalModal({ open, onClose, onSubmit, employeeName, period, d
     }
   };
 
-  const actions = [
+  const actions: {
+    value: ApprovalAction;
+    label: string;
+    icon: SikapIconName;
+    bg: string;
+    color: string;
+    activeBorder: string;
+  }[] = [
     {
-      value: 'approved' as ApprovalAction,
+      value: 'approved',
       label: 'Setujui',
-      icon: CheckCircle2,
-      bg: 'var(--success-soft)',
-      color: 'var(--success)',
-      activeBorder: 'var(--success)',
+      icon: 'check',
+      bg: 'var(--ok-lembut)',
+      color: 'var(--ok-tinta)',
+      activeBorder: 'var(--ok)',
     },
     {
-      value: 'rejected' as ApprovalAction,
+      value: 'rejected',
       label: 'Tolak',
-      icon: XCircle,
-      bg: 'var(--danger-soft)',
-      color: 'var(--danger)',
-      activeBorder: 'var(--danger)',
+      icon: 'error',
+      bg: 'var(--bahaya-lembut)',
+      color: 'var(--bahaya-tinta)',
+      activeBorder: 'var(--bahaya)',
     },
     {
-      value: 'revision_required' as ApprovalAction,
-      label: 'Minta Revisi',
-      icon: RefreshCw,
-      bg: 'var(--warning-soft)',
-      color: 'var(--warning)',
-      activeBorder: 'var(--warning)',
+      value: 'revision_required',
+      label: 'Minta revisi',
+      icon: 'refresh',
+      bg: 'var(--peringatan-lembut)',
+      color: 'var(--peringatan-tinta)',
+      activeBorder: 'var(--peringatan)',
     },
   ];
 
@@ -86,16 +99,13 @@ export function ApprovalModal({ open, onClose, onSubmit, employeeName, period, d
           </DialogDescription>
         </DialogHeader>
 
-        <DialogBody className="space-y-5">
-          {/* Action selection */}
+        <DialogBody className="space-y-4">
           <div role="radiogroup" aria-label="Pilih tindakan">
-            <label className="block text-[13px] font-medium mb-3"
-                   style={{ color: 'var(--text-primary)' }}>
-              Pilih Tindakan
+            <label className="block text-[13px] font-medium mb-2.5" style={{ color: 'var(--tinta)' }}>
+              Pilih tindakan
             </label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               {actions.map((a) => {
-                const Icon = a.icon;
                 const isActive = action === a.value;
                 return (
                   <button
@@ -104,29 +114,24 @@ export function ApprovalModal({ open, onClose, onSubmit, employeeName, period, d
                     role="radio"
                     aria-checked={isActive}
                     onClick={() => setAction(a.value)}
-                    className="flex flex-col items-center gap-2 p-4 rounded-2xl transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-ring)]"
+                    className="flex flex-col items-center gap-1.5 py-3.5 px-3 rounded-[12px] transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
                     style={{
-                      background: a.bg,
-                      color: a.color,
-                      // Border tetap 2px (transparan) supaya tidak "melompat"
-                      // saat pilihan berpindah — hanya warnanya yang berubah.
-                      border: `2px solid ${isActive ? a.activeBorder : 'transparent'}`,
-                      boxShadow: isActive ? `0 0 0 4px ${a.bg}` : 'none',
+                      background: isActive ? a.bg : 'var(--permukaan-halus)',
+                      color: isActive ? a.color : 'var(--sekunder)',
+                      border: `1.5px solid ${isActive ? a.activeBorder : 'transparent'}`,
                     }}
                   >
-                    <Icon className="h-6 w-6" />
-                    <span className="text-[12px] font-semibold">{a.label}</span>
+                    <SikapIcon name={a.icon} size={20} />
+                    <span className="text-[12.5px] font-medium">{a.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Notes */}
           <div>
-            <label htmlFor="approval-catatan" className="block text-[13px] font-medium mb-2"
-                   style={{ color: 'var(--text-primary)' }}>
-              Catatan {action !== 'approved' && <span style={{ color: 'var(--danger)' }}>*</span>}
+            <label htmlFor="approval-catatan" className="block text-[13px] font-medium mb-1.5" style={{ color: 'var(--tinta)' }}>
+              Catatan {action !== 'approved' && <span style={{ color: 'var(--bahaya)' }}>*</span>}
             </label>
             <Textarea
               id="approval-catatan"
@@ -134,10 +139,10 @@ export function ApprovalModal({ open, onClose, onSubmit, employeeName, period, d
               onChange={(e) => setCatatan(e.target.value)}
               placeholder={
                 action === 'approved'
-                  ? 'Catatan opsional...'
+                  ? 'Catatan opsional…'
                   : action === 'rejected'
-                  ? 'Jelaskan alasan penolakan...'
-                  : 'Jelaskan hal yang perlu direvisi...'
+                    ? 'Jelaskan alasan penolakan…'
+                    : 'Jelaskan bagian yang perlu diperbaiki…'
               }
               rows={4}
             />
@@ -152,9 +157,9 @@ export function ApprovalModal({ open, onClose, onSubmit, employeeName, period, d
             onClick={handleSubmit}
             loading={loading}
             disabled={action !== 'approved' && catatan.trim().length === 0}
-            variant={action === 'approved' ? 'success' : action === 'rejected' ? 'destructive' : 'warning'}
+            variant={action === 'approved' ? 'default' : action === 'rejected' ? 'destructive' : 'warning'}
           >
-            {action === 'approved' ? 'Setujui CKP' : action === 'rejected' ? 'Tolak CKP' : 'Minta Revisi'}
+            {action === 'approved' ? 'Setujui CKP' : action === 'rejected' ? 'Tolak CKP' : 'Kirim permintaan revisi'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,152 +1,104 @@
-/* Hero dashboard — headline status bergaya tagline login
-   ("CKP November / sudah beres.") + potongan ilustrasi ruko. */
+/* StatusHero — ringkas & tipografis selaras Tactile Studio (BRS/Podes/KCDA) */
 
 .hero {
-  --tone: #2f7a57;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 8px;
-  min-height: 172px;
-  border-radius: 22px;
-  overflow: hidden;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
+  --tone: var(--aksen-tinta);
+  --tone-bg: var(--aksen-lembut);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: var(--r-card);
+  background: var(--permukaan);
+  border: 1px solid var(--garis);
 }
 
-/* nada kata sorotan per status (terang) */
-.hero[data-status='done'] { --tone: #2f7a57; }
-.hero[data-status='scored'] { --tone: #1f6e6a; }
-.hero[data-status='waiting'] { --tone: #b7760b; }
-.hero[data-status='draft'] { --tone: #6b6f6a; }
-.hero[data-status='missing'] { --tone: #c2552b; }
-.hero[data-status='revision'] { --tone: #b23a2a; }
-
-/* nada untuk malam (gelap) — lebih terang agar terbaca */
-:global(.dark) .hero[data-status='done'] { --tone: #8fd0a8; }
-:global(.dark) .hero[data-status='scored'] { --tone: #7ccfc6; }
-:global(.dark) .hero[data-status='waiting'] { --tone: #f0c36b; }
-:global(.dark) .hero[data-status='draft'] { --tone: #b8bdb6; }
-:global(.dark) .hero[data-status='missing'] { --tone: #f09a72; }
-:global(.dark) .hero[data-status='revision'] { --tone: #f08a7a; }
+.hero[data-status='done']     { --tone: var(--ok-tinta);         --tone-bg: var(--ok-lembut); }
+.hero[data-status='scored']   { --tone: var(--aksen-tinta);      --tone-bg: var(--aksen-lembut); }
+.hero[data-status='waiting']  { --tone: var(--perhatian);        --tone-bg: var(--perhatian-lembut); }
+.hero[data-status='draft']    { --tone: var(--sekunder);         --tone-bg: var(--permukaan-halus); }
+.hero[data-status='missing']  { --tone: var(--peringatan-tinta); --tone-bg: var(--peringatan-lembut); }
+.hero[data-status='revision'] { --tone: var(--bahaya-tinta);     --tone-bg: var(--bahaya-lembut); }
 
 .body {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 20px 8px 20px 28px;
+  gap: 6px;
   min-width: 0;
+  flex: 1;
 }
 
-.greeting {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.meta {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--text-tertiary);
-}
-
-/* "CKP November" (baris 1) + "sudah beres." (baris 2, rata kanan, tebal, berwarna) */
-.headline {
-  display: inline-grid;
-  justify-items: start;
-  align-self: flex-start;
-  margin: 0;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-}
-
-.line1 {
-  font-size: clamp(21px, 1.9vw, 26px);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.line2 {
-  justify-self: end;
-  font-size: clamp(25px, 2.35vw, 32px);
-  font-weight: 700;
-  color: var(--tone);
-}
-
-.headlineSkeleton {
-  display: grid;
-  gap: 8px;
-}
-
-.headlineSkeleton span:first-child { width: 190px; height: 30px; border-radius: 8px; }
-.headlineSkeleton span:last-child { width: 220px; height: 38px; border-radius: 8px; margin-left: 40px; }
-
-.description {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
-.note {
-  margin: 6px 0 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--danger);
-}
-
-.cta {
+.statusChip {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 13.5px;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.headline {
+  margin: 2px 0 0;
+  font-size: clamp(20px, 2vw, 24px);
   font-weight: 600;
-  text-decoration: none;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
 }
 
-.cta:hover { opacity: 0.92; }
-.cta:active { transform: translateY(1px); }
-.cta:focus-visible { outline: 3px solid var(--primary-ring); outline-offset: 2px; }
-
-/* potongan ilustrasi: kartu dalam kartu dengan sudut membulat */
-.art {
-  position: relative;
-  margin: 8px;
-  border-radius: 16px;
-  overflow: hidden;
-  contain: paint;
+.accentWord {
+  color: var(--tone);
 }
 
-.art svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sekunder);
+  line-height: 1.5;
 }
 
-@media (max-width: 760px) {
+.note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--bahaya-tinta);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.headlineSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headlineSkeleton span:first-child { width: 120px; height: 22px; border-radius: 999px; }
+.headlineSkeleton span:last-child { width: 260px; height: 28px; border-radius: 8px; }
+
+@media (max-width: 640px) {
   .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 18px;
+    gap: 14px;
   }
 
-  .art {
-    order: -1;
-    height: 128px;
-    margin: 8px 8px 0;
+  .actions {
+    width: 100%;
   }
 
-  .body {
-    padding: 16px 18px 18px;
+  .actions a {
+    width: 100%;
+    justify-content: center;
   }
 }

@@ -33,6 +33,7 @@ import { getJabatan, isDinilaiPimpinan } from '@/lib/penilai';
 import type { CKPUpload, CKPEntry, Approval, User, ApprovalAction } from '@/types/database';
 import { toast } from 'sonner';
 import { toastSuccessMoment } from '@/components/ui/success-moment';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import {
   ArrowLeft, Download, FileText, TrendingUp, CheckCircle2, Folder, Clock, Users, XCircle,
   RefreshCw, MessageSquare, Unlock, User as UserIcon, WifiOff, Lock, Calendar,
@@ -70,19 +71,22 @@ function UploadBadge({ status }: { status: string }) {
 }
 
 function KPICard({ icon, value, label, sub, iconBg }: {
-  icon: React.ReactNode; value: string | number; label: string; sub?: string; iconBg: string;
+  icon: React.ReactNode; value: string | number; label: string; sub?: string; iconBg?: string;
 }) {
   return (
-    <div className="kpi-card p-5 flex items-start gap-4">
-      <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-        style={{ background: iconBg }}>
-        {icon}
+    <div className="kpi-card p-4 sm:p-5 flex flex-col gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium truncate" style={{ color: 'var(--sekunder)' }}>{label}</p>
+        <div
+          className="w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0"
+          style={{ background: iconBg || 'var(--permukaan-halus)', color: 'var(--tinta)' }}
+          aria-hidden="true"
+        >
+          {icon}
+        </div>
       </div>
-      <div className="min-w-0">
-        <p className="text-3xl font-extrabold tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>{value}</p>
-        <p className="text-[13px] font-medium mt-1" style={{ color: 'var(--text-primary)' }}>{label}</p>
-        {sub && <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>{sub}</p>}
-      </div>
+      <p className="angka-tabular text-[26px] font-semibold tracking-[-0.025em] leading-none" style={{ color: 'var(--tinta)' }}>{value}</p>
+      {sub && <p className="text-[12px]" style={{ color: 'var(--redup)' }}>{sub}</p>}
     </div>
   );
 }
@@ -210,8 +214,7 @@ function RencanaKinerjaGroup({
           className="flex-1 min-w-0 text-left p-4 sm:p-5 cursor-pointer"
           aria-label={expanded ? 'Tutup detail kegiatan' : 'Lihat detail kegiatan'}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Rencana Kinerja</p>
-          <h4 className="text-[15px] font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>{rkName || 'Tidak ada nama Rencana Kinerja'}</h4>
+          <h4 className="text-[15px] font-semibold leading-snug" style={{ color: 'var(--tinta)' }}>{rkName || 'Tidak ada nama Rencana Kinerja'}</h4>
           {parentName && normalizeRkName(parentName) !== normalizeRkName(rkName) && (
             <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Induk: {parentName}</p>
           )}
@@ -290,14 +293,18 @@ function RencanaKinerjaGroup({
       {expanded && (
         <div className="border-t p-4 sm:p-5 space-y-4" style={{ borderColor: 'var(--sand-border)', background: 'var(--sand-subtle)' }}>
           {!hideScore && isTriwulan && monthlyScores && monthlyScores.length > 0 && (
-            <div className="flex items-stretch gap-2.5">
+            <div className="flex items-stretch gap-2.5 flex-wrap">
               {monthlyScores.map(m => (
-                <div key={m.bulan} className="flex-1 flex items-center gap-3 py-2.5 px-3.5 rounded-xl transition-shadow hover:shadow-md" style={{ background: 'var(--primary-soft)', borderLeft: '3px solid var(--primary)' }}>
+                <div
+                  key={m.bulan}
+                  className="flex-1 min-w-[140px] flex items-center gap-3 py-2.5 px-3.5 rounded-[12px]"
+                  style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
+                >
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>{m.bulanNama}</p>
-                    <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{m.count} kegiatan</p>
+                    <p className="text-[12.5px] font-medium leading-tight" style={{ color: 'var(--tinta)' }}>{m.bulanNama}</p>
+                    <p className="angka-tabular text-[11.5px] mt-0.5" style={{ color: 'var(--redup)' }}>{m.count} kegiatan</p>
                   </div>
-                  <span className="text-[18px] font-extrabold leading-none" style={{ color: m.score !== null ? 'var(--primary)' : 'var(--text-tertiary)' }}>
+                  <span className="angka-tabular text-[17px] font-semibold leading-none" style={{ color: m.score !== null ? 'var(--aksen-tinta)' : 'var(--redup)' }}>
                     {m.score !== null ? m.score : '—'}
                   </span>
                 </div>
@@ -860,112 +867,108 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
   return (
     <>
       <Header />
-      <div className="p-5 lg:p-8 max-w-6xl mx-auto space-y-6 page-enter">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-[13px] font-medium transition-colors"
-                style={{ color: 'var(--text-secondary)' }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)'; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)'; }}>
-          <ArrowLeft size={14} /> Kembali
-        </button>
-
+      <div className="px-5 sm:px-6 lg:px-8 py-5 space-y-6 page-enter">
         {/* ── Page Header (Title on Left, Action Buttons on Right) ── */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div>
-            <p className="text-[12px] mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              Dashboard &rsaquo; Review CKP &rsaquo; {bulanNama} {upload.tahun}
-            </p>
-
-            <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                Review CKP {bulanNama} {upload.tahun}
-              </h2>
-              <UploadBadge status={effectiveStatus} />
-              {upload.version > 1 && (
-                <span className="badge-pill badge-draft">v{upload.version}</span>
-              )}
-            </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-[26px] sm:text-[30px] font-bold tracking-[-0.025em] leading-tight" style={{ color: 'var(--tinta)' }}>
+              Review CKP {bulanNama} {upload.tahun}
+            </h2>
+            <UploadBadge status={effectiveStatus} />
+            {upload.version > 1 && (
+              <span className="badge-pill badge-draft">v{upload.version}</span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap flex-shrink-0">
             {!restrictedView && (
-              <button onClick={handleExport} className="btn-secondary h-10 px-4 text-[13px] flex items-center gap-1.5 shadow-sm">
-                <Download size={14} /> Export
+              <button type="button" onClick={handleExport} className="btn-secondary">
+                <SikapIcon name="download" size={14} />
+                <span>Export</span>
               </button>
             )}
             {isAdmin || (readOnlyView && !isPimpinan) ? (
-              <button
-                disabled
-                className="btn-primary opacity-50 cursor-not-allowed h-10 px-4 text-[13px] flex items-center gap-1.5"
-              >
-                <Lock size={14} className="mr-1" /> View Only{isAdmin ? ' (Admin)' : ''}
+              <button type="button" disabled className="btn-secondary">
+                <SikapIcon name="lock" size={14} />
+                <span>Lihat saja{isAdmin ? ' (Admin)' : ''}</span>
               </button>
             ) : isPimpinan && !readOnlyView && (upload.status === 'submitted' || upload.status === 'scored') ? (
               <button
+                type="button"
                 onClick={() => { setDefaultModalAction('approved'); setShowApprovalModal(true); }}
-                className={`btn-primary h-10 px-4 text-[13px] flex items-center gap-1.5 shadow-sm ${!allScored ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className="btn-primary"
                 disabled={!allScored}
                 title={!allScored ? 'Semua RK harus dinilai sebelum disetujui' : ''}
               >
-                <CheckCircle2 size={14} /> Approval Pimpinan
+                <SikapIcon name="check" size={14} />
+                <span>Persetujuan pimpinan</span>
               </button>
             ) : null}
             {canReopen && (
-              <button onClick={() => setShowReopenConfirm(true)} className="btn-secondary h-10 px-4 text-[13px] flex items-center gap-1.5 shadow-sm" style={{ color: 'var(--warning-text)', borderColor: 'var(--warning-text)' }}>
-                <Unlock size={14} /> Buka Kembali
+              <button
+                type="button"
+                onClick={() => setShowReopenConfirm(true)}
+                className="btn-secondary"
+                style={{ color: 'var(--peringatan-tinta)', borderColor: 'var(--peringatan)' }}
+              >
+                <SikapIcon name="unlock" size={14} />
+                <span>Buka kembali</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* ── Full-Width Employee Identity Card (Simetris sejajar dengan Card KPI di bawahnya) ── */}
-        <div className="w-full rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
-             style={{ background: 'var(--card-bg)', border: '1px solid var(--border)' }}>
+        {/* ── Kartu identitas pegawai ── */}
+        <div
+          className="permukaan w-full p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-sm shadow-sm"
-                 style={{ background: 'var(--primary)' }}>
+            <div
+              className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-semibold text-[13px]"
+              style={{ background: 'var(--aksen-lembut)', color: 'var(--aksen-tinta)' }}
+              aria-hidden="true"
+            >
               {employee.full_name?.split(' ').slice(0, 2).map((n: string) => n[0]).join('').toUpperCase() || 'P'}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-[15px] sm:text-[16px] truncate" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="font-semibold text-[15px] truncate" style={{ color: 'var(--tinta)' }}>
                 {employee.full_name}
               </h3>
-              <div className="flex items-center gap-x-3 gap-y-1 mt-1 text-[12px] sm:text-[13px] flex-wrap" style={{ color: 'var(--text-secondary)' }}>
-                {employee.nip && <span>NIP: {employee.nip}</span>}
-                {employee.nip && employee.unit_kerja && <span className="opacity-40">•</span>}
+              <div className="flex items-center gap-x-3 gap-y-0.5 mt-0.5 text-[12.5px] flex-wrap" style={{ color: 'var(--sekunder)' }}>
+                {employee.nip && <span className="mono text-[12px]">NIP {employee.nip}</span>}
                 {employee.unit_kerja && <span>{employee.unit_kerja}</span>}
-                {employee.jabatan && (
-                  <>
-                    <span className="opacity-40">•</span>
-                    <span>{employee.jabatan}</span>
-                  </>
-                )}
+                {employee.jabatan && <span>{employee.jabatan}</span>}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[12px] self-start sm:self-auto px-3 py-1.5 rounded-lg flex-shrink-0"
-               style={{ background: 'var(--card-bg)', color: 'var(--text-secondary)', border: '1px solid var(--sand-border)' }}>
-            <Calendar size={13} className="text-slate-400" />
-            <span>Periode: <strong className="font-semibold" style={{ color: 'var(--text-primary)' }}>{bulanNama} {upload.tahun}</strong></span>
+          <div
+            className="flex items-center gap-2 text-[12.5px] self-start sm:self-auto px-3 py-1.5 rounded-[10px] flex-shrink-0"
+            style={{ background: 'var(--permukaan-halus)', color: 'var(--sekunder)' }}
+          >
+            <SikapIcon name="calendar" size={14} style={{ color: 'var(--redup)' }} />
+            <span>
+              Periode <strong className="font-medium" style={{ color: 'var(--tinta)' }}>{bulanNama} {upload.tahun}</strong>
+            </span>
           </div>
         </div>
 
         {upload.catatan_pimpinan && (
-          <div className="flex items-start gap-3 p-4 rounded-2xl" style={{ background: 'var(--warning-soft)', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-            <MessageSquare size={16} style={{ color: 'var(--warning)', marginTop: 2 }} />
+          <div className="flex items-start gap-3 p-4 rounded-[14px]" style={{ background: 'var(--peringatan-lembut)' }}>
+            <SikapIcon name="warning" size={16} className="mt-0.5" style={{ color: 'var(--peringatan-tinta)' }} />
             <div>
-              <p className="text-[13px] font-bold" style={{ color: 'var(--text-primary)' }}>Catatan Pimpinan</p>
-              <p className="text-[13px] mt-1" style={{ color: 'var(--text-secondary)' }}>{upload.catatan_pimpinan}</p>
+              <p className="text-[13px] font-semibold" style={{ color: 'var(--peringatan-tinta)' }}>Catatan pimpinan</p>
+              <p className="text-[13px] mt-0.5" style={{ color: 'var(--tinta)' }}>{upload.catatan_pimpinan}</p>
             </div>
           </div>
         )}
 
-        <div className={`grid grid-cols-2 ${restrictedView ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-4`}>
-          <KPICard icon={<FileText size={18} style={{ color: 'var(--primary)' }} />} value={rkGroups.length} label="Total Rencana Kinerja" iconBg="var(--primary-soft)" />
-          <KPICard icon={<LayoutList size={18} style={{ color: 'var(--primary)' }} />} value={entries.length} label="Total Kegiatan" iconBg="var(--primary-soft)" />
-          <KPICard icon={<TrendingUp size={18} style={{ color: 'var(--primary)' }} />} value={`${avgPct.toFixed(0)}%`} label="Rata-rata Progres" iconBg="var(--primary-soft)" />
+        <div className={`grid grid-cols-2 ${restrictedView ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3.5`}>
+          <KPICard icon={<SikapIcon name="rk" size={17} />} value={rkGroups.length} label="Total rencana kinerja" />
+          <KPICard icon={<SikapIcon name="list" size={17} />} value={entries.length} label="Total kegiatan" />
+          <KPICard icon={<SikapIcon name="trend" size={17} />} value={`${avgPct.toFixed(0)}%`} label="Rata-rata progres" />
           {!restrictedView && (
-            <KPICard icon={<CheckCircle2 size={18} style={{ color: 'var(--primary)' }} />} value={displayRataRataNilai} label="Rata-rata Nilai SKP" iconBg="var(--primary-soft)" />
+            <KPICard icon={<SikapIcon name="check" size={17} />} value={displayRataRataNilai} label="Rata-rata nilai SKP" />
           )}
         </div>
 
@@ -973,43 +976,31 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
           {/* ── Section header + view toggle ── */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
             <div>
-              <div className="flex items-center gap-3">
-                <h3 className="text-[20px] font-bold" style={{ color: 'var(--text-primary)' }}>
-                  {viewMode === 'calendar' ? 'Kalender Kegiatan' : 'Daftar Kegiatan'}
+              <div className="flex items-center gap-3 flex-wrap">
+                <h3 className="text-[17px] font-semibold tracking-[-0.015em]" style={{ color: 'var(--tinta)' }}>
+                  {viewMode === 'calendar' ? 'Kalender kegiatan' : 'Daftar kegiatan'}
                 </h3>
-                {/* View mode toggle */}
-                <div
-                  className="flex items-center rounded-lg overflow-hidden"
-                  style={{ border: '1px solid var(--sand-border)', background: 'var(--sand-subtle)' }}
-                  role="group"
-                  aria-label="Pilih tampilan"
-                >
+                <div className="view-toggle" role="group" aria-label="Pilih tampilan">
                   <button
+                    type="button"
                     id="view-toggle-list-penilaian"
                     onClick={() => setViewMode('list')}
                     aria-pressed={viewMode === 'list'}
-                    title="Tampilan List"
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-all"
-                    style={{
-                      background: viewMode === 'list' ? 'var(--primary)' : 'transparent',
-                      color: viewMode === 'list' ? '#fff' : 'var(--text-secondary)',
-                    }}
+                    title="Tampilan daftar"
+                    className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
                   >
-                    <LayoutList size={13} />
-                    <span>List</span>
+                    <SikapIcon name="list" size={14} />
+                    <span>Daftar</span>
                   </button>
                   <button
+                    type="button"
                     id="view-toggle-calendar-penilaian"
                     onClick={() => setViewMode('calendar')}
                     aria-pressed={viewMode === 'calendar'}
-                    title="Tampilan Kalender"
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-all"
-                    style={{
-                      background: viewMode === 'calendar' ? 'var(--primary)' : 'transparent',
-                      color: viewMode === 'calendar' ? '#fff' : 'var(--text-secondary)',
-                    }}
+                    title="Tampilan kalender"
+                    className={`view-toggle-btn ${viewMode === 'calendar' ? 'active' : ''}`}
                   >
-                    <CalendarDays size={13} />
+                    <SikapIcon name="calendar" size={14} />
                     <span>Kalender</span>
                   </button>
                 </div>
@@ -1113,33 +1104,37 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
           untuk tahu berapa RK belum dinilai / kenapa Approve disabled. */}
       {canReview && rkGroups.length > 0 && (
         <div
-          className="sticky bottom-4 z-30 mt-6 flex flex-col gap-3 rounded-2xl p-4 shadow-lg backdrop-blur-md animate-fade-in sm:flex-row sm:items-center"
-          style={{ background: 'color-mix(in srgb, var(--card-bg) 92%, transparent)', border: '1px solid var(--border)' }}
+          className="sticky bottom-4 z-[200] mt-6 flex flex-col gap-3 rounded-[14px] p-3.5 sm:flex-row sm:items-center"
+          style={{
+            background: 'var(--permukaan)',
+            border: '1px solid var(--garis-kuat)',
+            boxShadow: 'var(--bayang-modal)',
+          }}
           role="status"
           aria-label={`Progres penilaian: ${scoredRks.length} dari ${rkGroups.length} RK dinilai`}
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <span className="text-[13px] font-bold whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+            <span className="angka-tabular text-[13px] font-semibold whitespace-nowrap" style={{ color: 'var(--tinta)' }}>
               {scoredRks.length}/{rkGroups.length} RK
             </span>
             <div
-              className="h-2 flex-1 rounded-full overflow-hidden"
-              style={{ background: 'var(--sand-subtle)' }}
+              className="h-1.5 flex-1 rounded-full overflow-hidden"
+              style={{ background: 'var(--kontrol)' }}
               role="progressbar"
               aria-valuenow={scoredRks.length}
               aria-valuemin={0}
               aria-valuemax={rkGroups.length}
             >
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full rounded-full progress-bar"
                 style={{
                   width: `${rkGroups.length > 0 ? (scoredRks.length / rkGroups.length) * 100 : 0}%`,
-                  background: allScored ? 'var(--success)' : 'var(--primary)',
+                  background: allScored ? 'var(--ok)' : 'var(--aksen-cerah)',
                 }}
               />
             </div>
-            <span className="text-[12px] whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
-              rata-rata <strong className="font-bold" style={{ color: 'var(--text-primary)' }}>{displayRataRataNilai}</strong>
+            <span className="angka-tabular text-[12.5px] whitespace-nowrap" style={{ color: 'var(--sekunder)' }}>
+              Rata-rata <strong className="font-semibold" style={{ color: 'var(--tinta)' }}>{displayRataRataNilai}</strong>
             </span>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -1213,29 +1208,29 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
 
       {/* Modal Pindah RK / Koreksi RK */}
       {entryToMove && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in" style={{ background: 'rgba(0,0,0,0.4)' }}>
-          <div className="rounded-xl shadow-xl w-full max-w-md overflow-hidden border" style={{ background: 'var(--card-bg)', borderColor: 'var(--border)' }}>
-            <div className="p-5 flex justify-between items-center border-b" style={{ borderColor: 'var(--border)' }}>
-              <h3 className="font-semibold text-lg" style={{ color: 'var(--text-primary)' }}>Pindah/Koreksi Rencana Kinerja</h3>
-              <button onClick={() => setEntryToMove(null)} className="text-slate-400 hover:text-slate-600 transition-colors">
-                 <XCircle size={20} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" style={{ background: 'var(--scrim)' }}>
+          <div className="rounded-[20px] w-full max-w-md overflow-hidden" style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)', boxShadow: 'var(--bayang-modal)' }}>
+            <div className="p-5 flex justify-between items-center border-b" style={{ borderColor: 'var(--garis)' }}>
+              <h3 className="font-semibold text-[16px]" style={{ color: 'var(--tinta)' }}>Pindah/Koreksi Rencana Kinerja</h3>
+              <button type="button" onClick={() => setEntryToMove(null)} className="tombol-ikon" aria-label="Tutup dialog">
+                 <XCircle size={18} />
               </button>
             </div>
             <div className="p-5 space-y-4">
-              <div className="p-3 rounded-lg bg-[var(--primary-soft)] border border-[var(--primary-ring)]">
-                <p className="text-[11px] font-semibold text-[var(--primary)] uppercase tracking-wider mb-1">Kegiatan</p>
-                <p className="text-[13px] font-medium" style={{ color: 'var(--text-primary)' }}>{entryToMove.kegiatan}</p>
-                <p className="text-[11px] mt-2 font-semibold text-[var(--primary)] uppercase tracking-wider mb-1">RK Awal (Salah)</p>
-                <p className="text-[13px] font-medium text-red-600 dark:text-red-400">{entryToMove.rencana_kinerja}</p>
+              <div className="p-3.5 rounded-[12px]" style={{ background: 'var(--permukaan-halus)' }}>
+                <p className="text-[11.5px] font-medium mb-0.5" style={{ color: 'var(--sekunder)' }}>Kegiatan</p>
+                <p className="text-[13px] font-medium" style={{ color: 'var(--tinta)' }}>{entryToMove.kegiatan}</p>
+                <p className="text-[11.5px] mt-2.5 font-medium mb-0.5" style={{ color: 'var(--sekunder)' }}>RK awal</p>
+                <p className="text-[13px] font-medium" style={{ color: 'var(--bahaya-tinta)' }}>{entryToMove.rencana_kinerja}</p>
               </div>
               
               <div>
-                <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Pilih RK Induk Baru</label>
+                <label className="block text-[12.5px] font-medium mb-1.5" style={{ color: 'var(--sekunder)' }}>Pilih RK induk baru</label>
                 <input 
                   type="text" 
                   list="master-rk-list"
-                  className="w-full text-sm rounded-lg h-10 px-3 outline-none focus:ring-2"
-                  style={{ border: '1px solid var(--border)', background: 'var(--bg-base)', color: 'var(--text-primary)' }}
+                  className="w-full text-sm rounded-[10px] h-10 px-3 outline-none"
+                  style={{ border: '1px solid var(--garis-kuat)', background: 'var(--permukaan)', color: 'var(--tinta)' }}
                   placeholder="Ketik atau pilih Rencana Kinerja..."
                   value={targetMoveRk}
                   onChange={(e) => setTargetMoveRk(e.target.value)}
@@ -1245,17 +1240,17 @@ export default function PenilaianCKPDetailClient({ uploadId }: { uploadId: strin
                     <option key={idx} value={rk.rencana_kinerja} />
                   ))}
                 </datalist>
-                <p className="text-[11px] mt-2" style={{ color: 'var(--text-tertiary)' }}>
+                <p className="text-[11.5px] mt-2" style={{ color: 'var(--redup)' }}>
                   Pilih dari daftar RK yang ada atau ketik manual jika RK tidak ada di daftar. Kegiatan ini akan langsung dipindahkan ke grup RK yang baru.
                 </p>
               </div>
             </div>
-            <div className="p-5 flex justify-end gap-3 border-t" style={{ borderColor: 'var(--sand-border)', background: 'var(--sand-subtle)' }}>
-              <button className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-200 transition-colors" onClick={() => setEntryToMove(null)}>
+            <div className="p-5 flex justify-end gap-2.5 border-t" style={{ borderColor: 'var(--garis)', background: 'var(--permukaan-halus)' }}>
+              <button type="button" className="btn-secondary" onClick={() => setEntryToMove(null)}>
                 Batal
               </button>
-              <button className="btn-primary" onClick={handleExecuteMoveEntry} disabled={isMovingEntry || !targetMoveRk.trim() || targetMoveRk === entryToMove.rencana_kinerja}>
-                {isMovingEntry ? 'Menyimpan...' : 'Simpan Perubahan'}
+              <button type="button" className="btn-primary" onClick={handleExecuteMoveEntry} disabled={isMovingEntry || !targetMoveRk.trim() || targetMoveRk === entryToMove.rencana_kinerja}>
+                {isMovingEntry ? 'Menyimpan…' : 'Simpan perubahan'}
               </button>
             </div>
           </div>

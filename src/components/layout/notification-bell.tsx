@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Route } from 'next';
-import { Bell, CheckCheck } from 'lucide-react';
+import { SikapIcon } from '@/components/ui/sikap-icon';
 import { createClient } from '@/lib/supabase/client';
 import { runSafeRead, createReadClient, withTimeoutRetry } from '@/lib/supabase/read';
 import { useAuth } from '@/hooks/use-auth';
@@ -45,16 +45,13 @@ export function NotificationBell() {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [open, setOpen] = useState(false);
-  // `mounted` menahan panel sebentar saat ditutup supaya animasi keluar
-  // sempat dimainkan (sebelumnya panel hilang seketika).
-  const { mounted: present, leaving: exiting } = useDelayedUnmount(open, 180);
+  const { mounted: present, leaving: exiting } = useDelayedUnmount(open, 150);
   const [items, setItems] = useState<Notification[]>([]);
   const boxRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const unread = items.filter((i) => !i.is_read).length;
 
-  // Muat 20 terbaru
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
@@ -72,14 +69,13 @@ export function NotificationBell() {
         if (!cancelled) setItems(rows);
       })
       .catch(() => {
-        /* gagal memuat notifikasi tidak boleh mengganggu UI */
+        /* abaikan */
       });
     return () => {
       cancelled = true;
     };
   }, [user?.id]);
 
-  // Realtime: notifikasi baru masuk tanpa refresh
   useEffect(() => {
     if (!user?.id) return;
     const ch = supabase
@@ -102,8 +98,6 @@ export function NotificationBell() {
     };
   }, [user?.id, supabase]);
 
-  // Tutup saat klik di luar, atau saat tekan Escape (dengan mengembalikan
-  // fokus ke tombol lonceng — keyboard user tidak boleh "terjebak" di panel).
   useEffect(() => {
     if (!open) return;
 
@@ -140,7 +134,7 @@ export function NotificationBell() {
         { attempts: 1, timeoutMs: 8000 }
       );
     } catch {
-      /* optimistic UI sudah diperbarui; kegagalan update tidak memblokir */
+      /* abaikan */
     }
   };
 
@@ -167,22 +161,24 @@ export function NotificationBell() {
     <div ref={boxRef} className="relative">
       <button
         ref={triggerRef}
+        type="button"
         onClick={() => setOpen((o) => !o)}
-        className="relative p-2.5 rounded-full transition-[background-color,color,transform] duration-200 active:scale-95"
+        className="tombol-ikon"
         style={
           unread > 0
-            ? { background: 'var(--accent-soft)', color: 'var(--accent-strong)' }
-            : { background: 'var(--sand-subtle)', color: 'var(--text-secondary)' }
+            ? { background: 'var(--aksen-lembut)', color: 'var(--aksen-tinta)' }
+            : { background: 'var(--permukaan)', border: '1px solid var(--garis-kuat)', color: 'var(--sekunder)' }
         }
         aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'}
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Notifikasi"
       >
-        <Bell size={16} />
+        <SikapIcon name="bell" size={16} />
         {unread > 0 && (
           <span
-            className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 rounded-full bg-[var(--accent-strong)] text-white text-[9px] font-bold flex items-center justify-center"
+            className="angka-tabular absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-semibold flex items-center justify-center"
+            style={{ background: 'var(--aksen)', color: 'var(--tinta-di-aksen)' }}
             aria-hidden="true"
           >
             {unread > 9 ? '9+' : unread}
@@ -192,86 +188,76 @@ export function NotificationBell() {
 
       {present && (
         <div
-          className={`absolute right-0 mt-2 w-[340px] max-w-[85vw] rounded-2xl overflow-hidden z-50 ${exiting ? 'sikap-pop-out' : 'sikap-pop-in'}`}
+          className={`absolute right-0 mt-2 w-[336px] max-w-[88vw] rounded-[14px] overflow-hidden z-[100] ${exiting ? 'sikap-pop-out' : 'sikap-pop-in'}`}
           style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--sand-border)',
-            boxShadow: 'var(--shadow-elevated)',
+            background: 'var(--permukaan)',
+            border: '1px solid var(--garis-kuat)',
+            boxShadow: 'var(--bayang-modal)',
+            transformOrigin: 'top right',
           }}
           role="dialog"
           aria-label="Riwayat notifikasi"
         >
           <div
             className="flex items-center justify-between px-4 py-3"
-            style={{ borderBottom: '1px solid var(--sand-border)' }}
+            style={{ borderBottom: '1px solid var(--garis)' }}
           >
-            <p className="text-[13px] font-bold" style={{ color: 'var(--text-primary)' }}>
+            <p className="text-[13.5px] font-semibold" style={{ color: 'var(--tinta)' }}>
               Notifikasi
             </p>
             {unread > 0 && (
               <button
+                type="button"
                 onClick={markAllRead}
-                className="flex items-center gap-1 text-[11px] font-semibold transition-opacity hover:opacity-70"
-                style={{ color: 'var(--primary)' }}
+                className="inline-flex items-center gap-1 text-[12px] font-medium transition-opacity hover:opacity-75"
+                style={{ color: 'var(--aksen-tinta)' }}
               >
-                <CheckCheck size={13} /> Tandai dibaca
+                <SikapIcon name="checkDouble" size={14} />
+                <span>Tandai dibaca</span>
               </button>
             )}
           </div>
 
-          <div className="max-h-[380px] overflow-y-auto">
+          <div className="max-h-[360px] overflow-y-auto">
             {items.length === 0 ? (
-              <p
-                className="text-center text-[13px] px-6 py-10"
-                style={{ color: 'var(--text-tertiary)' }}
-              >
-                Belum ada notifikasi.
+              <p className="text-center text-[13px] px-6 py-10" style={{ color: 'var(--redup)' }}>
+                Belum ada notifikasi
               </p>
             ) : (
               items.map((n) => (
                 <button
                   key={n.id}
+                  type="button"
                   onClick={() => openItem(n)}
-                  className="w-full text-left px-4 py-3 transition-colors flex gap-3"
+                  className="w-full text-left px-4 py-3 transition-colors duration-150 flex gap-3 hover:bg-[var(--permukaan-halus)]"
                   style={{
-                    background: n.is_read ? 'transparent' : 'var(--primary-soft)',
-                    borderBottom: '1px solid var(--sand-border)',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'var(--sand-subtle)';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = n.is_read
-                      ? 'transparent'
-                      : 'var(--primary-soft)';
+                    background: n.is_read ? 'transparent' : 'var(--aksen-lembut)',
+                    borderBottom: '1px solid var(--garis)',
                   }}
                 >
                   {!n.is_read && (
                     <span
-                      className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
-                      style={{ background: 'var(--accent)' }}
+                      className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
+                      style={{ background: 'var(--aksen-cerah)' }}
                       aria-hidden="true"
                     />
                   )}
                   <span className="min-w-0 flex-1">
                     <span
-                      className="block text-[13px] font-semibold leading-snug"
-                      style={{ color: 'var(--text-primary)' }}
+                      className="block text-[13px] font-medium leading-snug"
+                      style={{ color: 'var(--tinta)' }}
                     >
                       {n.title}
                     </span>
                     {n.body && (
                       <span
                         className="block text-[12px] mt-0.5 leading-snug line-clamp-2"
-                        style={{ color: 'var(--text-secondary)' }}
+                        style={{ color: 'var(--sekunder)' }}
                       >
                         {n.body}
                       </span>
                     )}
-                    <span
-                      className="block text-[11px] mt-1"
-                      style={{ color: 'var(--text-tertiary)' }}
-                    >
+                    <span className="block text-[11.5px] mt-1" style={{ color: 'var(--redup)' }}>
                       {timeAgo(n.created_at)}
                     </span>
                   </span>
@@ -284,10 +270,10 @@ export function NotificationBell() {
             href={user?.role === 'anggota' ? '/pegawai' : user?.role === 'ketua_tim' ? '/ketua_tim' : '/pimpinan'}
             prefetch={true}
             onClick={() => setOpen(false)}
-            className="block text-center text-[12px] font-semibold py-2.5 transition-opacity hover:opacity-70"
-            style={{ color: 'var(--primary)', borderTop: '1px solid var(--sand-border)' }}
+            className="block text-center text-[12.5px] font-medium py-2.5 transition-colors hover:bg-[var(--permukaan-halus)]"
+            style={{ color: 'var(--aksen-tinta)', borderTop: '1px solid var(--garis)' }}
           >
-            Lihat dashboard
+            Buka dashboard
           </Link>
         </div>
       )}

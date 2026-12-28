@@ -1,11 +1,12 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EmptyIllustration, type EmptyIllustrationKind } from "./empty-illustrations";
+import { SikapIcon, type SikapIconName } from "@/components/ui/sikap-icon";
+import type { EmptyIllustrationKind } from "./empty-illustrations";
 
 export interface EmptyStateProps {
   icon?: LucideIcon;
-  /** Ilustrasi kecil bergaya ruko (dipakai menggantikan ikon bila diisi). */
+  /** Dipetakan ke ikon solid monokrom bersih (meninggalkan ilustrasi ruko dekoratif). */
   illustration?: EmptyIllustrationKind;
   title: string;
   description?: string;
@@ -13,39 +14,54 @@ export interface EmptyStateProps {
   className?: string;
 }
 
+const KIND_ICON: Record<EmptyIllustrationKind, SikapIconName> = {
+  empty: "folder",
+  search: "search",
+  done: "check",
+};
+
 /**
- * EmptyState — tampilan kosong yang konsisten. Utamakan `illustration`
- * (ruko tertutup / lampu jalan / ruko beres) agar senada dengan halaman
- * masuk; `icon` tetap didukung untuk konteks kecil.
+ * EmptyState — tampilan kosong tenang ala Tactile Studio:
+ * ikon solid monokrom 1 tingkat + judul ringkas + 1 aksi langsung.
  */
 export function EmptyState({ icon: Icon, illustration, title, description, action, className }: EmptyStateProps) {
+  const solidIconName = illustration ? KIND_ICON[illustration] : undefined;
+
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center text-center px-6 py-12",
+        "flex flex-col items-center justify-center text-center px-6 py-12 rounded-[16px]",
         className
       )}
+      style={{ background: "var(--permukaan)", border: "1px solid var(--garis)" }}
     >
-      {illustration ? (
-        <EmptyIllustration kind={illustration} className="mb-5 w-[176px]" />
-      ) : Icon ? (
+      {solidIconName ? (
         <div
-          className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
-          style={{ background: "var(--sand-subtle)", color: "var(--text-secondary)" }}
+          className="w-11 h-11 rounded-[12px] flex items-center justify-center mb-3.5"
+          style={{ background: "var(--permukaan-halus)", color: "var(--sekunder)" }}
           aria-hidden="true"
         >
-          <Icon size={24} strokeWidth={1.8} />
+          <SikapIcon name={solidIconName} size={20} />
+        </div>
+      ) : Icon ? (
+        <div
+          className="w-11 h-11 rounded-[12px] flex items-center justify-center mb-3.5"
+          style={{ background: "var(--permukaan-halus)", color: "var(--sekunder)" }}
+          aria-hidden="true"
+        >
+          <Icon size={20} strokeWidth={1.8} />
         </div>
       ) : null}
-      <h3 className="text-[16px] font-semibold" style={{ color: "var(--text-primary)" }}>
+
+      <h3 className="text-[15px] font-semibold tracking-[-0.01em]" style={{ color: "var(--tinta)" }}>
         {title}
       </h3>
       {description && (
-        <p className="text-[13.5px] mt-1 max-w-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+        <p className="text-[13px] mt-1 max-w-sm leading-relaxed" style={{ color: "var(--sekunder)" }}>
           {description}
         </p>
       )}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

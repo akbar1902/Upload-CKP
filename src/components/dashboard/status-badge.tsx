@@ -1,38 +1,34 @@
 import React from 'react';
-import { AlertTriangle, Archive, CheckCircle2, Clock, FileText, Sparkles, XCircle } from 'lucide-react';
+import { SikapIcon, type SikapIconName } from '@/components/ui/sikap-icon';
 import type { UploadStatus } from '@/types/database';
 
-const STATUS_META = {
-  submitted:         { label: 'Menunggu Review', cls: 'badge-submitted', Icon: Clock },
-  scored:            { label: 'Sudah Dinilai',   cls: 'badge-scored',    Icon: Sparkles },
-  approved:          { label: 'Disetujui',       cls: 'badge-approved',  Icon: CheckCircle2 },
-  rejected:          { label: 'Ditolak',         cls: 'badge-rejected',  Icon: XCircle },
-  revision_required: { label: 'Perlu Revisi',    cls: 'badge-revision',  Icon: AlertTriangle },
-  draft:             { label: 'Draft',           cls: 'badge-draft',     Icon: FileText },
-  superseded:        { label: 'Diganti (Arsip)', cls: 'badge-draft',     Icon: Archive },
+const STATUS_META: Record<string, { label: string; cls: string; icon: SikapIconName }> = {
+  submitted:         { label: 'Menunggu Review', cls: 'badge-submitted', icon: 'clock' },
+  scored:            { label: 'Sudah Dinilai',   cls: 'badge-scored',    icon: 'star' },
+  approved:          { label: 'Disetujui',       cls: 'badge-approved',  icon: 'check' },
+  rejected:          { label: 'Ditolak',         cls: 'badge-rejected',  icon: 'error' },
+  revision_required: { label: 'Perlu Revisi',    cls: 'badge-revision',  icon: 'warning' },
+  draft:             { label: 'Draft',           cls: 'badge-draft',     icon: 'file' },
+  superseded:        { label: 'Diganti (Arsip)', cls: 'badge-draft',     icon: 'archive' },
 };
 
-// Backward-compat untuk modul yang butuh lookup label/kelas.
-// Warna dot memakai token semantik agar sama dengan pill-nya di light & dark.
 export const STATUS_CONFIG = {
-  submitted:         { label: 'Menunggu Review', cls: 'badge-submitted', dot: 'var(--accent-strong)' },
-  scored:            { label: 'Sudah Dinilai',   cls: 'badge-scored',    dot: 'var(--tertiary-text)' },
-  approved:          { label: 'Disetujui',       cls: 'badge-approved',  dot: 'var(--success)' },
-  rejected:          { label: 'Ditolak',         cls: 'badge-rejected',  dot: 'var(--danger)' },
-  revision_required: { label: 'Perlu Revisi',    cls: 'badge-revision',  dot: 'var(--danger)' },
-  draft:             { label: 'Draft',           cls: 'badge-draft',     dot: 'var(--text-tertiary)' },
-  superseded:        { label: 'Diganti (Arsip)', cls: 'badge-draft',     dot: 'var(--text-tertiary)' },
+  submitted:         { label: 'Menunggu Review', cls: 'badge-submitted', dot: 'var(--perhatian)' },
+  scored:            { label: 'Sudah Dinilai',   cls: 'badge-scored',    dot: 'var(--aksen-tinta)' },
+  approved:          { label: 'Disetujui',       cls: 'badge-approved',  dot: 'var(--ok)' },
+  rejected:          { label: 'Ditolak',         cls: 'badge-rejected',  dot: 'var(--bahaya)' },
+  revision_required: { label: 'Perlu Revisi',    cls: 'badge-revision',  dot: 'var(--bahaya)' },
+  draft:             { label: 'Draft',           cls: 'badge-draft',     dot: 'var(--redup)' },
+  superseded:        { label: 'Diganti (Arsip)', cls: 'badge-draft',     dot: 'var(--redup)' },
 } as const;
 
 export function StatusBadge({ status }: { status: string }) {
-  const meta = STATUS_META[status as keyof typeof STATUS_META]
-    ?? { label: status, cls: 'badge-draft', Icon: FileText };
-  const { Icon } = meta;
+  const meta = STATUS_META[status] ?? { label: status, cls: 'badge-draft', icon: 'file' as SikapIconName };
 
   return (
     <span className={`badge-pill ${meta.cls}`} role="status" aria-label={`Status: ${meta.label}`}>
-      <Icon size={12} strokeWidth={2.5} aria-hidden="true" />
-      {meta.label}
+      <SikapIcon name={meta.icon} size={13} />
+      <span>{meta.label}</span>
     </span>
   );
 }
@@ -40,27 +36,29 @@ export function StatusBadge({ status }: { status: string }) {
 export function StatusLabel({ status }: { status: UploadStatus | null }) {
   if (!status) {
     return (
-      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full"
-            style={{ background: 'var(--bg-secondary)', color: 'var(--text-tertiary)' }}>
+      <span
+        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-medium whitespace-nowrap"
+        style={{ background: 'var(--permukaan-halus)', color: 'var(--redup)' }}
+      >
         Belum Lapor
       </span>
     );
   }
-  
+
   const map: Record<UploadStatus, { label: string; bg: string; color: string }> = {
-    draft:             { label: 'Draft',          bg: 'var(--sand-subtle)',    color: 'var(--text-secondary)' },
-    submitted:         { label: 'Menunggu Review', bg: 'var(--accent-soft)',    color: 'var(--accent-strong)' },
-    scored:            { label: 'Sudah Dinilai',   bg: 'var(--sand-strong)', color: 'var(--tertiary-text)' },
-    approved:          { label: 'Disetujui',       bg: 'var(--success-soft)',    color: 'var(--success-text)' },
-    rejected:          { label: 'Ditolak',         bg: 'var(--danger-soft)',     color: 'var(--danger-text)' },
-    revision_required: { label: 'Perlu Revisi',    bg: 'var(--danger-soft)',    color: 'var(--danger-text)' },
-    superseded:        { label: 'Diganti (Arsip)', bg: 'var(--sand-subtle)',    color: 'var(--text-tertiary)' },
+    draft:             { label: 'Draft',           bg: 'var(--permukaan-halus)',  color: 'var(--sekunder)' },
+    submitted:         { label: 'Menunggu Review', bg: 'var(--perhatian-lembut)', color: 'var(--perhatian)' },
+    scored:            { label: 'Sudah Dinilai',   bg: 'var(--aksen-lembut)',     color: 'var(--aksen-tinta)' },
+    approved:          { label: 'Disetujui',       bg: 'var(--ok-lembut)',        color: 'var(--ok-tinta)' },
+    rejected:          { label: 'Ditolak',         bg: 'var(--bahaya-lembut)',    color: 'var(--bahaya-tinta)' },
+    revision_required: { label: 'Perlu Revisi',    bg: 'var(--bahaya-lembut)',    color: 'var(--bahaya-tinta)' },
+    superseded:        { label: 'Diganti (Arsip)', bg: 'var(--permukaan-halus)',  color: 'var(--redup)' },
   };
-  
-  const s = map[status] ?? { label: status, bg: 'var(--bg-secondary)', color: 'var(--text-secondary)' };
+
+  const s = map[status] ?? { label: status, bg: 'var(--permukaan-halus)', color: 'var(--sekunder)' };
   return (
     <span
-      className="text-[11px] font-medium px-2.5 py-0.5 rounded-full"
+      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-medium whitespace-nowrap"
       style={{ background: s.bg, color: s.color }}
       role="status"
       aria-label={`Status: ${s.label}`}

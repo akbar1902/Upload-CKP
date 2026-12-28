@@ -86,22 +86,17 @@ export default function AdminPeriodeClient({ initialPeriode }: { initialPeriode:
     <>
       <Header />
       <div className="p-4 lg:p-8 space-y-6 page-enter">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-            Kunci atau buka periode agar pegawai tidak bisa mengunggah / mengubah CKP.
-          </p>
-          <div className="flex items-center gap-2">
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-              className="px-4 py-2 border rounded-xl text-[14px] outline-none"
-              style={{ background: 'var(--card-bg)', borderColor: 'var(--sand-border)', color: 'var(--text-primary)' }}
-            >
-              {[currentYear - 1, currentYear, currentYear + 1].map(y => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
+        <div className="flex items-center justify-end gap-2">
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+            className="filter-btn"
+            aria-label="Pilih tahun"
+          >
+            {[currentYear - 1, currentYear, currentYear + 1].map(y => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
         </div>
 
         {isPending ? (

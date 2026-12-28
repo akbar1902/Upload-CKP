@@ -1,78 +1,77 @@
 import Link from 'next/link';
 import type { Route } from 'next';
-import { ArrowRight } from 'lucide-react';
-import { LoginScene } from '@/app/login/scene';
+import { SikapIcon, type SikapIconName } from '@/components/ui/sikap-icon';
 import s from './status-hero.module.css';
 
 export type HeroStatus = 'missing' | 'draft' | 'waiting' | 'scored' | 'done' | 'revision';
 
-/** Kata sorotan di baris kedua headline + nada warnanya. */
-const HIGHLIGHT: Record<HeroStatus, string> = {
-  missing: 'belum diunggah.',
-  draft: 'masih draf.',
-  waiting: 'sedang dinilai.',
-  scored: 'sudah dinilai.',
-  done: 'sudah beres.',
-  revision: 'perlu revisi.',
+const STATUS_INFO: Record<HeroStatus, { chip: string; tail: string; icon: SikapIconName }> = {
+  missing:  { chip: 'Belum diunggah', tail: 'belum diunggah', icon: 'upload' },
+  draft:    { chip: 'Draft',          tail: 'masih draft',    icon: 'file' },
+  waiting:  { chip: 'Menunggu review', tail: 'sedang dinilai', icon: 'clock' },
+  scored:   { chip: 'Sudah dinilai',  tail: 'sudah dinilai',  icon: 'star' },
+  done:     { chip: 'Disetujui',      tail: 'sudah disetujui', icon: 'check' },
+  revision: { chip: 'Perlu revisi',   tail: 'perlu revisi',   icon: 'warning' },
 };
 
-/** Potongan adegan ruko: fasad, papan nama SIKAP, taman, rumah toska. */
-const HERO_VIEWBOX = '160 250 1320 610';
-
 export interface StatusHeroProps {
-  /** Baris sapaan kecil (opsional). */
   greeting?: string;
-  /** Baris meta kecil di bawah sapaan (tanggal, NIP). */
   meta?: string;
-  /** Baris pertama headline, mis. "CKP November". */
   title: string;
   status: HeroStatus;
-  /** Kalimat pendek penjelas di bawah headline. */
   description?: string;
-  /** Catatan tambahan kecil (mis. CKP bulan lain yang perlu revisi). */
   note?: string;
   cta?: { href: Route; label: string };
   loading?: boolean;
 }
 
 /**
- * Hero dashboard: headline status dua baris dengan kata sorotan (gaya tagline
- * login) + potongan ilustrasi ruko yang ikut siang/malam. Ilustrasinya statis
- * (tanpa animasi) — murah dirender.
+ * Hero status CKP bulanan — bersih tipografis ala Tactile Studio,
+ * menonjolkan status aktif dan 1 aksi langsung tanpa ilustrasi dekoratif.
  */
 export function StatusHero({ greeting, meta, title, status, description, note, cta, loading }: StatusHeroProps) {
+  const info = STATUS_INFO[status];
+  const cleanDescription = description ? description.replace(/\s*·\s*/g, ' — ') : undefined;
+
   return (
     <section className={s.hero} data-status={status} aria-busy={loading || undefined}>
       <div className={s.body}>
-        {greeting && <p className={s.greeting}>{greeting}</p>}
-        {meta && <p className={s.meta}>{meta}</p>}
-
         {loading ? (
           <div className={s.headlineSkeleton} aria-hidden="true">
             <span className="skeleton" />
             <span className="skeleton" />
           </div>
         ) : (
-          <h2 className={s.headline}>
-            <span className={s.line1}>{title}</span>
-            <span className={s.line2}>{HIGHLIGHT[status]}</span>
-          </h2>
+          <>
+            <span className={s.statusChip}>
+              <SikapIcon name={info.icon} size={13} />
+              <span>{info.chip}</span>
+            </span>
+
+            <h2 className={s.headline}>
+              {title}{' '}
+              <span className={s.accentWord}>{info.tail}</span>
+            </h2>
+
+            {(greeting || meta || cleanDescription) && (
+              <p className={s.meta}>
+                {[greeting, meta, cleanDescription].filter(Boolean).join(' — ')}
+              </p>
+            )}
+
+            {note && <p className={s.note}>{note}</p>}
+          </>
         )}
+      </div>
 
-        {!loading && description && <p className={s.description}>{description}</p>}
-        {!loading && note && <p className={s.note}>{note}</p>}
-
-        {cta && (
-          <Link href={cta.href} prefetch className={s.cta}>
-            {cta.label}
-            <ArrowRight size={16} aria-hidden="true" />
+      {!loading && cta && (
+        <div className={s.actions}>
+          <Link href={cta.href} prefetch className="btn-primary">
+            <span>{cta.label}</span>
+            <SikapIcon name="arrowRight" size={15} />
           </Link>
-        )}
-      </div>
-
-      <div className={s.art} aria-hidden="true">
-        <LoginScene viewBox={HERO_VIEWBOX} preserveAspectRatio="xMidYMax slice" showTagline={false} />
-      </div>
+        </div>
+      )}
     </section>
   );
 }
