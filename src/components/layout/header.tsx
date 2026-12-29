@@ -37,14 +37,14 @@ function getBreadcrumbConfig(pathname: string, isPimpinan: boolean, role?: strin
     return {
       crumbs: [
         { label: 'Dashboard', href: '/pegawai' },
-        { label: 'All in CKP App', href: '/pegawai/integrasi' },
+        { label: 'Automate CKP', href: '/pegawai/integrasi' },
         { label: 'Hubungkan' },
       ],
-      title: 'Hubungkan CKP App',
+      title: 'Hubungkan SIKAP Extension',
     };
   }
   if (pathname.startsWith('/pegawai/integrasi')) {
-    return { crumbs: [{ label: 'Dashboard', href: '/pegawai' }, { label: 'All in CKP App' }], title: 'All in CKP App' };
+    return { crumbs: [{ label: 'Dashboard', href: '/pegawai' }, { label: 'Automate CKP' }], title: 'Automate CKP' };
   }
   if (pathname === '/pimpinan') {
     return { crumbs: [{ label: 'Dashboard' }], title: 'Dashboard Pimpinan' };

@@ -148,7 +148,7 @@ export function Sidebar() {
       items: [
         { href: '/admin/periode', label: 'Pengaturan Periode', icon: 'lock' },
         { href: '/admin/logs', label: 'Log Aktivitas', icon: 'zap' },
-        { href: '/pegawai/integrasi', label: 'All in CKP App', icon: 'apps' },
+        { href: '/pegawai/integrasi', label: 'Automate CKP', icon: 'apps' },
       ],
     });
   } else if (isPimpinan) {
@@ -163,7 +163,7 @@ export function Sidebar() {
     });
     navGroups.push({
       label: 'Alat',
-      items: [{ href: '/pegawai/integrasi', label: 'All in CKP App', icon: 'apps' }],
+      items: [{ href: '/pegawai/integrasi', label: 'Automate CKP', icon: 'apps' }],
     });
   } else if (isKetuaTim) {
     navGroups.push({
@@ -179,7 +179,7 @@ export function Sidebar() {
       label: 'Referensi',
       items: [
         { href: '/rencana_kinerja', label: 'Rencana Kinerja', icon: 'rk' },
-        { href: '/pegawai/integrasi', label: 'All in CKP App', icon: 'apps' },
+        { href: '/pegawai/integrasi', label: 'Automate CKP', icon: 'apps' },
       ],
     });
   } else {
@@ -196,7 +196,7 @@ export function Sidebar() {
       label: 'Referensi',
       items: [
         { href: '/rencana_kinerja', label: 'Rencana Kinerja', icon: 'rk' },
-        { href: '/pegawai/integrasi', label: 'All in CKP App', icon: 'apps' },
+        { href: '/pegawai/integrasi', label: 'Automate CKP', icon: 'apps' },
       ],
     });
   }

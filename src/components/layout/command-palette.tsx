@@ -304,8 +304,8 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     items.push({
       id: 'nav-ckp-app',
       group: 'Navigasi',
-      label: 'All in CKP App',
-      keywords: 'integrasi unduh download node.js panduan hubungkan ckp app',
+      label: 'Automate CKP',
+      keywords: 'automate ckp integrasi unduh download extension kipapp panduan hubungkan',
       icon: 'apps',
       run: () => go('/pegawai/integrasi'),
     });

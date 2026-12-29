@@ -6,8 +6,8 @@ import IntegrasiClient from './_client';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'All in CKP App',
-  description: 'Unduh, pasang, dan hubungkan CKP App ke SIKAP dalam satu halaman.',
+  title: 'Automate CKP',
+  description: 'Panduan mudah menyusun CKP di SIKAP dan mengisi KipApp otomatis dengan SIKAP Extension.',
 };
 
 export default async function IntegrasiCkpAppPage() {

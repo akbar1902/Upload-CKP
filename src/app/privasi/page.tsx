@@ -106,7 +106,7 @@ export default function PrivasiPage() {
           <p>
             SIKAP Extension (extension Chrome) membaca CKP milik Anda dari SIKAP setelah Anda menyetujui sambungannya, lalu
             mengisi form kegiatan di KipApp di browser Anda. Sambungan memakai token yang dapat dicabut kapan saja di SIKAP
-            → All in CKP App.
+            → Automate CKP.
           </p>
         </Bagian>
 
