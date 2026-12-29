@@ -175,7 +175,7 @@ export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: Calen
                       key={idx}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className="min-h-[66px] rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer hover:border-[var(--garis-kuat)]"
+                      className="min-h-[66px] min-w-0 overflow-hidden rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer hover:border-[var(--garis-kuat)]"
                       style={{
                         background: day.hasActivities ? 'var(--permukaan)' : 'var(--permukaan-halus)',
                         border: day.hasActivities ? '1px solid var(--garis)' : '1px dashed var(--garis)',
@@ -208,7 +208,7 @@ export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: Calen
                       key={idx}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className="min-h-[66px] rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer"
+                      className="min-h-[66px] min-w-0 overflow-hidden rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer"
                       style={{
                         background: 'var(--peringatan-lembut)',
                         border: '1px solid transparent',
@@ -245,17 +245,17 @@ export function CalendarPreview({ bulan, tahun, entries, hideDataDukung }: Calen
                     key={idx}
                     type="button"
                     onClick={() => setSelectedDay(day)}
-                    className="min-h-[66px] rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer hover:border-[var(--garis-kuat)]"
+                    className="min-h-[66px] min-w-0 overflow-hidden rounded-[8px] p-1.5 text-left flex flex-col justify-between transition-[border-color,background-color] duration-150 cursor-pointer hover:border-[var(--garis-kuat)]"
                     style={{ background: 'var(--permukaan)', border: '1px solid var(--garis)' }}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between w-full">
                       <span className="angka-tabular text-[12px] font-semibold" style={{ color: 'var(--tinta)' }}>
                         {day.dayOfMonth}
                       </span>
                       <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--aksen-cerah)' }} />
                     </div>
-                    <div className="space-y-0.5">
-                      <span className="angka-tabular text-[10.5px] font-medium block" style={{ color: 'var(--aksen-tinta)' }}>
+                    <div className="space-y-0.5 min-w-0 w-full">
+                      <span className="angka-tabular text-[10.5px] font-medium block truncate" style={{ color: 'var(--aksen-tinta)' }}>
                         {day.activities.length} kegiatan
                       </span>
                       {day.activities[0]?.kegiatan && (
