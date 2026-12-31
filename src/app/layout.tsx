@@ -11,7 +11,6 @@ import { KeepAliveManager } from "@/components/providers/keepalive-manager";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { CommandPaletteProvider } from "@/components/layout/command-palette";
 import { PageTransition } from "@/components/layout/page-transition";
-import { CurtainTransitionProvider } from "@/components/auth/curtain-transition";
 import NextTopLoader from 'nextjs-toploader';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -96,9 +95,7 @@ export default function RootLayout({
               <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                 <CommandPaletteProvider>
                   <RecoveryManager>
-                    <CurtainTransitionProvider>
-                      <PageTransition>{children}</PageTransition>
-                    </CurtainTransitionProvider>
+                    <PageTransition>{children}</PageTransition>
                   </RecoveryManager>
                   <KeepAliveManager />
                   <SpeedInsights />

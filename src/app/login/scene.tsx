@@ -66,7 +66,7 @@ const WORK_RIGHT = 972;
 // Baseline di poros kanan, dihitung dari puncak genteng (x=934) supaya celah
 // ROOF_GAP berlaku di sepanjang genteng.
 const WORK_BASELINE = roofY(934) - ROOF_GAP - (WORK_RIGHT - 934) * ROOF_SLOPE;
-const TAG_FONT = 'var(--font-sans, Poppins, Arial, sans-serif)';
+const TAG_FONT = 'var(--sans, "DM Sans", ui-sans-serif, system-ui, sans-serif)';
 
 function SkyTagline({ night = false }: { night?: boolean }) {
   return (
