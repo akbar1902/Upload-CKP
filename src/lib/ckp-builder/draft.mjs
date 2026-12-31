@@ -53,9 +53,12 @@ export function susunBaris(file, ctx) {
   const kegiatan = expandKegiatan(p.kegiatanRaw || file.namaFile, ctx.kamus);
   const usulan = suggestRK(kegiatan, ctx.rkList, 3, { namaFile: file.namaFile, aturanKustom: ctx.aturanKustom })
     .map((s) => s.rk);
-  const tahun = p.tahun || ctx.tahunDefault;
-  const mulai = isoDate(tahun, p.bulanIndex, p.tglAwal);
-  const selesai = isoDate(tahun, p.bulanIndex, p.tglAkhir);
+  const tahunMulai = p.tahun || ctx.tahunDefault;
+  const bulanAkhirIndex = p.bulanAkhirIndex ?? p.bulanIndex;
+  const tahunSelesai = p.tahunAkhir
+    ?? (p.bulanIndex === 12 && bulanAkhirIndex === 1 ? tahunMulai + 1 : tahunMulai);
+  const mulai = isoDate(tahunMulai, p.bulanIndex, p.tglAwal);
+  const selesai = isoDate(tahunSelesai, bulanAkhirIndex, p.tglAkhir);
   return {
     id: file.id || idDari(file.namaFile),
     namaFile: file.namaFile,

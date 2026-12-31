@@ -31,6 +31,9 @@ test('tahun di nama file', () => {
   cek('1 Oktober 2026_Apel', { ok: true, tglAwal: 1, bulan: 'Oktober', tahun: 2026 });
   cek('1 Oktober 2027 - Apel', { ok: true, tahun: 2027 });
   cek('22-23 Oktober 2027_Melakukan Pelatihan', { ok: true, tglAwal: 22, tglAkhir: 23, tahun: 2027 });
+  cek('01_Desember_2026_Apel', { ok: true, tglAwal: 1, bulan: 'Desember', tahun: 2026, kegiatanRaw: 'Apel' });
+  cek('1-Desember-2026_Apel', { ok: true, tglAwal: 1, bulan: 'Desember', tahun: 2026, kegiatanRaw: 'Apel' });
+  cek('1 Okt. 2026_Apel', { ok: true, tglAwal: 1, bulan: 'Oktober', tahun: 2026, kegiatanRaw: 'Apel' });
 });
 
 test('singkatan bulan', () => {
@@ -63,11 +66,98 @@ test('rentang s.d. dalam bulan yang sama', () => {
   cek('1 s.d. 3 Oktober_Kegiatan', { ok: true, tglAwal: 1, tglAkhir: 3 });
 });
 
-test('tanggal tetap disimpan walau kegiatan kosong / lintas bulan', () => {
+test('rentang lintas bulan dan dua nama bulan terbaca lengkap', () => {
+  cek('27 November-2 Desember_nama kegiatan', {
+    ok: true, tglAwal: 27, bulan: 'November', bulanIndex: 11,
+    tglAkhir: 2, bulanAkhir: 'Desember', bulanAkhirIndex: 12,
+    tahun: null, tahunAkhir: null, kegiatanRaw: 'nama kegiatan',
+  });
+  cek('30 September-2 Oktober_kegiatan', {
+    ok: true, tglAwal: 30, bulan: 'September', bulanIndex: 9,
+    tglAkhir: 2, bulanAkhir: 'Oktober', bulanAkhirIndex: 10, kegiatanRaw: 'kegiatan',
+  });
+  cek('27 Nov - 2 Des 2026_Rapat koordinasi', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember',
+    tahun: 2026, tahunAkhir: 2026, kegiatanRaw: 'Rapat koordinasi',
+  });
+  cek('27 Nov. s.d. 2 Des. 2026 - Pelatihan', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember',
+    tahun: 2026, tahunAkhir: 2026, kegiatanRaw: 'Pelatihan',
+  });
+  cek('27 November 2026 - 2 Desember 2026_Pelatihan', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember',
+    tahun: 2026, tahunAkhir: 2026, kegiatanRaw: 'Pelatihan',
+  });
+  cek('27Nov-2Des_Pelatihan', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember', kegiatanRaw: 'Pelatihan',
+  });
+  cek('27_Nov sampai 2_Des_Pelatihan', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember', kegiatanRaw: 'Pelatihan',
+  });
+  cek('Dokumentasi 27. Nov - 2. Des_Pelatihan', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember', kegiatanRaw: 'Pelatihan',
+  });
+  cek('1 Desember-3 Desember_Rapat', {
+    ok: true, tglAwal: 1, bulan: 'Desember', tglAkhir: 3, bulanAkhir: 'Desember', kegiatanRaw: 'Rapat',
+  });
+  cek('1 Des 2026 s.d. 3 Des 2026_Rapat', {
+    ok: true, tglAwal: 1, bulan: 'Desember', tglAkhir: 3, bulanAkhir: 'Desember',
+    tahun: 2026, tahunAkhir: 2026, kegiatanRaw: 'Rapat',
+  });
+});
+
+test('rentang lintas tahun (Desember ke Januari)', () => {
+  cek('28 Desember 2026-2 Januari 2027_Rapat', {
+    ok: true, tglAwal: 28, bulan: 'Desember', tahun: 2026,
+    tglAkhir: 2, bulanAkhir: 'Januari', tahunAkhir: 2027, kegiatanRaw: 'Rapat',
+  });
+  cek('28 Desember-2 Januari 2027_Rapat', {
+    ok: true, tglAwal: 28, bulan: 'Desember', tahun: 2026,
+    tglAkhir: 2, bulanAkhir: 'Januari', tahunAkhir: 2027, kegiatanRaw: 'Rapat',
+  });
+  cek('28 Desember 2026-2 Januari_Rapat', {
+    ok: true, tglAwal: 28, bulan: 'Desember', tahun: 2026,
+    tglAkhir: 2, bulanAkhir: 'Januari', tahunAkhir: 2027, kegiatanRaw: 'Rapat',
+  });
+  cek('28 Desember-2 Januari_Rapat', {
+    ok: true, tglAwal: 28, bulan: 'Desember', bulanIndex: 12,
+    tglAkhir: 2, bulanAkhir: 'Januari', bulanAkhirIndex: 1,
+    tahun: null, tahunAkhir: null, kegiatanRaw: 'Rapat',
+  });
+});
+
+test('rentang tanggal angka lintas bulan', () => {
+  cek('27-11-2026 - 02-12-2026_Rapat', {
+    ok: true, tglAwal: 27, bulan: 'November', tahun: 2026,
+    tglAkhir: 2, bulanAkhir: 'Desember', tahunAkhir: 2026, kegiatanRaw: 'Rapat',
+  });
+  cek('2026-11-27 s.d. 2026-12-02_Rapat', {
+    ok: true, tglAwal: 27, bulan: 'November', tahun: 2026,
+    tglAkhir: 2, bulanAkhir: 'Desember', tahunAkhir: 2026, kegiatanRaw: 'Rapat',
+  });
+  cek('27.11-02.12_Rapat', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember',
+    tahun: null, tahunAkhir: null, kegiatanRaw: 'Rapat',
+  });
+  cek('27-11 s.d. 02-12_Rapat', {
+    ok: true, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember', kegiatanRaw: 'Rapat',
+  });
+});
+
+test('validasi rentang dan kegiatan kosong tetap aman', () => {
   const kosong = cek('1 Oktober', { ok: false, tglAwal: 1, bulan: 'Oktober' });
   assert.match(kosong.alasan, /Kegiatan kosong/);
-  const lintas = cek('30 September-2 Oktober_kegiatan', { ok: false, tglAwal: 30, bulan: 'September' });
-  assert.match(lintas.alasan, /lintas bulan/i);
+  const kosongLintas = cek('27 November-2 Desember', {
+    ok: false, tglAwal: 27, bulan: 'November', tglAkhir: 2, bulanAkhir: 'Desember',
+  });
+  assert.match(kosongLintas.alasan, /Kegiatan kosong/);
+  const terbalik = cek('5 Desember-2 November_Rapat', { ok: false });
+  assert.match(terbalik.alasan, /lebih awal/i);
+  const invalid = cek('31 November-2 Desember_Rapat', { ok: false });
+  assert.match(invalid.alasan, /di luar rentang/i);
+  cek('1 Oktober - 2 kali kegiatan', {
+    ok: true, tglAwal: 1, tglAkhir: 1, bulan: 'Oktober', kegiatanRaw: '2 kali kegiatan',
+  });
 });
 
 test('nama tanpa tanggal tetap gagal dengan alasan jelas', () => {

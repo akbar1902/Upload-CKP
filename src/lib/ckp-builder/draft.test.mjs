@@ -27,6 +27,27 @@ test('susunDraft: tanggal ISO, usulan RK, urut tanggal', () => {
   assert.equal(rows[0].link, 'https://drive/f1');
 });
 
+test('susunDraft & barisExcel: rentang lintas bulan dan lintas tahun', () => {
+  const rows = susunDraft(
+    [
+      { namaFile: '27 November-2 Desember_Apel pagi.jpg', link: 'L1' },
+      { namaFile: '28 Desember-2 Januari_Apel pagi.jpg', link: 'L2' },
+      { namaFile: '28 Desember-2 Januari 2027_Apel pagi.jpg', link: 'L3' },
+    ],
+    ctx,
+  );
+  assert.equal(rows[0].tanggalMulai, '2026-11-27');
+  assert.equal(rows[0].tanggalSelesai, '2026-12-02');
+  assert.equal(rows[0].perluReview, false);
+  assert.equal(rows[1].tanggalMulai, '2026-12-28');
+  assert.equal(rows[1].tanggalSelesai, '2027-01-02');
+  assert.equal(rows[2].tanggalMulai, '2026-12-28');
+  assert.equal(rows[2].tanggalSelesai, '2027-01-02');
+  const excel = barisExcel([rows[0]]);
+  assert.equal(excel[0].tanggalMulai, '27 November 2026');
+  assert.equal(excel[0].tanggalSelesai, '2 Desember 2026');
+});
+
 test('nama file tanpa tanggal ditandai perlu review', () => {
   const [row] = susunDraft([{ namaFile: 'foto kegiatan.jpg' }], ctx);
   assert.equal(row.tanggalMulai, '');
